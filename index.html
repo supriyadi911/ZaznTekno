@@ -15,6 +15,9 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <!-- html2pdf.js untuk ekspor PDF A4 langsung -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <!-- Tailwind Config -->
     <script>
         tailwind.config = {
@@ -82,6 +85,80 @@
             .float-wa { bottom: 20px; }
         }
         .float-wa:hover { transform: scale(1.05); }
+
+        /* A4 Document Preview & Print Styling */
+        .a4-preview-viewport {
+            width: 100%;
+            overflow-x: auto;
+            background: #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem 1rem;
+        }
+        @media (min-width: 768px) {
+            .a4-preview-viewport {
+                padding: 2rem;
+            }
+        }
+        .dark .a4-preview-viewport {
+            background: #0f172a;
+        }
+        .a4-sheet {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #1e293b;
+            margin: 0 auto;
+            padding: 15mm 16mm;
+            box-sizing: border-box;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            line-height: 1.5;
+        }
+        .a4-sheet table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .sig-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        #print-mount {
+            display: none;
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body > *:not(#print-mount) {
+                display: none !important;
+            }
+            #print-mount {
+                display: block !important;
+                width: 210mm !important;
+                margin: 0 auto !important;
+                background: #ffffff !important;
+            }
+            #print-mount .a4-sheet {
+                box-shadow: none !important;
+                margin: 0 !important;
+                width: 210mm !important;
+                min-height: 297mm !important;
+                padding: 14mm 15mm !important;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 dark:bg-dark dark:text-gray-200 transition-colors duration-300">
@@ -421,8 +498,9 @@
 
                 <!-- Admin Tabs -->
                 <div class="flex space-x-6 border-b border-gray-200 dark:border-gray-700 mb-8 overflow-x-auto">
-                    <button onclick="app.switchAdminTab('products')" id="tab-products" class="pb-3 border-b-2 border-primary font-bold text-primary transition whitespace-nowrap">Kelola Produk</button>
-                    <button onclick="app.switchAdminTab('settings')" id="tab-settings" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap">Pengaturan Situs</button>
+                    <button onclick="app.switchAdminTab('products')" id="tab-products" class="pb-3 border-b-2 border-primary font-bold text-primary transition whitespace-nowrap"><i class="fas fa-box mr-1.5"></i>Kelola Produk</button>
+                    <button onclick="app.switchAdminTab('documents')" id="tab-documents" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap"><i class="fas fa-file-pdf mr-1.5"></i>Generator Dokumen PDF</button>
+                    <button onclick="app.switchAdminTab('settings')" id="tab-settings" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap"><i class="fas fa-cog mr-1.5"></i>Pengaturan Situs</button>
                 </div>
 
                 <!-- ADMIN SECTION: PRODUCTS -->
@@ -450,24 +528,498 @@
                                     <i class="fab fa-whatsapp text-lg"></i> <span class="hidden sm:inline">Kirim Katalog</span>
                                 </button>
                                 <button onclick="app.openAdminModal()" class="bg-primary hover:bg-secondary text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition shadow-sm">
-                                    <i class="fas fa-plus"></i> <span class="hidden sm:inline">Tambah</span>
+                                    <i class="fas fa-plus"></i> <span class="hidden sm:inline">Tambah Produk</span>
                                 </button>
                             </div>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse min-w-[600px]">
+                            <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-gray-50 dark:bg-slate-700 text-gray-600 dark:text-gray-300 text-sm">
-                                        <th class="p-4 border-b dark:border-gray-600">Produk</th>
-                                        <th class="p-4 border-b dark:border-gray-600">Kategori</th>
-                                        <th class="p-4 border-b dark:border-gray-600">Harga</th>
-                                        <th class="p-4 border-b dark:border-gray-600">Status</th>
-                                        <th class="p-4 border-b dark:border-gray-600 text-right">Aksi</th>
+                                    <tr class="bg-gray-50 dark:bg-slate-700/50 text-gray-600 dark:text-gray-300 text-xs uppercase tracking-wider">
+                                        <th class="p-4 border-b dark:border-gray-700">Produk</th>
+                                        <th class="p-4 border-b dark:border-gray-700">Kategori</th>
+                                        <th class="p-4 border-b dark:border-gray-700">Harga</th>
+                                        <th class="p-4 border-b dark:border-gray-700">Status</th>
+                                        <th class="p-4 border-b dark:border-gray-700 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="admin-table-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                                <tbody id="admin-table-body">
+                                    <!-- Injected via JS -->
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADMIN SECTION: PDF DOCUMENT GENERATOR -->
+                <div id="admin-documents-section" class="hidden space-y-6">
+                    <!-- Top Header & Document Type Selector -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                    <i class="fas fa-file-pdf text-primary"></i> Generator Dokumen Bisnis PDF (A4)
+                                </h3>
+                                <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                                    Siap cetak A4 lengkap dengan kop usaha, penomoran otomatis, tanda tangan &amp; stempel digital.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <select id="doc-import-product" onchange="app.docGen.importFromProduct(this.value)" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="">+ Isi dari Produk Katalog...</option>
+                                </select>
+                                <button type="button" onclick="app.docGen.openArchiveModal()" class="px-3.5 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                    <i class="fas fa-folder-open text-primary"></i> Arsip
+                                    <span id="doc-archive-count" class="bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 5 Pilihan Jenis Dokumen -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                            <button type="button" data-doctype="quotation" onclick="app.docGen.setDocType('quotation')" class="doc-type-btn p-3 rounded-xl border-2 border-primary bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 text-left transition flex flex-col gap-1 shadow-sm">
+                                <div class="flex items-center justify-between">
+                                    <i class="fas fa-file-invoice-dollar text-lg"></i>
+                                    <span class="text-[10px] font-mono font-bold opacity-75">QUO</span>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-tight mt-1">Penawaran Harga</span>
+                                <span class="text-[10px] opacity-75 leading-snug">Quotation &amp; Estimasi</span>
+                            </button>
+                            <button type="button" data-doctype="invoice" onclick="app.docGen.setDocType('invoice')" class="doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <i class="fas fa-file-invoice text-lg"></i>
+                                    <span class="text-[10px] font-mono font-bold opacity-75">INV</span>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-tight mt-1">Invoice Tagihan</span>
+                                <span class="text-[10px] opacity-75 leading-snug">Termin, Transfer &amp; QRIS</span>
+                            </button>
+                            <button type="button" data-doctype="receipt" onclick="app.docGen.setDocType('receipt')" class="doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <i class="fas fa-receipt text-lg"></i>
+                                    <span class="text-[10px] font-mono font-bold opacity-75">KWT</span>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-tight mt-1">Nota / Kwitansi</span>
+                                <span class="text-[10px] opacity-75 leading-snug">Bukti DP &amp; Pelunasan</span>
+                            </button>
+                            <button type="button" data-doctype="spk" onclick="app.docGen.setDocType('spk')" class="doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <i class="fas fa-file-contract text-lg"></i>
+                                    <span class="text-[10px] font-mono font-bold opacity-75">SPK</span>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-tight mt-1">SPK / Kontrak</span>
+                                <span class="text-[10px] opacity-75 leading-snug">Revisi &amp; Garansi Bug</span>
+                            </button>
+                            <button type="button" data-doctype="bast" onclick="app.docGen.setDocType('bast')" class="doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1">
+                                <div class="flex items-center justify-between">
+                                    <i class="fas fa-handshake text-lg"></i>
+                                    <span class="text-[10px] font-mono font-bold opacity-75">BAST</span>
+                                </div>
+                                <span class="font-bold text-xs sm:text-sm leading-tight mt-1">Serah Terima</span>
+                                <span class="text-[10px] opacity-75 leading-snug">Akses Login &amp; Code</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Editor & Live Preview (Mode Vertikal: Form di Atas, Pratinjau A4 di Bawah) -->
+                    <div class="flex flex-col space-y-6">
+                        
+                        <!-- TOP: FORM PENGISIAN (FULL WIDTH & NYAMAN) -->
+                        <div id="doc-form-section" class="w-full space-y-5">
+                            
+                            <!-- Header Bar Form + Pintasan ke Pratinjau -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-blue-50/80 dark:bg-slate-800/80 border border-blue-100 dark:border-gray-700 rounded-xl px-4 py-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center text-xs font-bold"><i class="fas fa-pen"></i></span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-gray-900 dark:text-white leading-tight">Formulir Data Dokumen</h4>
+                                        <p class="text-[11px] text-gray-500 dark:text-gray-400">Lengkapi bagian di bawah ini, lalu gulir ke bawah untuk melihat pratinjau kertas A4 siap cetak.</p>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="document.getElementById('doc-preview-section').scrollIntoView({ behavior: 'smooth' })" class="px-3.5 py-2 bg-white dark:bg-slate-700 hover:bg-blue-600 hover:text-white text-primary dark:text-blue-300 border border-blue-200 dark:border-gray-600 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fas fa-arrow-down"></i> Lihat Pratinjau A4
+                                </button>
+                            </div>
+
+                            <!-- Langkah 1 & 2: Identitas Dokumen & Data Klien -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                <!-- 1. Nomor & Tanggal Dokumen -->
+                                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                    <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-3">
+                                        <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">1</span>
+                                            Identitas Dokumen
+                                        </h4>
+                                        <button type="button" onclick="app.docGen.generateNextNumber(true)" class="text-xs text-primary hover:underline font-semibold flex items-center gap-1"><i class="fas fa-sync-alt"></i> Nomor Berikutnya</button>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nomor Dokumen (Otomatis)</label>
+                                            <input type="text" id="doc-number" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm font-mono font-semibold border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Tanggal Dokumen</label>
+                                            <input type="date" id="doc-date" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Kota Penerbitan</label>
+                                            <input type="text" id="doc-city" value="Bandar Lampung" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nama Proyek / Aplikasi</label>
+                                            <input type="text" id="doc-project-title" value="Pengembangan Sistem Informasi Web Custom" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Data Klien -->
+                                <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">2</span>
+                                        Data Klien / Pihak Kedua
+                                    </h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nama Klien / PIC</label>
+                                            <input type="text" id="doc-client-name" value="Budi Santoso" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Perusahaan / Instansi</label>
+                                            <input type="text" id="doc-client-company" value="PT Maju Bersama Nusantara" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">No. Telepon / WA</label>
+                                            <input type="text" id="doc-client-phone" value="0812-9876-5432" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jabatan Klien (SPK/BAST)</label>
+                                            <input type="text" id="doc-client-role" value="Direktur Operasional" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Alamat Klien</label>
+                                            <input type="text" id="doc-client-address" value="Jl. Jenderal Sudirman No. 45, Bandar Lampung" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Rincian Fitur / Item Pekerjaan (Untuk Quotation, Invoice, SPK) -->
+                            <div id="doc-section-items" class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
+                                        Rincian Fitur & Biaya Pekerjaan
+                                    </h4>
+                                    <button type="button" onclick="app.docGen.addItemRow()" class="text-xs sm:text-sm bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 px-3.5 py-1.5 rounded-lg font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"><i class="fas fa-plus mr-1.5"></i>Tambah Item Fitur</button>
+                                </div>
+                                <div id="doc-items-list" class="space-y-3"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 border-t border-gray-100 dark:border-gray-700">
+                                    <div class="w-full sm:w-64">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Diskon Khusus (Rp)</label>
+                                        <input type="number" id="doc-discount" value="0" min="0" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-gray-700 rounded-xl px-4 py-2.5 text-right sm:min-w-[240px]">
+                                        <span class="text-xs text-gray-500 dark:text-gray-400 block">Total Nilai Proyek</span>
+                                        <span id="doc-items-total-display" class="text-xl font-extrabold text-primary">Rp 0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4A. Field Khusus QUOTATION -->
+                            <div id="doc-fields-quotation" class="doc-specific-fields bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
+                                    Detail Penawaran Harga (Quotation)
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Estimasi Durasi Pengerjaan</label>
+                                        <input type="text" id="quo-duration" value="14 Hari Kerja" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Masa Berlaku Penawaran (Hari)</label>
+                                        <input type="number" id="quo-validity" value="14" min="1" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Catatan & Ketentuan Penawaran</label>
+                                        <textarea id="quo-notes" rows="3" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">1. Harga sudah termasuk instalasi, deployment awal, dan panduan penggunaan.
+2. Pembayaran dilakukan dengan skema termin sesuai kesepakatan SPK.
+3. Penambahan fitur di luar rincian di atas akan dikenakan penawaran terpisah.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4B. Field Khusus INVOICE -->
+                            <div id="doc-fields-invoice" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
+                                        Skema Termin, Status & Instruksi Pembayaran
+                                    </h4>
+                                    <button type="button" onclick="app.docGen.convertInvoiceToReceipt()" class="text-xs sm:text-sm bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5"><i class="fas fa-receipt"></i> Buat Kwitansi dari Invoice Ini</button>
+                                </div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <!-- Kolom Kiri: Jatuh Tempo & Skema Termin -->
+                                    <div class="space-y-4">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Tanggal Jatuh Tempo</label>
+                                                <input type="date" id="inv-due-date" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Status Invoice</label>
+                                                <select id="inv-status" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none font-semibold focus:ring-2 focus:ring-primary">
+                                                    <option value="Belum Bayar">Belum Bayar</option>
+                                                    <option value="Sebagian">Sebagian (Termin)</option>
+                                                    <option value="Lunas">Lunas</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                                <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Skema Termin Pembayaran</span>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    <button type="button" onclick="app.docGen.applyTerminPreset('50-30-20')" class="text-xs px-2.5 py-1 rounded-md bg-gray-100 dark:bg-slate-700 hover:bg-primary hover:text-white transition font-medium">50/30/20</button>
+                                                    <button type="button" onclick="app.docGen.applyTerminPreset('50-50')" class="text-xs px-2.5 py-1 rounded-md bg-gray-100 dark:bg-slate-700 hover:bg-primary hover:text-white transition font-medium">50/50</button>
+                                                    <button type="button" onclick="app.docGen.applyTerminPreset('100')" class="text-xs px-2.5 py-1 rounded-md bg-gray-100 dark:bg-slate-700 hover:bg-primary hover:text-white transition font-medium">100%</button>
+                                                    <button type="button" onclick="app.docGen.addTerminRow()" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 font-semibold">+ Tahap</button>
+                                                </div>
+                                            </div>
+                                            <div id="inv-termins-list" class="space-y-2.5"></div>
+                                            <p id="inv-termin-percent-note" class="text-xs text-gray-500 mt-2"></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Kolom Kanan: Instruksi Pembayaran & QRIS -->
+                                    <div class="space-y-4 lg:border-l lg:border-gray-100 dark:lg:border-gray-700 lg:pl-6">
+                                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 block">Instruksi Transfer Bank & QRIS</span>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div>
+                                                <label class="block text-[11px] text-gray-500 mb-1">Nama Bank</label>
+                                                <input type="text" id="inv-bank-name" value="Bank BRI" placeholder="Nama Bank" oninput="app.docGen.renderPreview()" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-gray-500 mb-1">No. Rekening</label>
+                                                <input type="text" id="inv-bank-acc" value="009801023322533" placeholder="No. Rekening" oninput="app.docGen.renderPreview()" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none font-mono focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] text-gray-500 mb-1">Atas Nama</label>
+                                                <input type="text" id="inv-bank-holder" value="Supriyadi" placeholder="Atas Nama" oninput="app.docGen.renderPreview()" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            </div>
+                                        </div>
+                                        <div class="bg-gray-50 dark:bg-slate-900 p-3.5 rounded-lg border border-gray-200 dark:border-gray-700 space-y-2.5">
+                                            <label class="flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                                                <input type="checkbox" id="inv-show-qris" checked onchange="app.docGen.renderPreview()" class="rounded text-primary focus:ring-primary w-4 h-4">
+                                                Tampilkan Blok Pembayaran QRIS pada Invoice
+                                            </label>
+                                            <input type="url" id="inv-qris-url" placeholder="URL Gambar QRIS (Opsional, kosongkan untuk QRIS visual default)" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4C. Field Khusus KWITANSI / RECEIPT -->
+                            <div id="doc-fields-receipt" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
+                                    Detail Kwitansi Pembayaran (Receipt)
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jenis Pembayaran</label>
+                                        <select id="rec-pay-type" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            <option value="Pembayaran DP (Uang Muka)">Pembayaran DP (Uang Muka)</option>
+                                            <option value="Pembayaran Termin / Tahap">Pembayaran Termin / Tahap</option>
+                                            <option value="Pelunasan Pembayaran (Lunas)">Pelunasan Pembayaran (Lunas)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Metode Pembayaran</label>
+                                        <select id="rec-method" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            <option value="Transfer Bank BRI">Transfer Bank BRI</option>
+                                            <option value="QRIS">QRIS</option>
+                                            <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+                                            <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
+                                            <option value="E-Wallet">E-Wallet</option>
+                                            <option value="Tunai / Cash">Tunai / Cash</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Referensi Nomor Invoice</label>
+                                        <input type="text" id="rec-inv-ref" value="INV/ZAZN/2026/12/001" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nominal Diterima (Rp)</label>
+                                        <input type="number" id="rec-amount" value="2500000" min="0" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm font-bold border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Sisa Tagihan (Rp, 0 jika Lunas)</label>
+                                        <input type="number" id="rec-remaining" value="2500000" min="0" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Keterangan Pembayaran</label>
+                                        <textarea id="rec-desc" rows="2" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Pembayaran DP 50% untuk Pengembangan Sistem Informasi Web Custom sesuai Invoice terlampir.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4D. Field Khusus SPK / KONTRAK -->
+                            <div id="doc-fields-spk" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
+                                    Ketentuan SPK, Batas Revisi & Garansi Bug
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Tanggal Mulai Kerja</label>
+                                        <input type="date" id="spk-start-date" onchange="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Durasi Pengerjaan</label>
+                                        <input type="text" id="spk-duration" value="21 Hari Kerja" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Batas Revisi Minor (Kali)</label>
+                                        <input type="number" id="spk-max-revisions" value="3" min="1" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Masa Garansi Bug</label>
+                                        <input type="text" id="spk-warranty" value="30 Hari Kalender" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-4">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Skema Pembayaran Disepakati</label>
+                                        <input type="text" id="spk-payment-terms" value="DP 50% di awal, Tahap 2 (Beta) 30%, Pelunasan 20% saat Serah Terima (BAST)." oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="sm:col-span-2 lg:col-span-4">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Ketentuan Anti Scope-Creep & Garansi</label>
+                                        <textarea id="spk-extra-clause" rows="3" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Permintaan penambahan modul, fitur baru, atau perubahan alur bisnis di luar ruang lingkup Pasal 1 dianggap sebagai pekerjaan tambahan (Addendum) dengan estimasi biaya & waktu baru. Garansi bug tidak berlaku apabila source code dimodifikasi oleh pihak ketiga tanpa persetujuan Pihak Pertama.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4E. Field Khusus BAST -->
+                            <div id="doc-fields-bast" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-5">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
+                                    Detail Serah Terima, Akses Login & Source Code
+                                </h4>
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                    <div class="space-y-4">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Referensi Nomor SPK</label>
+                                                <input type="text" id="bast-spk-ref" value="SPK/ZAZN/2026/12/001" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Masa Garansi Dimulai</label>
+                                                <input type="text" id="bast-warranty" value="30 Hari sejak tanggal BAST" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Daftar Hasil Pekerjaan Diserahkan (1 item per baris)</label>
+                                            <textarea id="bast-deliverables" rows="5" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Aplikasi Web siap pakai sesuai seluruh ruang lingkup fitur pada SPK
+Full Source Code (Frontend & Backend) dalam bentuk arsip / Git Repository
+Skema Database & File Backup Awal
+Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tabel Akses Login / Source Code -->
+                                    <div class="space-y-3 lg:border-l lg:border-gray-100 dark:lg:border-gray-700 lg:pl-6">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Rincian Akses Login & Source Code</span>
+                                            <button type="button" onclick="app.docGen.addAccessRow()" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 px-2.5 py-1 rounded-lg font-semibold hover:bg-blue-100 transition">+ Baris Akses</button>
+                                        </div>
+                                        <div id="bast-access-list" class="space-y-2.5"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. Kop Usaha, Tanda Tangan & Stempel Digital -->
+                            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
+                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold"><i class="fas fa-stamp text-[10px]"></i></span>
+                                    Kop Usaha, Tanda Tangan & Stempel Digital
+                                </h4>
+                                
+                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nama Usaha (Kop)</label>
+                                            <input type="text" id="doc-biz-name" value="ZAZNTEKNO" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm font-bold border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Tagline Usaha</label>
+                                            <input type="text" id="doc-biz-tagline" value="Digital Product & Software Development Solutions" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nama Penandatangan</label>
+                                            <input type="text" id="doc-signer-name" value="Supriyadi" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jabatan Penandatangan</label>
+                                            <input type="text" id="doc-signer-role" value="Founder / CEO ZaznTekno" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        </div>
+                                        <div class="sm:col-span-2 pt-1">
+                                            <label class="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer bg-gray-50 dark:bg-slate-900 px-3.5 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                                                <input type="checkbox" id="doc-show-stamp" checked onchange="app.docGen.renderPreview()" class="rounded text-primary focus:ring-primary w-4 h-4">
+                                                Tampilkan Stempel Digital Usaha pada Dokumen
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Signature Pad -->
+                                    <div class="lg:border-l lg:border-gray-100 dark:lg:border-gray-700 lg:pl-6">
+                                        <div class="flex items-center justify-between mb-1.5">
+                                            <label class="text-xs font-semibold text-gray-600 dark:text-gray-300">Tanda Tangan Digital (Gambar / Default)</label>
+                                            <div class="flex gap-3">
+                                                <button type="button" onclick="app.docGen.useDefaultSignature()" class="text-xs text-primary hover:underline font-semibold">TTD Default</button>
+                                                <button type="button" onclick="app.docGen.clearSignature()" class="text-xs text-red-500 hover:underline font-semibold">Hapus</button>
+                                            </div>
+                                        </div>
+                                        <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-white overflow-hidden">
+                                            <canvas id="doc-sig-canvas" class="sig-canvas w-full h-32 block"></canvas>
+                                        </div>
+                                        <p class="text-[11px] text-gray-400 mt-1.5">Gunakan mouse atau jari pada layar sentuh untuk menggambar tanda tangan langsung.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOTTOM: LIVE A4 PREVIEW & EXPORT ACTIONS (FULL WIDTH) -->
+                        <div id="doc-preview-section" class="w-full space-y-4 pt-2">
+                            <!-- Action Toolbar -->
+                            <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                                    <div>
+                                        <span class="text-sm font-bold text-gray-900 dark:text-white block leading-tight">Pratinjau Kertas A4 (210 × 297 mm)</span>
+                                        <span class="text-[11px] text-gray-500 dark:text-gray-400">Otomatis diperbarui sesuai isian formulir di atas</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="document.getElementById('doc-form-section').scrollIntoView({ behavior: 'smooth' })" class="px-3 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                                        <i class="fas fa-arrow-up"></i> Ke Form
+                                    </button>
+                                    <button type="button" onclick="app.docGen.saveToArchive()" class="px-3.5 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-save text-primary"></i> Simpan Arsip
+                                    </button>
+                                    <button type="button" onclick="app.docGen.printA4()" class="px-3.5 py-2 bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 dark:hover:bg-slate-500 text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-print"></i> Cetak A4
+                                    </button>
+                                    <button type="button" id="btn-download-pdf" onclick="app.docGen.downloadPDF()" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-1.5">
+                                        <i class="fas fa-file-pdf"></i> Download PDF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- A4 Paper Container -->
+                            <div class="a4-preview-viewport">
+                                <div id="pdf-preview-sheet" class="a4-sheet">
+                                    <!-- Konten Dokumen A4 dirender otomatis oleh JS -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -708,6 +1260,28 @@
         </div>
     </div>
 
+    <!-- Document Archive Modal -->
+    <div id="doc-archive-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-primary p-4 flex justify-between items-center text-white shrink-0">
+                <h3 class="font-bold text-lg"><i class="fas fa-folder-open mr-2"></i> Arsip Dokumen Tersimpan</h3>
+                <button onclick="app.closeModal('doc-archive-modal')" class="text-white hover:text-gray-200"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+                <div id="doc-archive-list" class="space-y-3">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
+                <span class="text-xs text-gray-500">Arsip disimpan di penyimpanan lokal browser Anda.</span>
+                <button onclick="app.closeModal('doc-archive-modal')" class="px-5 py-2 bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition font-medium text-sm">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Print Mount (Hanya tampil saat window.print) -->
+    <div id="print-mount"></div>
+
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
         const app = {
@@ -743,6 +1317,7 @@
                 this.loadSiteSettings();
                 this.applySiteSettings();
                 this.loadData();
+                this.docGen.init();
                 
                 if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.add('dark');
@@ -781,6 +1356,7 @@
                             if(!document.getElementById('view-home').classList.contains('hidden')) this.renderFeatured();
                             if(!document.getElementById('view-catalog').classList.contains('hidden')) this.renderCatalog();
                             if(!document.getElementById('view-admin-dashboard').classList.contains('hidden')) this.renderAdminTable();
+                            this.docGen.populateProductImport();
                         }
                     })
                     .catch(err => console.error('Fetch Error:', err));
@@ -1301,9 +1877,28 @@
             editProduct: function(id) { this.openAdminModal(id); },
 
             switchAdminTab: function(tab) {
-                const bP = document.getElementById('tab-products'), bS = document.getElementById('tab-settings'), sP = document.getElementById('admin-products-section'), sS = document.getElementById('admin-settings-section');
-                if (tab === 'products') { bP.className="pb-3 border-b-2 border-primary font-bold text-primary whitespace-nowrap transition"; bS.className="pb-3 border-b-2 border-transparent font-medium text-gray-500 whitespace-nowrap transition"; sP.classList.remove('hidden'); sS.classList.add('hidden'); }
-                else { bS.className="pb-3 border-b-2 border-primary font-bold text-primary whitespace-nowrap transition"; bP.className="pb-3 border-b-2 border-transparent font-medium text-gray-500 whitespace-nowrap transition"; sS.classList.remove('hidden'); sP.classList.add('hidden'); }
+                const tabs = {
+                    products: { btn: document.getElementById('tab-products'), sec: document.getElementById('admin-products-section') },
+                    documents: { btn: document.getElementById('tab-documents'), sec: document.getElementById('admin-documents-section') },
+                    settings: { btn: document.getElementById('tab-settings'), sec: document.getElementById('admin-settings-section') }
+                };
+                Object.keys(tabs).forEach(key => {
+                    const isActive = key === tab;
+                    if (tabs[key].btn) {
+                        tabs[key].btn.className = isActive
+                            ? "pb-3 border-b-2 border-primary font-bold text-primary whitespace-nowrap transition"
+                            : "pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 whitespace-nowrap transition";
+                    }
+                    if (tabs[key].sec) {
+                        if (isActive) tabs[key].sec.classList.remove('hidden');
+                        else tabs[key].sec.classList.add('hidden');
+                    }
+                });
+                if (tab === 'documents') {
+                    this.docGen.populateProductImport();
+                    this.docGen.resizeSignatureCanvas();
+                    this.docGen.renderPreview();
+                }
             },
 
             showInfoModal: function(type) {
@@ -1321,6 +1916,1326 @@
                 localStorage.setItem('theme', isDark ? 'dark' : 'light');
                 i1.className = isDark ? 'fas fa-sun text-lg' : 'fas fa-moon text-lg';
                 if(i2) i2.className = isDark ? 'fas fa-sun text-xl' : 'fas fa-moon text-xl';
+            },
+
+            // ================= GENERATOR DOKUMEN PDF (A4) ================= //
+            docGen: {
+                currentType: 'quotation',
+                signatureMode: 'default', // 'default' | 'drawn' | 'none'
+                signatureDataUrl: '',
+                isDrawing: false,
+                items: [
+                    { name: 'Analisis Kebutuhan & Desain UI/UX Responsif', desc: 'Perancangan alur sistem, database, dan antarmuka modern', qty: 1, price: 1500000 },
+                    { name: 'Pengembangan Fitur Utama & Dashboard Admin', desc: 'Modul CRUD lengkap, autentikasi, laporan, dan ekspor data', qty: 1, price: 2500000 },
+                    { name: 'Testing, Deployment & Panduan Penggunaan', desc: 'Uji coba menyeluruh, upload server/hosting, serta pelatihan singkat', qty: 1, price: 1000000 }
+                ],
+                termins: [
+                    { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
+                    { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo' },
+                    { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo' }
+                ],
+                accessRows: [
+                    { label: 'URL Aplikasi / Live Demo', value: 'https://aplikasi-klien.zazntekno.id' },
+                    { label: 'Link Kode Sumber (Source Code)', value: 'https://github.com/zazntekno/repo-klien (atau ZIP terlampir)' },
+                    { label: 'Akun Administrator (Username)', value: 'admin@perusahaan.id' },
+                    { label: 'Password Awal (Segera Ubah)', value: 'Zazn@2026#' },
+                    { label: 'Akses Hosting / Database', value: 'Diserahkan via email resmi PIC Klien' }
+                ],
+                pendingDeleteArchiveId: null,
+
+                init: function() {
+                    const today = new Date();
+                    const due = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                    const toISO = d => d.toISOString().split('T')[0];
+
+                    const dateInput = document.getElementById('doc-date');
+                    const dueInput = document.getElementById('inv-due-date');
+                    const spkStart = document.getElementById('spk-start-date');
+                    if (dateInput) dateInput.value = toISO(today);
+                    if (dueInput) dueInput.value = toISO(due);
+                    if (spkStart) spkStart.value = toISO(today);
+
+                    this.initSignaturePad();
+                    this.renderItemsEditor();
+                    this.renderTerminsEditor();
+                    this.renderAccessEditor();
+                    this.updateArchiveBadge();
+                    this.setDocType('quotation');
+                },
+
+                // ---------- Penomoran Urut Otomatis ---------- //
+                getCounters: function() {
+                    try {
+                        return JSON.parse(localStorage.getItem('zazn_doc_counters') || '{}');
+                    } catch (e) {
+                        return {};
+                    }
+                },
+
+                saveCounters: function(counters) {
+                    localStorage.setItem('zazn_doc_counters', JSON.stringify(counters));
+                },
+
+                generateNextNumber: function(increment = false) {
+                    const prefixes = { quotation: 'QUO', invoice: 'INV', receipt: 'KWT', spk: 'SPK', bast: 'BAST' };
+                    const counters = this.getCounters();
+                    let seq = counters[this.currentType] || 1;
+                    if (increment) {
+                        seq += 1;
+                        counters[this.currentType] = seq;
+                        this.saveCounters(counters);
+                    }
+                    const dateVal = document.getElementById('doc-date')?.value;
+                    const dt = dateVal ? new Date(dateVal) : new Date();
+                    const year = dt.getFullYear();
+                    const month = String(dt.getMonth() + 1).padStart(2, '0');
+                    const formatted = `${prefixes[this.currentType]}/ZAZN/${year}/${month}/${String(seq).padStart(3, '0')}`;
+                    const numInput = document.getElementById('doc-number');
+                    if (numInput) numInput.value = formatted;
+                    this.renderPreview();
+                    if (increment) app.showToast(`Nomor baru: ${formatted}`);
+                },
+
+                // ---------- Pergantian Jenis Dokumen ---------- //
+                setDocType: function(type) {
+                    this.currentType = type;
+
+                    // Update tombol jenis dokumen
+                    document.querySelectorAll('.doc-type-btn').forEach(btn => {
+                        const active = btn.getAttribute('data-doctype') === type;
+                        btn.className = active
+                            ? 'doc-type-btn p-3 rounded-xl border-2 border-primary bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 text-left transition flex flex-col gap-1 shadow-sm'
+                            : 'doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1';
+                    });
+
+                    // Tampilkan/sembunyikan section item (digunakan pada quotation, invoice, spk)
+                    const itemsSec = document.getElementById('doc-section-items');
+                    if (itemsSec) {
+                        if (type === 'quotation' || type === 'invoice' || type === 'spk') itemsSec.classList.remove('hidden');
+                        else itemsSec.classList.add('hidden');
+                    }
+
+                    // Tampilkan field spesifik jenis dokumen
+                    document.querySelectorAll('.doc-specific-fields').forEach(el => el.classList.add('hidden'));
+                    const specific = document.getElementById(`doc-fields-${type}`);
+                    if (specific) specific.classList.remove('hidden');
+
+                    this.generateNextNumber(false);
+                    this.renderPreview();
+                },
+
+                // ---------- Import Cepat dari Katalog Produk ---------- //
+                populateProductImport: function() {
+                    const sel = document.getElementById('doc-import-product');
+                    if (!sel) return;
+                    sel.innerHTML = '<option value="">+ Isi dari Produk Katalog...</option>' +
+                        app.products.map(p => `<option value="${p.id}">${this.escapeHtml(p.title)} (${app.formatRupiah(p.promoPrice || p.price)})</option>`).join('');
+                },
+
+                importFromProduct: function(productId) {
+                    if (!productId) return;
+                    const p = app.products.find(x => x.id === productId);
+                    if (!p) return;
+
+                    const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
+                    document.getElementById('doc-project-title').value = p.title;
+                    this.items = [
+                        {
+                            name: p.title,
+                            desc: p.features && p.features.length ? `Termasuk fitur: ${p.features.join(', ')}` : p.desc,
+                            qty: 1,
+                            price: activePrice
+                        }
+                    ];
+                    document.getElementById('doc-discount').value = 0;
+                    document.getElementById('rec-amount').value = activePrice;
+                    document.getElementById('rec-remaining').value = 0;
+                    document.getElementById('rec-desc').value = `Pembayaran produk digital "${p.title}" (${p.category}).`;
+
+                    if (p.demo && this.accessRows.length > 0) {
+                        this.accessRows[0].value = p.demo;
+                        this.renderAccessEditor();
+                    }
+
+                    this.renderItemsEditor();
+                    this.renderPreview();
+                    app.showToast(`Data "${p.title}" dimuat ke formulir!`);
+                    document.getElementById('doc-import-product').value = '';
+                },
+
+                // ---------- Konversi Invoice ke Kwitansi ---------- //
+                convertInvoiceToReceipt: function() {
+                    const invNo = document.getElementById('doc-number').value;
+                    const project = document.getElementById('doc-project-title').value;
+                    const calc = this.calculateInvoiceSummary();
+                    const payAmount = calc.currentDue > 0 ? calc.currentDue : calc.totalNet;
+                    const remainingAfter = Math.max(0, calc.totalNet - calc.paidAmount - payAmount);
+
+                    document.getElementById('rec-inv-ref').value = invNo;
+                    document.getElementById('rec-amount').value = payAmount;
+                    document.getElementById('rec-remaining').value = remainingAfter;
+
+                    const activeTermin = this.termins.find(t => t.status === 'Tagihan Saat Ini');
+                    const payTypeEl = document.getElementById('rec-pay-type');
+                    if (remainingAfter === 0) payTypeEl.value = 'Pelunasan Pembayaran (Lunas)';
+                    else if (activeTermin && activeTermin.label.toLowerCase().includes('dp')) payTypeEl.value = 'Pembayaran DP (Uang Muka)';
+                    else payTypeEl.value = 'Pembayaran Termin / Tahap';
+
+                    document.getElementById('rec-desc').value = `${activeTermin ? activeTermin.label + ' (' + activeTermin.percent + '%)' : 'Pembayaran'} untuk proyek "${project}" (Ref: ${invNo}).`;
+
+                    this.setDocType('receipt');
+                    app.showToast('Kwitansi otomatis disiapkan dari data Invoice!');
+                },
+
+                // ---------- Editor Item Pekerjaan / Fitur ---------- //
+                renderItemsEditor: function() {
+                    const container = document.getElementById('doc-items-list');
+                    if (!container) return;
+                    container.innerHTML = this.items.map((item, idx) => `
+                        <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+                            <div class="md:col-span-7 space-y-2">
+                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block">Item #${idx + 1} — Nama Fitur & Keterangan</label>
+                                <input type="text" value="${this.escapeAttr(item.name)}" placeholder="Nama Fitur / Pekerjaan" oninput="app.docGen.updateItem(${idx}, 'name', this.value)" class="w-full px-3 py-2 text-sm font-semibold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                <input type="text" value="${this.escapeAttr(item.desc)}" placeholder="Keterangan singkat rincian fitur..." oninput="app.docGen.updateItem(${idx}, 'desc', this.value)" class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-2">Qty</label>
+                                <input type="number" min="1" value="${item.qty}" oninput="app.docGen.updateItem(${idx}, 'qty', parseInt(this.value) || 1)" class="w-full px-3 py-2 text-sm text-center border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-2">Harga Satuan (Rp)</label>
+                                <input type="number" min="0" value="${item.price}" oninput="app.docGen.updateItem(${idx}, 'price', parseInt(this.value) || 0)" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="md:col-span-1 flex md:flex-col justify-end md:items-center md:pt-7">
+                                <button type="button" onclick="app.docGen.removeItem(${idx})" class="px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-semibold transition" title="Hapus item"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+                    this.updateTotalDisplay();
+                },
+
+                addItemRow: function() {
+                    this.items.push({ name: 'Modul Tambahan', desc: 'Deskripsi rincian pekerjaan', qty: 1, price: 500000 });
+                    this.renderItemsEditor();
+                    this.renderPreview();
+                },
+
+                updateItem: function(idx, field, val) {
+                    if (!this.items[idx]) return;
+                    this.items[idx][field] = val;
+                    this.updateTotalDisplay();
+                    this.renderPreview();
+                },
+
+                removeItem: function(idx) {
+                    if (this.items.length <= 1) {
+                        app.showToast('Minimal harus terdapat 1 item pekerjaan.');
+                        return;
+                    }
+                    this.items.splice(idx, 1);
+                    this.renderItemsEditor();
+                    this.renderPreview();
+                },
+
+                getTotals: function() {
+                    const subtotal = this.items.reduce((acc, it) => acc + ((parseInt(it.qty) || 1) * (parseInt(it.price) || 0)), 0);
+                    const discount = parseInt(document.getElementById('doc-discount')?.value) || 0;
+                    const totalNet = Math.max(0, subtotal - discount);
+                    return { subtotal, discount, totalNet };
+                },
+
+                updateTotalDisplay: function() {
+                    const { totalNet } = this.getTotals();
+                    const el = document.getElementById('doc-items-total-display');
+                    if (el) el.innerText = app.formatRupiah(totalNet);
+                },
+
+                // ---------- Editor Skema Termin Invoice ---------- //
+                applyTerminPreset: function(preset) {
+                    if (preset === '50-30-20') {
+                        this.termins = [
+                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
+                            { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo' },
+                            { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo' }
+                        ];
+                    } else if (preset === '50-50') {
+                        this.termins = [
+                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
+                            { label: 'Pelunasan Akhir', percent: 50, status: 'Belum Jatuh Tempo' }
+                        ];
+                    } else {
+                        this.termins = [
+                            { label: 'Pembayaran Penuh (Lunas 100%)', percent: 100, status: 'Tagihan Saat Ini' }
+                        ];
+                    }
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                },
+
+                renderTerminsEditor: function() {
+                    const container = document.getElementById('inv-termins-list');
+                    if (!container) return;
+                    container.innerHTML = this.termins.map((t, idx) => `
+                        <div class="grid grid-cols-12 gap-2 items-center bg-gray-50 dark:bg-slate-900 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-5 px-2.5 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary" placeholder="Nama Tahap">
+                            <div class="col-span-2 relative">
+                                <input type="number" min="0" max="100" value="${t.percent}" oninput="app.docGen.updateTermin(${idx}, 'percent', parseFloat(this.value) || 0)" class="w-full px-2 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none text-center focus:ring-2 focus:ring-primary">
+                            </div>
+                            <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-4 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Ini</option>
+                                <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                                <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Berikutnya</option>
+                            </select>
+                            <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-sm text-center"><i class="fas fa-times"></i></button>
+                        </div>
+                    `).join('');
+                    const totalPct = this.termins.reduce((s, t) => s + (parseFloat(t.percent) || 0), 0);
+                    const note = document.getElementById('inv-termin-percent-note');
+                    if (note) {
+                        note.innerHTML = totalPct === 100
+                            ? `<span class="text-green-600 dark:text-green-400 font-semibold"><i class="fas fa-check-circle mr-1"></i>Total persentase termin pas 100%</span>`
+                            : `<span class="text-amber-600 dark:text-amber-400 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>Total persentase saat ini ${totalPct}% (disarankan 100%)</span>`;
+                    }
+                },
+
+                addTerminRow: function() {
+                    this.termins.push({ label: `Tahap ${this.termins.length + 1}`, percent: 0, status: 'Belum Jatuh Tempo' });
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                },
+
+                updateTermin: function(idx, field, val) {
+                    if (!this.termins[idx]) return;
+                    this.termins[idx][field] = val;
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                },
+
+                removeTermin: function(idx) {
+                    if (this.termins.length <= 1) return;
+                    this.termins.splice(idx, 1);
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                },
+
+                calculateInvoiceSummary: function() {
+                    const { subtotal, discount, totalNet } = this.getTotals();
+                    let paidAmount = 0;
+                    let currentDue = 0;
+                    const detailedTermins = this.termins.map(t => {
+                        const amount = Math.round(totalNet * ((parseFloat(t.percent) || 0) / 100));
+                        if (t.status === 'Lunas') paidAmount += amount;
+                        if (t.status === 'Tagihan Saat Ini') currentDue += amount;
+                        return { ...t, amount };
+                    });
+                    const invStatus = document.getElementById('inv-status')?.value || 'Belum Bayar';
+                    if (invStatus === 'Lunas') {
+                        paidAmount = totalNet;
+                        currentDue = 0;
+                    } else if (currentDue === 0) {
+                        currentDue = Math.max(0, totalNet - paidAmount);
+                    }
+                    const remaining = Math.max(0, totalNet - paidAmount);
+                    return { subtotal, discount, totalNet, paidAmount, currentDue, remaining, detailedTermins, invStatus };
+                },
+
+                // ---------- Editor Akses BAST ---------- //
+                renderAccessEditor: function() {
+                    const container = document.getElementById('bast-access-list');
+                    if (!container) return;
+                    container.innerHTML = this.accessRows.map((row, idx) => `
+                        <div class="grid grid-cols-12 gap-2 items-center">
+                            <input type="text" value="${this.escapeAttr(row.label)}" oninput="app.docGen.updateAccess(${idx}, 'label', this.value)" class="col-span-5 px-3 py-2 text-xs sm:text-sm font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary" placeholder="Jenis Akses">
+                            <input type="text" value="${this.escapeAttr(row.value)}" oninput="app.docGen.updateAccess(${idx}, 'value', this.value)" class="col-span-6 px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary" placeholder="URL / Akun / Catatan">
+                            <button type="button" onclick="app.docGen.removeAccess(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-sm text-center"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `).join('');
+                },
+
+                addAccessRow: function() {
+                    this.accessRows.push({ label: 'Akses Tambahan', value: '-' });
+                    this.renderAccessEditor();
+                    this.renderPreview();
+                },
+
+                updateAccess: function(idx, field, val) {
+                    if (!this.accessRows[idx]) return;
+                    this.accessRows[idx][field] = val;
+                    this.renderPreview();
+                },
+
+                removeAccess: function(idx) {
+                    this.accessRows.splice(idx, 1);
+                    this.renderAccessEditor();
+                    this.renderPreview();
+                },
+
+                // ---------- Tanda Tangan Digital Canvas (Mouse & Touch) ---------- //
+                initSignaturePad: function() {
+                    const canvas = document.getElementById('doc-sig-canvas');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+
+                    const getPos = (e) => {
+                        const rect = canvas.getBoundingClientRect();
+                        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                        return {
+                            x: (clientX - rect.left) * (canvas.width / rect.width),
+                            y: (clientY - rect.top) * (canvas.height / rect.height)
+                        };
+                    };
+
+                    const start = (e) => {
+                        e.preventDefault();
+                        this.isDrawing = true;
+                        const pos = getPos(e);
+                        ctx.beginPath();
+                        ctx.moveTo(pos.x, pos.y);
+                    };
+
+                    const move = (e) => {
+                        if (!this.isDrawing) return;
+                        e.preventDefault();
+                        const pos = getPos(e);
+                        ctx.lineWidth = 2.6;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineTo(pos.x, pos.y);
+                        ctx.stroke();
+                    };
+
+                    const end = () => {
+                        if (!this.isDrawing) return;
+                        this.isDrawing = false;
+                        this.signatureMode = 'drawn';
+                        this.signatureDataUrl = canvas.toDataURL('image/png');
+                        this.renderPreview();
+                    };
+
+                    canvas.addEventListener('mousedown', start);
+                    canvas.addEventListener('mousemove', move);
+                    window.addEventListener('mouseup', end);
+                    canvas.addEventListener('touchstart', start, { passive: false });
+                    canvas.addEventListener('touchmove', move, { passive: false });
+                    canvas.addEventListener('touchend', end);
+
+                    window.addEventListener('resize', () => this.resizeSignatureCanvas());
+                    this.resizeSignatureCanvas();
+                },
+
+                resizeSignatureCanvas: function() {
+                    const canvas = document.getElementById('doc-sig-canvas');
+                    if (!canvas || canvas.offsetWidth === 0) return;
+                    const prevData = this.signatureMode === 'drawn' ? this.signatureDataUrl : null;
+                    canvas.width = canvas.offsetWidth;
+                    canvas.height = 128;
+                    if (prevData) {
+                        const img = new Image();
+                        img.onload = () => canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        img.src = prevData;
+                    }
+                },
+
+                clearSignature: function() {
+                    const canvas = document.getElementById('doc-sig-canvas');
+                    if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                    this.signatureMode = 'none';
+                    this.signatureDataUrl = '';
+                    this.renderPreview();
+                },
+
+                useDefaultSignature: function() {
+                    const canvas = document.getElementById('doc-sig-canvas');
+                    if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                    this.signatureMode = 'default';
+                    this.signatureDataUrl = '';
+                    this.renderPreview();
+                },
+
+                // ---------- Helper Format Tanggal, Terbilang & SVG ---------- //
+                formatDateID: function(dateStr, includeDay = false) {
+                    if (!dateStr) return '-';
+                    const dt = new Date(dateStr + 'T00:00:00');
+                    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    const base = `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+                    return includeDay ? `${days[dt.getDay()]}, ${base}` : base;
+                },
+
+                terbilang: function(nilai) {
+                    const n = Math.floor(Math.abs(nilai || 0));
+                    if (n === 0) return 'Nol Rupiah';
+                    const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+                    const convert = (num) => {
+                        if (num < 12) return satuan[num];
+                        if (num < 20) return convert(num - 10) + ' Belas';
+                        if (num < 100) return convert(Math.floor(num / 10)) + ' Puluh' + (num % 10 ? ' ' + convert(num % 10) : '');
+                        if (num < 200) return 'Seratus' + (num - 100 ? ' ' + convert(num - 100) : '');
+                        if (num < 1000) return convert(Math.floor(num / 100)) + ' Ratus' + (num % 100 ? ' ' + convert(num % 100) : '');
+                        if (num < 2000) return 'Seribu' + (num - 1000 ? ' ' + convert(num - 1000) : '');
+                        if (num < 1000000) return convert(Math.floor(num / 1000)) + ' Ribu' + (num % 1000 ? ' ' + convert(num % 1000) : '');
+                        if (num < 1000000000) return convert(Math.floor(num / 1000000)) + ' Juta' + (num % 1000000 ? ' ' + convert(num % 1000000) : '');
+                        if (num < 1000000000000) return convert(Math.floor(num / 1000000000)) + ' Miliar' + (num % 1000000000 ? ' ' + convert(num % 1000000000) : '');
+                        return convert(Math.floor(num / 1000000000000)) + ' Triliun' + (num % 1000000000000 ? ' ' + convert(num % 1000000000000) : '');
+                    };
+                    return convert(n).replace(/\s+/g, ' ').trim() + ' Rupiah';
+                },
+
+                escapeHtml: function(str) {
+                    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                },
+
+                escapeAttr: function(str) {
+                    return this.escapeHtml(str).replace(/'/g, '&#39;');
+                },
+
+                getStampSVG: function(bizName, badgeText = 'OFFICIAL') {
+                    const cleanBiz = this.escapeHtml((bizName || 'ZAZNTEKNO').toUpperCase().slice(0, 14));
+                    return `
+                        <svg viewBox="0 0 140 140" class="w-24 h-24 opacity-80 -rotate-12 select-none pointer-events-none">
+                            <circle cx="70" cy="70" r="62" fill="none" stroke="#1d4ed8" stroke-width="3.5" />
+                            <circle cx="70" cy="70" r="54" fill="none" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3 2" />
+                            <rect x="14" y="54" width="112" height="32" rx="4" fill="#ffffff" fill-opacity="0.88" stroke="#1d4ed8" stroke-width="2" />
+                            <text x="70" y="34" text-anchor="middle" fill="#1d4ed8" font-size="9.5" font-weight="800" letter-spacing="1.5">${cleanBiz}</text>
+                            <text x="70" y="75" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="900" letter-spacing="1.5">${badgeText}</text>
+                            <text x="70" y="110" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700" letter-spacing="1">DIGITAL SOLUTIONS</text>
+                        </svg>`;
+                },
+
+                getSignatureVisual: function() {
+                    if (this.signatureMode === 'drawn' && this.signatureDataUrl) {
+                        return `<img src="${this.signatureDataUrl}" alt="Tanda Tangan" class="h-16 max-w-[170px] object-contain mx-auto relative z-10">`;
+                    }
+                    if (this.signatureMode === 'default') {
+                        return `
+                            <svg viewBox="0 0 220 75" class="h-16 w-44 mx-auto relative z-10">
+                                <path d="M22,52 C32,18 52,14 48,40 C45,56 64,24 76,34 C84,41 78,52 92,42 C104,33 114,22 122,44 C128,58 145,28 160,36 C172,42 184,32 198,28" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M30,60 C78,55 135,54 192,58" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+                            </svg>`;
+                    }
+                    return `<div class="h-16"></div>`;
+                },
+
+                getQRISBlock: function(bizName, customUrl) {
+                    const imgHtml = customUrl && customUrl.trim()
+                        ? `<img src="${this.escapeAttr(customUrl)}" alt="QRIS" class="w-24 h-24 object-contain border border-gray-200 rounded p-1 bg-white" onerror="this.style.display='none'">`
+                        : `<svg viewBox="0 0 100 100" class="w-24 h-24 border border-gray-300 rounded p-1.5 bg-white">
+                            <rect x="4" y="4" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="11" y="11" width="12" height="12" fill="#0f172a"/>
+                            <rect x="70" y="4" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="77" y="11" width="12" height="12" fill="#0f172a"/>
+                            <rect x="4" y="70" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="11" y="77" width="12" height="12" fill="#0f172a"/>
+                            <rect x="38" y="8" width="6" height="6" fill="#0f172a"/><rect x="48" y="8" width="12" height="6" fill="#0f172a"/>
+                            <rect x="38" y="20" width="12" height="6" fill="#0f172a"/><rect x="56" y="20" width="6" height="12" fill="#0f172a"/>
+                            <rect x="8" y="38" width="12" height="6" fill="#0f172a"/><rect x="26" y="38" width="18" height="6" fill="#0f172a"/>
+                            <rect x="38" y="38" width="24" height="24" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+                            <text x="50" y="53" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="900">QRIS</text>
+                            <rect x="68" y="38" width="10" height="6" fill="#0f172a"/><rect x="84" y="38" width="12" height="12" fill="#0f172a"/>
+                            <rect x="8" y="50" width="6" height="12" fill="#0f172a"/><rect x="20" y="54" width="12" height="8" fill="#0f172a"/>
+                            <rect x="68" y="52" width="12" height="12" fill="#0f172a"/><rect x="86" y="56" width="10" height="10" fill="#0f172a"/>
+                            <rect x="38" y="70" width="12" height="8" fill="#0f172a"/><rect x="56" y="70" width="14" height="6" fill="#0f172a"/>
+                            <rect x="38" y="84" width="20" height="10" fill="#0f172a"/><rect x="66" y="82" width="12" height="12" fill="#0f172a"/>
+                            <rect x="84" y="74" width="12" height="20" fill="#0f172a"/>
+                          </svg>`;
+                    return `
+                        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            ${imgHtml}
+                            <div class="text-[11px] leading-snug">
+                                <div class="inline-block bg-blue-700 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wider mb-1">QRIS ALL PAYMENT</div>
+                                <p class="font-bold text-slate-900">${this.escapeHtml(bizName)}</p>
+                                <p class="text-slate-600">Scan via M-Banking, Dana, OVO, GoPay, ShopeePay</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Konfirmasi bukti bayar via WhatsApp Admin</p>
+                            </div>
+                        </div>`;
+                },
+
+                // ---------- Render Kop Usaha (Header A4) ---------- //
+                renderLetterhead: function(docLabel, docSubLabel, docNumber, docDate) {
+                    const bizName = document.getElementById('doc-biz-name')?.value || 'ZAZNTEKNO';
+                    const bizTagline = document.getElementById('doc-biz-tagline')?.value || 'Digital Product & Software Development Solutions';
+                    const address = app.settings.address || 'Jl. Teknologi No. 123, Bandar Lampung';
+                    const email = app.settings.email || 'support@zazntekno.id';
+                    const wa = app.settings.wa || app.config.waNumber;
+
+                    return `
+                        <div class="border-b-4 border-blue-600 pb-4 mb-5 flex justify-between items-start gap-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <i class="fas fa-code text-xl"></i>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 leading-none">${this.escapeHtml(bizName)}</h1>
+                                    <p class="text-[11px] font-semibold text-blue-700 mt-1">${this.escapeHtml(bizTagline)}</p>
+                                    <p class="text-[10px] text-slate-500 mt-1.5 leading-snug max-w-[340px]">
+                                        ${this.escapeHtml(address)}<br>
+                                        Email: ${this.escapeHtml(email)} &bull; WhatsApp: +${this.escapeHtml(wa)}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="inline-block bg-slate-900 text-white px-3 py-1 rounded text-xs font-extrabold tracking-wider uppercase">${docLabel}</div>
+                                <p class="text-[10px] text-slate-500 font-medium mt-1">${docSubLabel}</p>
+                                <p class="text-xs font-mono font-bold text-blue-700 mt-1.5">${this.escapeHtml(docNumber)}</p>
+                                <p class="text-[11px] text-slate-600">Tanggal: ${this.formatDateID(docDate)}</p>
+                            </div>
+                        </div>`;
+                },
+
+                // ---------- Render Blok Tanda Tangan ---------- //
+                renderSignatureBlock: function(dual = false, stampLabel = 'VERIFIED') {
+                    const city = document.getElementById('doc-city')?.value || 'Bandar Lampung';
+                    const dateVal = document.getElementById('doc-date')?.value;
+                    const signerName = document.getElementById('doc-signer-name')?.value || 'Supriyadi';
+                    const signerRole = document.getElementById('doc-signer-role')?.value || 'Founder / CEO ZaznTekno';
+                    const bizName = document.getElementById('doc-biz-name')?.value || 'ZAZNTEKNO';
+                    const showStamp = document.getElementById('doc-show-stamp')?.checked;
+                    const clientName = document.getElementById('doc-client-name')?.value || 'Klien';
+                    const clientCompany = document.getElementById('doc-client-company')?.value || '';
+                    const clientRole = document.getElementById('doc-client-role')?.value || 'Pihak Kedua';
+
+                    const stampHtml = showStamp
+                        ? `<div class="absolute -left-2 -top-4 z-0">${this.getStampSVG(bizName, stampLabel)}</div>`
+                        : '';
+
+                    const partyOne = `
+                        <div class="text-center w-56">
+                            <p class="text-xs text-slate-600 mb-0.5">${this.escapeHtml(city)}, ${this.formatDateID(dateVal)}</p>
+                            <p class="text-xs font-bold text-slate-900 mb-2">${dual ? 'PIHAK PERTAMA' : 'Hormat Kami,'}</p>
+                            <div class="relative h-20 flex items-center justify-center my-1">
+                                ${stampHtml}
+                                ${this.getSignatureVisual()}
+                            </div>
+                            <p class="text-xs font-extrabold text-slate-900 border-b border-slate-800 pb-0.5 inline-block min-w-[160px]">${this.escapeHtml(signerName)}</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">${this.escapeHtml(signerRole)}</p>
+                        </div>`;
+
+                    if (!dual) {
+                        return `<div class="mt-8 flex justify-end avoid-break">${partyOne}</div>`;
+                    }
+
+                    const partyTwo = `
+                        <div class="text-center w-56">
+                            <p class="text-xs text-slate-600 mb-0.5">&nbsp;</p>
+                            <p class="text-xs font-bold text-slate-900 mb-2">PIHAK KEDUA (KLIEN)</p>
+                            <div class="h-20 flex items-end justify-center my-1">
+                                <span class="text-[9px] text-slate-400 italic pb-2">(Tanda Tangan & Nama Terang)</span>
+                            </div>
+                            <p class="text-xs font-extrabold text-slate-900 border-b border-slate-800 pb-0.5 inline-block min-w-[160px]">${this.escapeHtml(clientName)}</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">${this.escapeHtml(clientRole)}${clientCompany ? ' - ' + this.escapeHtml(clientCompany) : ''}</p>
+                        </div>`;
+
+                    return `<div class="mt-8 flex justify-between items-end gap-6 avoid-break">${partyOne}${partyTwo}</div>`;
+                },
+
+                // ---------- Render Live Preview A4 ---------- //
+                renderPreview: function() {
+                    const sheet = document.getElementById('pdf-preview-sheet');
+                    if (!sheet) return;
+
+                    const docNo = document.getElementById('doc-number')?.value || '-';
+                    const docDate = document.getElementById('doc-date')?.value || '';
+                    const project = document.getElementById('doc-project-title')?.value || '';
+                    const cName = document.getElementById('doc-client-name')?.value || '-';
+                    const cComp = document.getElementById('doc-client-company')?.value || '';
+                    const cPhone = document.getElementById('doc-client-phone')?.value || '-';
+                    const cRole = document.getElementById('doc-client-role')?.value || '-';
+                    const cAddr = document.getElementById('doc-client-address')?.value || '-';
+                    const bizName = document.getElementById('doc-biz-name')?.value || 'ZAZNTEKNO';
+                    const signerName = document.getElementById('doc-signer-name')?.value || 'Supriyadi';
+                    const signerRole = document.getElementById('doc-signer-role')?.value || 'Founder / CEO ZaznTekno';
+
+                    let bodyHtml = '';
+
+                    // ================= 1. QUOTATION ================= //
+                    if (this.currentType === 'quotation') {
+                        const { subtotal, discount, totalNet } = this.getTotals();
+                        const duration = document.getElementById('quo-duration')?.value || '14 Hari Kerja';
+                        const validityDays = parseInt(document.getElementById('quo-validity')?.value) || 14;
+                        const notes = document.getElementById('quo-notes')?.value || '';
+                        const baseDt = docDate ? new Date(docDate + 'T00:00:00') : new Date();
+                        const validUntil = new Date(baseDt.getTime() + validityDays * 86400000).toISOString().split('T')[0];
+
+                        const rowsHtml = this.items.map((it, i) => `
+                            <tr class="border-b border-slate-200">
+                                <td class="py-2.5 px-2.5 text-center text-xs text-slate-600 align-top">${i + 1}</td>
+                                <td class="py-2.5 px-2.5 text-xs align-top">
+                                    <div class="font-bold text-slate-900">${this.escapeHtml(it.name)}</div>
+                                    ${it.desc ? `<div class="text-[11px] text-slate-500 mt-0.5">${this.escapeHtml(it.desc)}</div>` : ''}
+                                </td>
+                                <td class="py-2.5 px-2.5 text-center text-xs text-slate-700 align-top">${it.qty}</td>
+                                <td class="py-2.5 px-2.5 text-right text-xs text-slate-700 align-top whitespace-nowrap">${app.formatRupiah(it.price)}</td>
+                                <td class="py-2.5 px-2.5 text-right text-xs font-bold text-slate-900 align-top whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
+                            </tr>`).join('');
+
+                        bodyHtml = `
+                            ${this.renderLetterhead('PENAWARAN HARGA', 'Official Price Quotation', docNo, docDate)}
+                            <div class="grid grid-cols-2 gap-4 mb-5 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
+                                <div>
+                                    <p class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-1">Kepada Yth.</p>
+                                    <p class="font-bold text-slate-900 text-sm">${this.escapeHtml(cName)}</p>
+                                    ${cComp ? `<p class="font-semibold text-slate-700">${this.escapeHtml(cComp)}</p>` : ''}
+                                    <p class="text-slate-600 mt-0.5">${this.escapeHtml(cAddr)}</p>
+                                    <p class="text-slate-600">Telp/WA: ${this.escapeHtml(cPhone)}</p>
+                                </div>
+                                <div class="border-l border-slate-200 pl-4 space-y-1.5">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-500 uppercase block">Proyek / Solusi Digital</span>
+                                        <span class="font-bold text-slate-900">${this.escapeHtml(project)}</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 pt-1">
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 uppercase block">Estimasi Durasi</span>
+                                            <span class="font-bold text-blue-700">${this.escapeHtml(duration)}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] font-bold text-slate-500 uppercase block">Berlaku Hingga</span>
+                                            <span class="font-bold text-red-600">${this.formatDateID(validUntil)} (${validityDays} hr)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-700 mb-3">Dengan hormat, bersama surat ini kami menyampaikan penawaran harga resmi untuk pengerjaan <strong>${this.escapeHtml(project)}</strong> dengan rincian ruang lingkup fitur dan estimasi investasi sebagai berikut:</p>
+
+                            <table class="mb-4 border border-slate-200">
+                                <thead>
+                                    <tr class="bg-slate-900 text-white text-[11px] uppercase">
+                                        <th class="py-2.5 px-2.5 text-center w-10">No</th>
+                                        <th class="py-2.5 px-2.5 text-left">Rincian Fitur / Pekerjaan</th>
+                                        <th class="py-2.5 px-2.5 text-center w-12">Qty</th>
+                                        <th class="py-2.5 px-2.5 text-right w-28">Harga</th>
+                                        <th class="py-2.5 px-2.5 text-right w-32">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+
+                            <div class="flex justify-between items-start gap-6 mb-5 avoid-break">
+                                <div class="flex-1 bg-blue-50/70 border border-blue-100 rounded-lg p-3">
+                                    <p class="text-[10px] font-bold text-blue-800 uppercase mb-1">Terbilang:</p>
+                                    <p class="text-xs font-semibold italic text-slate-800">"${this.terbilang(totalNet)}"</p>
+                                </div>
+                                <div class="w-64 space-y-1.5 text-xs">
+                                    <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>${app.formatRupiah(subtotal)}</span></div>
+                                    ${discount > 0 ? `<div class="flex justify-between text-red-600"><span>Diskon Khusus</span><span>- ${app.formatRupiah(discount)}</span></div>` : ''}
+                                    <div class="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded-lg font-extrabold text-sm">
+                                        <span>TOTAL BIAYA</span>
+                                        <span>${app.formatRupiah(totalNet)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-[11px] text-slate-700 avoid-break">
+                                <p class="font-bold text-slate-900 mb-1 uppercase text-[10px] tracking-wider">Catatan & Syarat Penawaran:</p>
+                                <div class="whitespace-pre-line leading-relaxed">${this.escapeHtml(notes)}</div>
+                            </div>
+                            ${this.renderSignatureBlock(false, 'QUOTATION')}`;
+                    }
+
+                    // ================= 2. INVOICE ================= //
+                    else if (this.currentType === 'invoice') {
+                        const calc = this.calculateInvoiceSummary();
+                        const dueDate = document.getElementById('inv-due-date')?.value || '';
+                        const bankName = document.getElementById('inv-bank-name')?.value || 'Bank BRI';
+                        const bankAcc = document.getElementById('inv-bank-acc')?.value || '009801023322533';
+                        const bankHolder = document.getElementById('inv-bank-holder')?.value || 'Supriyadi';
+                        const showQris = document.getElementById('inv-show-qris')?.checked;
+                        const qrisUrl = document.getElementById('inv-qris-url')?.value || '';
+
+                        const statusStyle = calc.invStatus === 'Lunas'
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-400'
+                            : calc.invStatus === 'Sebagian'
+                                ? 'bg-amber-100 text-amber-800 border-amber-400'
+                                : 'bg-red-100 text-red-700 border-red-400';
+
+                        const itemRows = this.items.map((it, i) => `
+                            <tr class="border-b border-slate-200">
+                                <td class="py-2 px-2.5 text-center text-xs text-slate-600">${i + 1}</td>
+                                <td class="py-2 px-2.5 text-xs"><span class="font-bold text-slate-900">${this.escapeHtml(it.name)}</span>${it.desc ? `<div class="text-[10px] text-slate-500">${this.escapeHtml(it.desc)}</div>` : ''}</td>
+                                <td class="py-2 px-2.5 text-center text-xs">${it.qty}</td>
+                                <td class="py-2 px-2.5 text-right text-xs font-semibold whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
+                            </tr>`).join('');
+
+                        const terminRows = calc.detailedTermins.map((t, i) => {
+                            const badge = t.status === 'Lunas'
+                                ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">LUNAS</span>'
+                                : t.status === 'Tagihan Saat Ini'
+                                    ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]">TAGIHAN SAAT INI</span>'
+                                    : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">BELUM JATUH TEMPO</span>';
+                            return `
+                                <tr class="border-b border-slate-200 ${t.status === 'Tagihan Saat Ini' ? 'bg-blue-50/60' : ''}">
+                                    <td class="py-2 px-2.5 text-xs font-semibold text-slate-800">${i + 1}. ${this.escapeHtml(t.label)}</td>
+                                    <td class="py-2 px-2.5 text-center text-xs font-bold text-slate-700">${t.percent}%</td>
+                                    <td class="py-2 px-2.5 text-right text-xs font-bold text-slate-900 whitespace-nowrap">${app.formatRupiah(t.amount)}</td>
+                                    <td class="py-2 px-2.5 text-center">${badge}</td>
+                                </tr>`;
+                        }).join('');
+
+                        bodyHtml = `
+                            ${this.renderLetterhead('INVOICE', 'Faktur Tagihan Resmi', docNo, docDate)}
+                            <div class="flex justify-between items-stretch gap-4 mb-5">
+                                <div class="flex-1 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
+                                    <p class="text-[10px] font-bold text-blue-700 uppercase mb-1">Ditagihkan Kepada:</p>
+                                    <p class="font-bold text-slate-900 text-sm">${this.escapeHtml(cName)}</p>
+                                    ${cComp ? `<p class="font-semibold text-slate-700">${this.escapeHtml(cComp)}</p>` : ''}
+                                    <p class="text-slate-600 text-[11px] mt-0.5">${this.escapeHtml(cAddr)}</p>
+                                    <p class="text-slate-600 text-[11px]">WA/Telp: ${this.escapeHtml(cPhone)}</p>
+                                </div>
+                                <div class="w-60 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs flex flex-col justify-between">
+                                    <div>
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase">Status Pembayaran</p>
+                                        <div class="mt-1 inline-block px-3 py-1 rounded border font-extrabold text-xs uppercase tracking-wide ${statusStyle}">${this.escapeHtml(calc.invStatus)}</div>
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-200 mt-2">
+                                        <p class="text-[10px] font-bold text-slate-500 uppercase">Tanggal Jatuh Tempo</p>
+                                        <p class="font-extrabold text-red-600 text-sm">${this.formatDateID(dueDate)}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="text-xs font-bold text-slate-800 mb-1.5">Proyek: <span class="text-blue-700">${this.escapeHtml(project)}</span></p>
+                            <table class="mb-4 border border-slate-200">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white text-[10px] uppercase">
+                                        <th class="py-2 px-2.5 text-center w-10">No</th>
+                                        <th class="py-2 px-2.5 text-left">Deskripsi Pekerjaan</th>
+                                        <th class="py-2 px-2.5 text-center w-12">Qty</th>
+                                        <th class="py-2 px-2.5 text-right w-32">Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${itemRows}</tbody>
+                            </table>
+
+                            <!-- Tabel Skema Pembayaran Termin -->
+                            <div class="mb-4 avoid-break">
+                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5"><i class="fas fa-layer-group text-blue-600 mr-1"></i> Skema Pembayaran Termin</p>
+                                <table class="border border-slate-200">
+                                    <thead>
+                                        <tr class="bg-blue-50 text-blue-900 text-[10px] uppercase border-b border-blue-200">
+                                            <th class="py-2 px-2.5 text-left">Tahap Pembayaran</th>
+                                            <th class="py-2 px-2.5 text-center w-16">Porsi</th>
+                                            <th class="py-2 px-2.5 text-right w-32">Nominal</th>
+                                            <th class="py-2 px-2.5 text-center w-36">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${terminRows}</tbody>
+                                </table>
+                            </div>
+
+                            <!-- Ringkasan Nominal -->
+                            <div class="flex justify-end mb-5 avoid-break">
+                                <div class="w-72 space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                                    <div class="flex justify-between text-slate-600"><span>Total Nilai Proyek</span><span class="font-semibold">${app.formatRupiah(calc.totalNet)}</span></div>
+                                    ${calc.discount > 0 ? `<div class="flex justify-between text-red-500 text-[11px]"><span>(Sudah termasuk diskon)</span><span>- ${app.formatRupiah(calc.discount)}</span></div>` : ''}
+                                    <div class="flex justify-between text-emerald-700"><span>Sudah Dibayarkan</span><span class="font-bold">${app.formatRupiah(calc.paidAmount)}</span></div>
+                                    <div class="flex justify-between text-slate-600"><span>Sisa Total Proyek</span><span class="font-semibold">${app.formatRupiah(calc.remaining)}</span></div>
+                                    <div class="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded font-extrabold text-sm mt-1">
+                                        <span>TAGIHAN SAAT INI</span>
+                                        <span>${app.formatRupiah(calc.currentDue)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Instruksi Pembayaran Transfer & QRIS -->
+                            <div class="grid ${showQris ? 'grid-cols-2' : 'grid-cols-1'} gap-4 items-stretch avoid-break">
+                                <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3.5 text-xs">
+                                    <p class="text-[10px] font-extrabold text-blue-800 uppercase tracking-wider mb-1.5"><i class="fas fa-university mr-1"></i> Instruksi Transfer Bank</p>
+                                    <p class="text-slate-700">Silakan lakukan transfer pembayaran ke rekening resmi berikut:</p>
+                                    <div class="mt-2 bg-white p-2.5 rounded border border-blue-100">
+                                        <p class="font-bold text-slate-900">${this.escapeHtml(bankName)}</p>
+                                        <p class="font-mono font-extrabold text-base text-blue-700 tracking-wider">${this.escapeHtml(bankAcc)}</p>
+                                        <p class="text-[11px] text-slate-600">a.n. <strong>${this.escapeHtml(bankHolder)}</strong></p>
+                                    </div>
+                                </div>
+                                ${showQris ? this.getQRISBlock(bizName, qrisUrl) : ''}
+                            </div>
+                            ${this.renderSignatureBlock(false, calc.invStatus === 'Lunas' ? 'LUNAS' : 'INVOICE')}`;
+                    }
+
+                    // ================= 3. KWITANSI / RECEIPT ================= //
+                    else if (this.currentType === 'receipt') {
+                        const payType = document.getElementById('rec-pay-type')?.value || 'Pembayaran DP';
+                        const method = document.getElementById('rec-method')?.value || 'Transfer Bank BRI';
+                        const amount = parseInt(document.getElementById('rec-amount')?.value) || 0;
+                        const remaining = parseInt(document.getElementById('rec-remaining')?.value) || 0;
+                        const invRef = document.getElementById('rec-inv-ref')?.value || '-';
+                        const recDesc = document.getElementById('rec-desc')?.value || '';
+                        const isFullyPaid = remaining === 0 || payType.toLowerCase().includes('lunas');
+
+                        bodyHtml = `
+                            ${this.renderLetterhead('KWITANSI PEMBAYARAN', 'Official Payment Receipt', docNo, docDate)}
+
+                            <div class="border-2 border-slate-800 rounded-xl overflow-hidden mb-6">
+                                <div class="bg-slate-900 text-white px-5 py-3 flex justify-between items-center">
+                                    <div>
+                                        <span class="text-[10px] uppercase tracking-widest text-blue-300 font-bold block">Bukti Penerimaan Pembayaran Resmi</span>
+                                        <span class="text-sm font-extrabold">${this.escapeHtml(payType)}</span>
+                                    </div>
+                                    <span class="px-3 py-1 rounded font-extrabold text-xs tracking-wider ${isFullyPaid ? 'bg-emerald-500 text-white' : 'bg-blue-500 text-white'}">
+                                        ${isFullyPaid ? 'LUNAS / PAID' : 'DITERIMA / RECEIVED'}
+                                    </span>
+                                </div>
+
+                                <div class="p-6 space-y-4 text-xs bg-white">
+                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
+                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Sudah Terima Dari</div>
+                                        <div class="col-span-8 font-bold text-slate-900 text-sm">
+                                            ${this.escapeHtml(cName)}${cComp ? ` — <span class="text-blue-700">${this.escapeHtml(cComp)}</span>` : ''}
+                                            <div class="text-[11px] font-normal text-slate-500 mt-0.5">${this.escapeHtml(cAddr)} (${this.escapeHtml(cPhone)})</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3 items-center">
+                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Uang Sejumlah</div>
+                                        <div class="col-span-8 bg-blue-50 border-l-4 border-blue-600 p-3 rounded-r">
+                                            <p class="font-extrabold italic text-blue-900 text-sm">"${this.terbilang(amount)}"</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
+                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Untuk Pembayaran</div>
+                                        <div class="col-span-8 text-slate-800 leading-relaxed">
+                                            <p class="font-bold text-slate-900 mb-1">${this.escapeHtml(project)}</p>
+                                            <p>${this.escapeHtml(recDesc)}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
+                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Referensi & Metode</div>
+                                        <div class="col-span-8 grid grid-cols-2 gap-3">
+                                            <div>
+                                                <span class="text-[10px] text-slate-500 block">Referensi Invoice</span>
+                                                <span class="font-mono font-bold text-slate-900">${this.escapeHtml(invRef)}</span>
+                                            </div>
+                                            <div>
+                                                <span class="text-[10px] text-slate-500 block">Metode Bayar</span>
+                                                <span class="font-bold text-slate-900">${this.escapeHtml(method)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-between items-center pt-2">
+                                        <div class="bg-slate-900 text-white px-5 py-3 rounded-lg">
+                                            <span class="text-[10px] text-blue-300 uppercase font-bold block">Nominal Diterima</span>
+                                            <span class="text-xl font-extrabold tracking-tight">${app.formatRupiah(amount)}</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Sisa Tagihan Proyek</span>
+                                            <span class="text-base font-extrabold ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}">
+                                                ${remaining > 0 ? app.formatRupiah(remaining) : 'Rp 0 (Lunas)'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600">
+                                <strong>Catatan:</strong> Kwitansi ini adalah bukti pembayaran yang sah dan diterbitkan secara digital oleh <strong>${this.escapeHtml(bizName)}</strong>. Mohon simpan dokumen ini sebagai arsip transaksi Anda.
+                            </div>
+                            ${this.renderSignatureBlock(false, isFullyPaid ? 'LUNAS' : 'RECEIVED')}`;
+                    }
+
+                    // ================= 4. SPK / KONTRAK SEDERHANA ================= //
+                    else if (this.currentType === 'spk') {
+                        const { totalNet } = this.getTotals();
+                        const startDate = document.getElementById('spk-start-date')?.value || docDate;
+                        const duration = document.getElementById('spk-duration')?.value || '21 Hari Kerja';
+                        const maxRev = document.getElementById('spk-max-revisions')?.value || '3';
+                        const warranty = document.getElementById('spk-warranty')?.value || '30 Hari Kalender';
+                        const payTerms = document.getElementById('spk-payment-terms')?.value || '';
+                        const extraClause = document.getElementById('spk-extra-clause')?.value || '';
+
+                        const scopeList = this.items.map((it, i) => `
+                            <li class="mb-1"><strong>${this.escapeHtml(it.name)}</strong>${it.desc ? ` — <span class="text-slate-600">${this.escapeHtml(it.desc)}</span>` : ''}</li>`).join('');
+
+                        bodyHtml = `
+                            ${this.renderLetterhead('SURAT PERJANJIAN KERJA', 'Simple Software Development Agreement (SPK)', docNo, docDate)}
+
+                            <p class="text-xs text-slate-700 mb-3 text-justify">Pada hari ini, <strong>${this.formatDateID(docDate, true)}</strong>, kami yang bertanda tangan di bawah ini telah sepakat untuk mengadakan perjanjian kerja pengembangan perangkat lunak / produk digital antara:</p>
+
+                            <div class="grid grid-cols-2 gap-3 mb-4 text-[11px]">
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK PERTAMA (Pengembang)</p>
+                                    <p><strong>Nama:</strong> ${this.escapeHtml(signerName)}</p>
+                                    <p><strong>Jabatan:</strong> ${this.escapeHtml(signerRole)}</p>
+                                    <p><strong>Usaha:</strong> ${this.escapeHtml(bizName)}</p>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK KEDUA (Klien / Pemberi Kerja)</p>
+                                    <p><strong>Nama:</strong> ${this.escapeHtml(cName)}</p>
+                                    <p><strong>Jabatan:</strong> ${this.escapeHtml(cRole)}</p>
+                                    <p><strong>Instansi:</strong> ${this.escapeHtml(cComp || '-')}</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 text-[11.5px] text-slate-800 leading-relaxed text-justify">
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 1 — RUANG LINGKUP PEKERJAAN</h3>
+                                    <p class="mb-1">PIHAK PERTAMA berkewajiban mengembangkan <strong>${this.escapeHtml(project)}</strong> untuk PIHAK KEDUA dengan ruang lingkup fitur yang disepakati sebagai berikut:</p>
+                                    <ol class="list-decimal pl-5 space-y-0.5 text-[11px]">${scopeList}</ol>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 2 — WAKTU PELAKSANAAN</h3>
+                                    <p>Pekerjaan dimulai pada tanggal <strong>${this.formatDateID(startDate)}</strong> dengan estimasi durasi pengerjaan selama <strong>${this.escapeHtml(duration)}</strong>, terhitung sejak DP diterima dan seluruh materi/data pendukung dari PIHAK KEDUA telah lengkap.</p>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 3 — NILAI KONTRAK & PEMBAYARAN</h3>
+                                    <p>Total nilai kontrak pekerjaan ini disepakati sebesar <strong>${app.formatRupiah(totalNet)}</strong> (<em>${this.terbilang(totalNet)}</em>). Mekanisme pembayaran: ${this.escapeHtml(payTerms)}</p>
+                                </div>
+
+                                <div class="avoid-break bg-amber-50/70 border border-amber-200 rounded-lg p-3">
+                                    <h3 class="font-extrabold text-amber-900 uppercase text-xs mb-1">PASAL 4 — BATAS REVISI & PENGENDALIAN RUANG LINGKUP (ANTI SCOPE-CREEP)</h3>
+                                    <p>PIHAK KEDUA berhak mendapatkan maksimal <strong>${this.escapeHtml(maxRev)} (tiga/sesuai angka) kali revisi minor</strong> (penyesuaian teks, warna, tata letak, atau penyempurnaan kecil dalam lingkup Pasal 1). ${this.escapeHtml(extraClause)}</p>
+                                </div>
+
+                                <div class="avoid-break">
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 5 — GARANSI PEMELIHARAAN BUG & SERAH TERIMA</h3>
+                                    <p>PIHAK PERTAMA memberikan garansi perbaikan error/bug sistem secara gratis selama <strong>${this.escapeHtml(warranty)}</strong> sejak Berita Acara Serah Terima (BAST) ditandatangani. Setelah seluruh kewajiban pembayaran dilunasi, hak akses penuh dan kode sumber akan diserahkan secara resmi kepada PIHAK KEDUA.</p>
+                                </div>
+                            </div>
+
+                            <p class="text-[11px] text-slate-600 mt-4">Demikian Surat Perjanjian Kerja ini dibuat dengan itikad baik untuk dipatuhi oleh kedua belah pihak.</p>
+                            ${this.renderSignatureBlock(true, 'CONTRACT')}`;
+                    }
+
+                    // ================= 5. BAST ================= //
+                    else if (this.currentType === 'bast') {
+                        const spkRef = document.getElementById('bast-spk-ref')?.value || '-';
+                        const bastWarranty = document.getElementById('bast-warranty')?.value || '30 Hari';
+                        const deliverablesRaw = document.getElementById('bast-deliverables')?.value || '';
+                        const deliverables = deliverablesRaw.split('\n').map(s => s.trim()).filter(Boolean);
+
+                        const delivHtml = deliverables.map((d, i) => `
+                            <tr class="border-b border-slate-200">
+                                <td class="py-2 px-2.5 text-center text-xs text-slate-600 w-10">${i + 1}</td>
+                                <td class="py-2 px-2.5 text-xs text-slate-800">${this.escapeHtml(d)}</td>
+                                <td class="py-2 px-2.5 text-center text-xs font-bold text-emerald-700 w-28"><i class="fas fa-check-circle mr-1"></i>Diterima Baik</td>
+                            </tr>`).join('');
+
+                        const accessHtml = this.accessRows.map(r => `
+                            <tr class="border-b border-slate-200">
+                                <td class="py-2 px-3 text-xs font-bold text-slate-700 bg-slate-50 w-56">${this.escapeHtml(r.label)}</td>
+                                <td class="py-2 px-3 text-xs font-mono text-slate-900 break-all">${this.escapeHtml(r.value)}</td>
+                            </tr>`).join('');
+
+                        bodyHtml = `
+                            ${this.renderLetterhead('BERITA ACARA SERAH TERIMA', 'Official Project Handover Report (BAST)', docNo, docDate)}
+
+                            <p class="text-xs text-slate-700 mb-3 text-justify leading-relaxed">
+                                Pada hari ini, <strong>${this.formatDateID(docDate, true)}</strong>, berdasarkan Surat Perjanjian Kerja (SPK) Nomor <strong class="font-mono text-blue-700">${this.escapeHtml(spkRef)}</strong>, telah dilakukan serah terima resmi hasil pekerjaan proyek <strong>"${this.escapeHtml(project)}"</strong> antara:
+                            </p>
+
+                            <div class="grid grid-cols-2 gap-3 mb-4 text-[11px]">
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK PERTAMA (Yang Menyerahkan)</p>
+                                    <p><strong>Nama:</strong> ${this.escapeHtml(signerName)}</p>
+                                    <p><strong>Jabatan:</strong> ${this.escapeHtml(signerRole)}</p>
+                                    <p><strong>Usaha:</strong> ${this.escapeHtml(bizName)}</p>
+                                </div>
+                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK KEDUA (Yang Menerima)</p>
+                                    <p><strong>Nama:</strong> ${this.escapeHtml(cName)}</p>
+                                    <p><strong>Jabatan:</strong> ${this.escapeHtml(cRole)}</p>
+                                    <p><strong>Instansi:</strong> ${this.escapeHtml(cComp || '-')}</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">1. Daftar Hasil Pekerjaan (Deliverables)</p>
+                                <table class="border border-slate-200">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-white text-[10px] uppercase">
+                                            <th class="py-2 px-2.5 text-center w-10">No</th>
+                                            <th class="py-2 px-2.5 text-left">Item Pekerjaan / Aset Digital</th>
+                                            <th class="py-2 px-2.5 text-center w-28">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${delivHtml}</tbody>
+                                </table>
+                            </div>
+
+                            <div class="mb-4 avoid-break">
+                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">2. Rincian Akses Login, Server & Kode Sumber (Source Code)</p>
+                                <table class="border border-slate-200">
+                                    <tbody>${accessHtml}</tbody>
+                                </table>
+                                <p class="text-[10px] text-amber-700 mt-1.5"><i class="fas fa-shield-alt mr-1"></i> Demi keamanan sistem, PIHAK KEDUA disarankan segera mengganti kata sandi (password) setelah menerima akses ini.</p>
+                            </div>
+
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-xs text-slate-800 leading-relaxed avoid-break">
+                                <p class="font-extrabold text-emerald-800 mb-1"><i class="fas fa-check-double mr-1"></i> Pernyataan Penyelesaian Proyek</p>
+                                <p class="text-justify">Dengan ditandatanganinya Berita Acara Serah Terima (BAST) ini, PIHAK KEDUA menyatakan telah memeriksa dan menerima hasil pekerjaan dengan baik dan lengkap. Proyek <strong>${this.escapeHtml(project)}</strong> dinyatakan <strong>SELESAI SECARA RESMI</strong>, dan masa garansi bug berlaku selama <strong>${this.escapeHtml(bastWarranty)}</strong>.</p>
+                            </div>
+
+                            ${this.renderSignatureBlock(true, 'SELESAI')}`;
+                    }
+
+                    sheet.innerHTML = bodyHtml + `
+                        <div class="mt-8 pt-2 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400">
+                            <span>Dokumen Resmi Digital &bull; ${this.escapeHtml(bizName)}</span>
+                            <span>No: ${this.escapeHtml(docNo)}</span>
+                        </div>`;
+                },
+
+                // ---------- Cetak A4 Native & Ekspor PDF ---------- //
+                printA4: function() {
+                    try {
+                        const sheet = document.getElementById('pdf-preview-sheet');
+                        const mount = document.getElementById('print-mount');
+                        if (!sheet || !mount) return;
+                        mount.innerHTML = '';
+                        const clone = sheet.cloneNode(true);
+                        clone.removeAttribute('id');
+                        mount.appendChild(clone);
+                        window.print();
+                    } catch (err) {
+                        console.error('Print Error:', err);
+                        app.showToast('Gagal membuka dialog cetak.');
+                    }
+                },
+
+                downloadPDF: async function() {
+                    const sheet = document.getElementById('pdf-preview-sheet');
+                    const btn = document.getElementById('btn-download-pdf');
+                    if (!sheet || !btn) return;
+
+                    const docNo = (document.getElementById('doc-number')?.value || 'DOKUMEN').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const client = (document.getElementById('doc-client-name')?.value || 'Klien').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const filename = `${docNo}_${client}.pdf`;
+
+                    if (typeof html2pdf === 'undefined') {
+                        app.showToast('Library PDF belum siap, membuka Cetak A4...');
+                        this.printA4();
+                        return;
+                    }
+
+                    const oriHtml = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membuat PDF...';
+                    btn.disabled = true;
+
+                    try {
+                        const opt = {
+                            margin: 0,
+                            filename: filename,
+                            image: { type: 'jpeg', quality: 0.98 },
+                            html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                            pagebreak: { mode: ['css', 'legacy'] }
+                        };
+                        await html2pdf().set(opt).from(sheet).save();
+                        app.showToast(`PDF "${filename}" berhasil diunduh!`);
+                    } catch (err) {
+                        console.error('PDF Export Error:', err);
+                        app.showToast('Ekspor langsung terkendala, silakan gunakan tombol Cetak A4 -> Simpan sebagai PDF.');
+                    } finally {
+                        btn.innerHTML = oriHtml;
+                        btn.disabled = false;
+                    }
+                },
+
+                // ---------- Arsip Dokumen (LocalStorage) ---------- //
+                getArchives: function() {
+                    try {
+                        return JSON.parse(localStorage.getItem('zazn_doc_archives') || '[]');
+                    } catch (e) {
+                        return [];
+                    }
+                },
+
+                updateArchiveBadge: function() {
+                    const el = document.getElementById('doc-archive-count');
+                    if (el) el.innerText = this.getArchives().length;
+                },
+
+                collectState: function() {
+                    const val = id => document.getElementById(id)?.value || '';
+                    const chk = id => !!document.getElementById(id)?.checked;
+                    return {
+                        id: 'DOC_' + Date.now(),
+                        savedAt: new Date().toISOString(),
+                        type: this.currentType,
+                        docNumber: val('doc-number'),
+                        docDate: val('doc-date'),
+                        city: val('doc-city'),
+                        projectTitle: val('doc-project-title'),
+                        clientName: val('doc-client-name'),
+                        clientCompany: val('doc-client-company'),
+                        clientPhone: val('doc-client-phone'),
+                        clientRole: val('doc-client-role'),
+                        clientAddress: val('doc-client-address'),
+                        discount: val('doc-discount'),
+                        items: JSON.parse(JSON.stringify(this.items)),
+                        termins: JSON.parse(JSON.stringify(this.termins)),
+                        accessRows: JSON.parse(JSON.stringify(this.accessRows)),
+                        quoDuration: val('quo-duration'),
+                        quoValidity: val('quo-validity'),
+                        quoNotes: val('quo-notes'),
+                        invDueDate: val('inv-due-date'),
+                        invStatus: val('inv-status'),
+                        invBankName: val('inv-bank-name'),
+                        invBankAcc: val('inv-bank-acc'),
+                        invBankHolder: val('inv-bank-holder'),
+                        invShowQris: chk('inv-show-qris'),
+                        invQrisUrl: val('inv-qris-url'),
+                        recPayType: val('rec-pay-type'),
+                        recMethod: val('rec-method'),
+                        recAmount: val('rec-amount'),
+                        recRemaining: val('rec-remaining'),
+                        recInvRef: val('rec-inv-ref'),
+                        recDesc: val('rec-desc'),
+                        spkStartDate: val('spk-start-date'),
+                        spkDuration: val('spk-duration'),
+                        spkMaxRevisions: val('spk-max-revisions'),
+                        spkWarranty: val('spk-warranty'),
+                        spkPaymentTerms: val('spk-payment-terms'),
+                        spkExtraClause: val('spk-extra-clause'),
+                        bastSpkRef: val('bast-spk-ref'),
+                        bastWarranty: val('bast-warranty'),
+                        bastDeliverables: val('bast-deliverables'),
+                        bizName: val('doc-biz-name'),
+                        bizTagline: val('doc-biz-tagline'),
+                        signerName: val('doc-signer-name'),
+                        signerRole: val('doc-signer-role'),
+                        showStamp: chk('doc-show-stamp'),
+                        signatureMode: this.signatureMode,
+                        signatureDataUrl: this.signatureDataUrl
+                    };
+                },
+
+                saveToArchive: function() {
+                    const archives = this.getArchives();
+                    const snap = this.collectState();
+                    const existingIdx = archives.findIndex(a => a.docNumber === snap.docNumber && a.type === snap.type);
+                    if (existingIdx >= 0) {
+                        archives[existingIdx] = snap;
+                    } else {
+                        archives.unshift(snap);
+                        // Otomatis naikkan counter untuk nomor dokumen berikutnya
+                        const counters = this.getCounters();
+                        counters[this.currentType] = (counters[this.currentType] || 1) + 1;
+                        this.saveCounters(counters);
+                    }
+                    localStorage.setItem('zazn_doc_archives', JSON.stringify(archives));
+                    this.updateArchiveBadge();
+                    app.showToast(`Dokumen ${snap.docNumber} tersimpan ke arsip!`);
+                },
+
+                openArchiveModal: function() {
+                    this.pendingDeleteArchiveId = null;
+                    this.renderArchiveList();
+                    document.getElementById('doc-archive-modal').classList.remove('hidden');
+                },
+
+                renderArchiveList: function() {
+                    const list = document.getElementById('doc-archive-list');
+                    if (!list) return;
+                    const archives = this.getArchives();
+                    const labels = { quotation: 'Penawaran', invoice: 'Invoice', receipt: 'Kwitansi', spk: 'SPK', bast: 'BAST' };
+                    if (archives.length === 0) {
+                        list.innerHTML = `<div class="text-center py-10 text-gray-400"><i class="fas fa-folder-open text-4xl mb-2"></i><p class="text-sm">Belum ada dokumen tersimpan di arsip.</p></div>`;
+                        return;
+                    }
+                    list.innerHTML = archives.map(a => `
+                        <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300 text-[10px] font-bold uppercase">${labels[a.type] || a.type}</span>
+                                    <span class="font-mono font-bold text-xs text-gray-900 dark:text-white">${this.escapeHtml(a.docNumber)}</span>
+                                    <span class="text-[11px] text-gray-400">&bull; ${this.formatDateID(a.docDate)}</span>
+                                </div>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white mt-1">${this.escapeHtml(a.projectTitle)}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Klien: ${this.escapeHtml(a.clientName)} ${a.clientCompany ? '(' + this.escapeHtml(a.clientCompany) + ')' : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="app.docGen.loadFromArchive('${a.id}')" class="px-3 py-1.5 bg-primary hover:bg-secondary text-white rounded-lg text-xs font-semibold transition"><i class="fas fa-edit mr-1"></i>Muat</button>
+                                ${this.pendingDeleteArchiveId === a.id
+                                    ? `<button type="button" onclick="app.docGen.confirmDeleteArchive('${a.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold">Yakin Hapus?</button>`
+                                    : `<button type="button" onclick="app.docGen.requestDeleteArchive('${a.id}')" class="px-2.5 py-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 rounded-lg text-xs"><i class="fas fa-trash"></i></button>`
+                                }
+                            </div>
+                        </div>
+                    `).join('');
+                },
+
+                loadFromArchive: function(id) {
+                    const snap = this.getArchives().find(a => a.id === id);
+                    if (!snap) return;
+
+                    const setV = (elId, v) => { const el = document.getElementById(elId); if (el && v !== undefined) el.value = v; };
+                    const setC = (elId, v) => { const el = document.getElementById(elId); if (el && v !== undefined) el.checked = !!v; };
+
+                    this.items = snap.items || this.items;
+                    this.termins = snap.termins || this.termins;
+                    this.accessRows = snap.accessRows || this.accessRows;
+                    this.signatureMode = snap.signatureMode || 'default';
+                    this.signatureDataUrl = snap.signatureDataUrl || '';
+
+                    this.setDocType(snap.type);
+                    setV('doc-number', snap.docNumber);
+                    setV('doc-date', snap.docDate);
+                    setV('doc-city', snap.city);
+                    setV('doc-project-title', snap.projectTitle);
+                    setV('doc-client-name', snap.clientName);
+                    setV('doc-client-company', snap.clientCompany);
+                    setV('doc-client-phone', snap.clientPhone);
+                    setV('doc-client-role', snap.clientRole);
+                    setV('doc-client-address', snap.clientAddress);
+                    setV('doc-discount', snap.discount);
+                    setV('quo-duration', snap.quoDuration);
+                    setV('quo-validity', snap.quoValidity);
+                    setV('quo-notes', snap.quoNotes);
+                    setV('inv-due-date', snap.invDueDate);
+                    setV('inv-status', snap.invStatus);
+                    setV('inv-bank-name', snap.invBankName);
+                    setV('inv-bank-acc', snap.invBankAcc);
+                    setV('inv-bank-holder', snap.invBankHolder);
+                    setC('inv-show-qris', snap.invShowQris);
+                    setV('inv-qris-url', snap.invQrisUrl);
+                    setV('rec-pay-type', snap.recPayType);
+                    setV('rec-method', snap.recMethod);
+                    setV('rec-amount', snap.recAmount);
+                    setV('rec-remaining', snap.recRemaining);
+                    setV('rec-inv-ref', snap.recInvRef);
+                    setV('rec-desc', snap.recDesc);
+                    setV('spk-start-date', snap.spkStartDate);
+                    setV('spk-duration', snap.spkDuration);
+                    setV('spk-max-revisions', snap.spkMaxRevisions);
+                    setV('spk-warranty', snap.spkWarranty);
+                    setV('spk-payment-terms', snap.spkPaymentTerms);
+                    setV('spk-extra-clause', snap.spkExtraClause);
+                    setV('bast-spk-ref', snap.bastSpkRef);
+                    setV('bast-warranty', snap.bastWarranty);
+                    setV('bast-deliverables', snap.bastDeliverables);
+                    setV('doc-biz-name', snap.bizName);
+                    setV('doc-biz-tagline', snap.bizTagline);
+                    setV('doc-signer-name', snap.signerName);
+                    setV('doc-signer-role', snap.signerRole);
+                    setC('doc-show-stamp', snap.showStamp);
+
+                    this.renderItemsEditor();
+                    this.renderTerminsEditor();
+                    this.renderAccessEditor();
+                    this.resizeSignatureCanvas();
+                    this.renderPreview();
+                    app.closeModal('doc-archive-modal');
+                    app.showToast(`Dokumen ${snap.docNumber} berhasil dimuat!`);
+                },
+
+                requestDeleteArchive: function(id) {
+                    this.pendingDeleteArchiveId = id;
+                    this.renderArchiveList();
+                },
+
+                confirmDeleteArchive: function(id) {
+                    const updated = this.getArchives().filter(a => a.id !== id);
+                    localStorage.setItem('zazn_doc_archives', JSON.stringify(updated));
+                    this.pendingDeleteArchiveId = null;
+                    this.updateArchiveBadge();
+                    this.renderArchiveList();
+                    app.showToast('Dokumen dihapus dari arsip.');
+                }
             }
         };
 
