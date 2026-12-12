@@ -28,49 +28,79 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        primary: '#2563eb', 
-                        secondary: '#1e40af', 
+                        primary: '#2563eb',
+                        secondary: '#1d4ed8',
                         dark: '#0f172a',
-                        light: '#f8fafc',
                     }
                 }
             }
         }
     </script>
 
-    <!-- Custom CSS -->
     <style>
         html { scroll-behavior: smooth; }
-        body { -webkit-font-smoothing: antialiased; }
-        
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f1f1; }
-        .dark ::-webkit-scrollbar-track { background: #1e293b; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        .dark ::-webkit-scrollbar-thumb { background: #475569; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        body { font-family: 'Inter', sans-serif; }
 
-        /* Animations */
-        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        /* Animasi Transisi View & Dekorasi Hero */
+        .fade-in { animation: fadeIn 0.35s ease-out; }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes blob {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(20px, -25px) scale(1.06); }
+            66% { transform: translate(-15px, 15px) scale(0.94); }
+        }
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
 
-        /* Loading Screen */
+        /* Loading Screen / Splash Screen */
         #loading-screen {
             position: fixed; inset: 0; z-index: 9999;
-            background: white; display: flex; flex-direction: column;
-            justify-content: center; align-items: center; transition: opacity 0.5s;
+            background: #ffffff; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+            padding: 1.5rem;
         }
-        .dark #loading-screen { background: #0f172a; }
-        .spinner {
-            width: 50px; height: 50px; border: 4px solid #f3f3f3;
-            border-top: 4px solid #2563eb; border-radius: 50%;
-            animation: spin 1s linear infinite;
+        .splash-media-wrap {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .splash-gif {
+            width: 100%;
+            max-width: 380px;
+            max-height: 280px;
+            object-fit: contain;
+            border-radius: 1rem;
+        }
+        .splash-progress-track {
+            width: 180px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+        .splash-progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0f1f30, #1ea7e1);
+            border-radius: 9999px;
+            transition: width linear;
+        }
+        @keyframes splashLogoPop {
+            0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+            60% { opacity: 1; transform: scale(1.03) translateY(0); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .splash-fallback-anim {
+            animation: splashLogoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
 
         .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -163,11 +193,33 @@
 </head>
 <body class="bg-gray-50 text-gray-800 dark:bg-dark dark:text-gray-200 transition-colors duration-300">
 
-    <!-- Loading Screen -->
+    <!-- Loading Screen / Splash Screen -->
     <div id="loading-screen">
-        <div class="spinner mb-4"></div>
-        <h2 class="text-xl font-bold text-primary">ZaznTekno</h2>
-        <p class="text-gray-500 dark:text-gray-400 text-sm">Memuat aset digital...</p>
+        <div class="splash-media-wrap">
+            <!-- Animasi GIF Splash Screen Utama -->
+            <img id="splash-gif-img"
+                 src="Gemini_Generated_Gif_23oqku23oqku23oq.gif"
+                 alt="Splash Screen ZaznTekno"
+                 class="splash-gif"
+                 onerror="app.onSplashMediaError()">
+
+            <!-- Fallback SVG Animasi Logo ZAZNTekno jika file lokal GIF belum tersedia -->
+            <div id="splash-svg-fallback" class="hidden splash-fallback-anim flex flex-col items-center">
+                <svg viewBox="0 0 220 180" class="w-40 h-32 mb-2" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M40 24 H180 L122 102 L106 90 L144 40 H74 L86 58 H114 L102 74 H74 L40 24 Z" fill="#0f1f30"/>
+                    <path d="M180 156 H40 L98 78 L114 90 L76 140 H146 L134 122 H106 L118 106 H146 L180 156 Z" fill="#0f1f30"/>
+                </svg>
+                <div class="text-4xl font-extrabold tracking-tight select-none">
+                    <span class="text-[#0f1f30]">ZAZN</span><span class="text-[#1ea7e1] font-semibold">Tekno</span>
+                </div>
+            </div>
+
+            <!-- Progress bar halus -->
+            <div class="splash-progress-track">
+                <div id="splash-progress-bar" class="splash-progress-bar"></div>
+            </div>
+            <p class="text-slate-400 text-xs font-medium mt-3 tracking-wide">Memuat aset digital...</p>
+        </div>
     </div>
 
     <!-- Toast Notification -->
@@ -182,7 +234,8 @@
             <div class="flex justify-between h-16">
                 <!-- Logo -->
                 <div class="flex items-center cursor-pointer" onclick="app.navigate('home')">
-                    <i class="fas fa-code text-primary text-2xl mr-2"></i>
+                    <i id="nav-logo-icon" class="fas fa-code text-primary text-2xl mr-2"></i>
+                    <img id="nav-logo-img" src="" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('nav-logo-icon').classList.remove('hidden');">
                     <span class="font-bold text-xl tracking-tight text-gray-900 dark:text-white">ZaznTekno</span>
                 </div>
                 
@@ -1032,6 +1085,94 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 <!-- Info & Kontak -->
                                 <div class="space-y-6">
                                     <h3 class="text-xl font-bold text-gray-900 dark:text-white border-b pb-2 dark:border-gray-700"><i class="fas fa-info-circle text-primary mr-2"></i> Info Umum & Kontak</h3>
+
+                                    <!-- Pengaturan Logo Situs (URL / Base64) -->
+                                    <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/60 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                                <i class="fas fa-image text-primary mr-1.5"></i>Logo Situs (URL atau Base64)
+                                            </label>
+                                            <span id="set-logo-mode-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300">Default Ikon</span>
+                                        </div>
+
+                                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                            <!-- Pratinjau Logo -->
+                                            <div class="w-20 h-20 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1.5">
+                                                <i id="set-logo-preview-icon" class="fas fa-code text-primary text-3xl"></i>
+                                                <img id="set-logo-preview-img" src="" alt="Preview Logo" class="hidden w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('set-logo-preview-icon').classList.remove('hidden');">
+                                            </div>
+
+                                            <!-- Input URL / Base64 & Unggah File -->
+                                            <div class="flex-1 w-full space-y-2.5">
+                                                <input type="text" id="set-logo" oninput="app.handleLogoInput(this.value)" placeholder="Tempel URL (https://...) atau string data:image/...;base64,..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <label for="set-logo-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-primary dark:text-blue-400 rounded-lg text-xs font-semibold transition">
+                                                        <i class="fas fa-upload"></i> Upload Gambar (Auto Base64)
+                                                    </label>
+                                                    <input type="file" id="set-logo-file" accept="image/*" onchange="app.handleLogoUpload(event)" class="hidden">
+
+                                                    <button type="button" onclick="app.resetLogo()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-xs font-semibold transition">
+                                                        <i class="fas fa-undo"></i> Reset Default
+                                                    </button>
+                                                </div>
+                                                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+                                                    Mendukung tautan gambar langsung (URL) atau unggah file PNG/JPG/SVG/WebP (otomatis dioptimalkan ke Base64 agar ringan disimpan). Logo otomatis tampil di Navbar, Footer, dan Kop PDF.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pengaturan Splash Screen (GIF / Animasi Pembuka) -->
+                                    <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/60 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                                <i class="fas fa-film text-primary mr-1.5"></i>Splash Screen (GIF / Gambar Pembuka)
+                                            </label>
+                                            <span id="set-splash-mode-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300">File Lokal / URL</span>
+                                        </div>
+
+                                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                            <!-- Pratinjau Splash GIF -->
+                                            <div class="w-28 h-20 rounded-xl border border-gray-300 dark:border-gray-600 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1">
+                                                <img id="set-splash-preview-img" src="Gemini_Generated_Gif_23oqku23oqku23oq.gif" alt="Preview Splash GIF" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('set-splash-preview-fallback').classList.remove('hidden');">
+                                                <div id="set-splash-preview-fallback" class="hidden text-center text-[10px] text-slate-400 px-1 leading-tight">
+                                                    <i class="fas fa-film text-primary text-lg block mb-0.5"></i>
+                                                    SVG Cadangan
+                                                </div>
+                                            </div>
+
+                                            <!-- Input URL / Path & Unggah GIF -->
+                                            <div class="flex-1 w-full space-y-2.5">
+                                                <input type="text" id="set-splash-url" oninput="app.handleSplashUrlInput(this.value)" placeholder="Nama file (Gemini_Generated_Gif_23oqku23oqku23oq.gif) atau URL GIF..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+
+                                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                                                    <div>
+                                                        <label class="block text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1">Durasi Tampil (milidetik)</label>
+                                                        <input type="number" id="set-splash-duration" min="600" max="10000" step="100" value="2500" class="w-full px-3 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                                    </div>
+                                                    <div class="flex flex-wrap items-center gap-1.5 sm:pt-4">
+                                                        <label for="set-splash-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-primary dark:text-blue-400 rounded-lg text-xs font-semibold transition">
+                                                            <i class="fas fa-upload"></i> Upload GIF
+                                                        </label>
+                                                        <input type="file" id="set-splash-file" accept="image/gif,image/webp,image/png,image/jpeg,image/svg+xml" onchange="app.handleSplashUpload(event)" class="hidden">
+
+                                                        <button type="button" onclick="app.previewSplashScreen()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 rounded-lg text-xs font-semibold transition" title="Coba tampilkan splash screen sekarang">
+                                                            <i class="fas fa-play"></i> Uji
+                                                        </button>
+
+                                                        <button type="button" onclick="app.resetSplashMedia()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-xs font-semibold transition" title="Reset ke path default">
+                                                            <i class="fas fa-undo"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+                                                    Letakkan file <code class="font-mono text-primary">Gemini_Generated_Gif_23oqku23oqku23oq.gif</code> satu folder dengan <code class="font-mono">index.html</code>, atau klik <strong>Upload GIF</strong> untuk langsung menyimpannya di browser tanpa menghilangkan animasi.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
                                     
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Deskripsi Singkat Aplikasi</label>
@@ -1091,7 +1232,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
                 <div class="flex items-center mb-4">
-                    <i class="fas fa-code text-primary text-2xl mr-2"></i>
+                    <i id="footer-logo-icon" class="fas fa-code text-primary text-2xl mr-2"></i>
+                    <img id="footer-logo-img" src="" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('footer-logo-icon').classList.remove('hidden');">
                     <span class="font-bold text-xl text-gray-900 dark:text-white">ZaznTekno</span>
                 </div>
                 <p id="footer-desc" class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-4">Penyedia source code aplikasi, website, dan sistem manajemen terbaik untuk mendukung digitalisasi bisnis Anda.</p>
@@ -1293,6 +1435,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             },
             
             defaultSettings: {
+                logo: '',
+                splashUrl: 'Gemini_Generated_Gif_23oqku23oqku23oq.gif',
+                splashDuration: 2500,
                 desc: 'Penyedia source code aplikasi, website, dan sistem manajemen terbaik untuk mendukung digitalisasi bisnis Anda.',
                 address: 'Jl. Teknologi No. 123, Jakarta Selatan, 12345',
                 email: 'support@zazntekno.id',
@@ -1312,9 +1457,74 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
             currentSlide: 0,
             slideInterval: null,
+            splashUploadedDataUrl: '',
 
-            init: function() {
+            // Penyimpanan lokal IndexedDB khusus untuk file GIF animasi berukuran besar
+            splashDB: {
+                dbName: 'zazn_media_db',
+                storeName: 'assets',
+                open: function() {
+                    return new Promise((resolve, reject) => {
+                        try {
+                            const req = indexedDB.open(this.dbName, 1);
+                            req.onupgradeneeded = (e) => {
+                                const db = e.target.result;
+                                if (!db.objectStoreNames.contains(this.storeName)) {
+                                    db.createObjectStore(this.storeName);
+                                }
+                            };
+                            req.onsuccess = () => resolve(req.result);
+                            req.onerror = () => reject(req.error);
+                        } catch (err) {
+                            reject(err);
+                        }
+                    });
+                },
+                get: async function(key) {
+                    try {
+                        const db = await this.open();
+                        return await new Promise((resolve, reject) => {
+                            const tx = db.transaction(this.storeName, 'readonly');
+                            const req = tx.objectStore(this.storeName).get(key);
+                            req.onsuccess = () => resolve(req.result || '');
+                            req.onerror = () => reject(req.error);
+                        });
+                    } catch (e) {
+                        return '';
+                    }
+                },
+                set: async function(key, val) {
+                    try {
+                        const db = await this.open();
+                        return await new Promise((resolve, reject) => {
+                            const tx = db.transaction(this.storeName, 'readwrite');
+                            const req = tx.objectStore(this.storeName).put(val, key);
+                            req.onsuccess = () => resolve(true);
+                            req.onerror = () => reject(req.error);
+                        });
+                    } catch (e) {
+                        return false;
+                    }
+                },
+                del: async function(key) {
+                    try {
+                        const db = await this.open();
+                        return await new Promise((resolve, reject) => {
+                            const tx = db.transaction(this.storeName, 'readwrite');
+                            const req = tx.objectStore(this.storeName).delete(key);
+                            req.onsuccess = () => resolve(true);
+                            req.onerror = () => reject(req.error);
+                        });
+                    } catch (e) {
+                        return false;
+                    }
+                }
+            },
+
+            init: async function() {
                 this.loadSiteSettings();
+                this.splashUploadedDataUrl = await this.splashDB.get('splash_gif');
+                this.applySplashMedia();
                 this.applySiteSettings();
                 this.loadData();
                 this.docGen.init();
@@ -1329,13 +1539,66 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 document.getElementById('category-filter').addEventListener('change', () => this.filterCatalog());
                 document.getElementById('sort-filter').addEventListener('change', () => this.filterCatalog());
 
-                setTimeout(() => {
-                    document.getElementById('loading-screen').style.opacity = '0';
+                this.runSplashSequence(true);
+            },
+
+            // Jalankan animasi progress bar & penutupan halus splash screen
+            runSplashSequence: function(navigateHome = false) {
+                const screen = document.getElementById('loading-screen');
+                const bar = document.getElementById('splash-progress-bar');
+                if (!screen) return;
+
+                const duration = Math.min(10000, Math.max(600, parseInt(this.settings.splashDuration) || 2500));
+
+                screen.style.display = 'flex';
+                screen.style.visibility = 'visible';
+                screen.style.opacity = '1';
+
+                if (bar) {
+                    bar.style.transition = 'none';
+                    bar.style.width = '0%';
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            bar.style.transition = `width ${duration}ms linear`;
+                            bar.style.width = '100%';
+                        });
+                    });
+                }
+
+                clearTimeout(this._splashTimer);
+                this._splashTimer = setTimeout(() => {
+                    screen.style.opacity = '0';
+                    screen.style.visibility = 'hidden';
                     setTimeout(() => {
-                        document.getElementById('loading-screen').style.display = 'none';
-                        this.navigate('home');
-                    }, 500);
-                }, 800);
+                        screen.style.display = 'none';
+                        if (navigateHome) this.navigate('home');
+                    }, 550);
+                }, duration);
+            },
+
+            // Terapkan sumber GIF splash screen (prioritas: file GIF yang diunggah > URL/file lokal > SVG cadangan)
+            applySplashMedia: function() {
+                const img = document.getElementById('splash-gif-img');
+                const fallback = document.getElementById('splash-svg-fallback');
+                if (!img || !fallback) return;
+
+                const activeSrc = this.splashUploadedDataUrl || (this.settings.splashUrl || '').trim() || this.defaultSettings.splashUrl;
+
+                if (activeSrc) {
+                    fallback.classList.add('hidden');
+                    img.classList.remove('hidden');
+                    img.src = activeSrc;
+                } else {
+                    this.onSplashMediaError();
+                }
+            },
+
+            // Tampilkan animasi SVG logo ZAZNTekno apabila file GIF tidak dapat dimuat
+            onSplashMediaError: function() {
+                const img = document.getElementById('splash-gif-img');
+                const fallback = document.getElementById('splash-svg-fallback');
+                if (img) img.classList.add('hidden');
+                if (fallback) fallback.classList.remove('hidden');
             },
 
             loadData: function() {
@@ -1672,7 +1935,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             // ================= SETTINGS ADMIN ================= //
             loadSiteSettings: function() {
                 const storedSettings = localStorage.getItem('zazn_site_settings');
-                this.settings = storedSettings ? JSON.parse(storedSettings) : {...this.defaultSettings};
+                this.settings = storedSettings ? {...this.defaultSettings, ...JSON.parse(storedSettings)} : {...this.defaultSettings};
             },
 
             applySiteSettings: function() {
@@ -1682,6 +1945,25 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 document.getElementById('footer-email').innerText = this.settings.email;
                 document.getElementById('footer-wa').innerText = `+${this.settings.wa}`;
                 document.getElementById('floating-wa').href = `https://wa.me/${this.settings.wa}?text=Halo%20Admin%20ZaznTekno,%20saya%20ingin%20bertanya...`;
+
+                // Terapkan logo kustom (URL / Base64) ke Navbar & Footer
+                const logoSrc = (this.settings.logo || '').trim();
+                const logoTargets = [
+                    { img: document.getElementById('nav-logo-img'), icon: document.getElementById('nav-logo-icon') },
+                    { img: document.getElementById('footer-logo-img'), icon: document.getElementById('footer-logo-icon') }
+                ];
+                logoTargets.forEach(({ img, icon }) => {
+                    if (!img || !icon) return;
+                    if (logoSrc) {
+                        img.src = logoSrc;
+                        img.classList.remove('hidden');
+                        icon.classList.add('hidden');
+                    } else {
+                        img.src = '';
+                        img.classList.add('hidden');
+                        icon.classList.remove('hidden');
+                    }
+                });
 
                 const footerSocials = document.getElementById('footer-socials');
                 footerSocials.innerHTML = '';
@@ -1695,6 +1977,18 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     }
                 });
 
+                const logoInput = document.getElementById('set-logo');
+                if (logoInput) logoInput.value = logoSrc;
+                this.updateLogoPreview(logoSrc);
+
+                // Sinkronkan input & pratinjau Splash Screen di tab Pengaturan
+                const splashUrlInput = document.getElementById('set-splash-url');
+                const splashDurInput = document.getElementById('set-splash-duration');
+                if (splashUrlInput) splashUrlInput.value = this.settings.splashUrl || this.defaultSettings.splashUrl;
+                if (splashDurInput) splashDurInput.value = parseInt(this.settings.splashDuration) || this.defaultSettings.splashDuration;
+                this.applySplashMedia();
+                this.updateSplashPreview();
+
                 document.getElementById('set-desc').value = this.settings.desc || '';
                 document.getElementById('set-address').value = this.settings.address || '';
                 document.getElementById('set-email').value = this.settings.email || '';
@@ -1703,6 +1997,245 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 document.getElementById('set-terms').value = this.settings.terms || '';
 
                 this.renderSocialMediaAdmin(socialsArr);
+                if (this.docGen && typeof this.docGen.renderPreview === 'function') {
+                    this.docGen.renderPreview();
+                }
+            },
+
+            // Handler input manual URL / Base64 logo
+            handleLogoInput: function(val) {
+                this.updateLogoPreview((val || '').trim());
+            },
+
+            // Handler unggah file gambar & konversi otomatis ke Base64 teroptimasi
+            handleLogoUpload: function(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    this.showToast('Format file harus berupa gambar (PNG, JPG, WebP, SVG).');
+                    event.target.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const rawDataUrl = e.target.result;
+
+                    // Untuk SVG kecil langsung gunakan Base64 asli agar tetap tajam
+                    if (file.type === 'image/svg+xml' && rawDataUrl.length <= 45000) {
+                        document.getElementById('set-logo').value = rawDataUrl;
+                        this.updateLogoPreview(rawDataUrl);
+                        this.showToast('Logo SVG berhasil dikonversi ke Base64! Klik Simpan Pengaturan.');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    // Optimalkan ukuran gambar raster via Canvas agar ringan di localStorage & Google Sheets
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const maxDim = 256;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                const ratio = Math.min(maxDim / w, maxDim / h);
+                                w = Math.round(w * ratio);
+                                h = Math.round(h * ratio);
+                            }
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.clearRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+
+                            // Coba PNG terlebih dahulu untuk menjaga transparansi
+                            let finalBase64 = canvas.toDataURL('image/png');
+                            if (finalBase64.length > 45000) {
+                                finalBase64 = canvas.toDataURL('image/webp', 0.85);
+                            }
+                            if (finalBase64.length > 45000) {
+                                finalBase64 = canvas.toDataURL('image/jpeg', 0.8);
+                            }
+
+                            document.getElementById('set-logo').value = finalBase64;
+                            this.updateLogoPreview(finalBase64);
+                            this.showToast('Logo berhasil dikonversi ke Base64! Klik Simpan Pengaturan.');
+                        } catch (err) {
+                            console.error('Logo Canvas Error:', err);
+                            document.getElementById('set-logo').value = rawDataUrl;
+                            this.updateLogoPreview(rawDataUrl);
+                            this.showToast('Logo berhasil dimuat ke Base64.');
+                        } finally {
+                            event.target.value = '';
+                        }
+                    };
+                    img.onerror = () => {
+                        this.showToast('Gagal membaca file gambar.');
+                        event.target.value = '';
+                    };
+                    img.src = rawDataUrl;
+                };
+                reader.onerror = () => {
+                    this.showToast('Gagal mengunggah file gambar.');
+                    event.target.value = '';
+                };
+                reader.readAsDataURL(file);
+            },
+
+            // Perbarui kotak pratinjau logo & lencana sumber (URL / Base64 / Default)
+            updateLogoPreview: function(src) {
+                const previewImg = document.getElementById('set-logo-preview-img');
+                const previewIcon = document.getElementById('set-logo-preview-icon');
+                const badge = document.getElementById('set-logo-mode-badge');
+                if (!previewImg || !previewIcon) return;
+
+                if (src) {
+                    previewImg.src = src;
+                    previewImg.classList.remove('hidden');
+                    previewIcon.classList.add('hidden');
+                    if (badge) {
+                        if (src.startsWith('data:image/')) {
+                            const kb = Math.max(1, Math.round((src.length * 3) / 4 / 1024));
+                            badge.innerText = `Base64 (~${kb} KB)`;
+                            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300';
+                        } else {
+                            badge.innerText = 'URL Gambar';
+                            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300';
+                        }
+                    }
+                } else {
+                    previewImg.src = '';
+                    previewImg.classList.add('hidden');
+                    previewIcon.classList.remove('hidden');
+                    if (badge) {
+                        badge.innerText = 'Default Ikon';
+                        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300';
+                    }
+                }
+            },
+
+            // Reset logo ke ikon default
+            resetLogo: function() {
+                const logoInput = document.getElementById('set-logo');
+                const fileInput = document.getElementById('set-logo-file');
+                if (logoInput) logoInput.value = '';
+                if (fileInput) fileInput.value = '';
+                this.updateLogoPreview('');
+                this.showToast('Logo direset ke default. Klik Simpan Pengaturan untuk menerapkan.');
+            },
+
+            // Handler input manual nama file / URL GIF Splash Screen
+            handleSplashUrlInput: function(val) {
+                if (this.splashUploadedDataUrl && (val || '').trim()) {
+                    // Jika admin mengetik URL baru, prioritaskan URL tersebut dan bersihkan cache upload
+                    this.splashUploadedDataUrl = '';
+                    this.splashDB.del('splash_gif');
+                }
+                this.updateSplashPreview((val || '').trim());
+            },
+
+            // Handler unggah file GIF/Gambar Splash Screen (mempertahankan animasi GIF asli via IndexedDB)
+            handleSplashUpload: function(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    this.showToast('Format file harus berupa GIF atau gambar (GIF, WebP, PNG, JPG, SVG).');
+                    event.target.value = '';
+                    return;
+                }
+
+                const maxSizeMB = 15;
+                if (file.size > maxSizeMB * 1024 * 1024) {
+                    this.showToast(`Ukuran file terlalu besar (maksimal ${maxSizeMB} MB).`);
+                    event.target.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const dataUrl = e.target.result;
+                    const saved = await this.splashDB.set('splash_gif', dataUrl);
+                    this.splashUploadedDataUrl = dataUrl;
+                    this.applySplashMedia();
+                    this.updateSplashPreview();
+                    event.target.value = '';
+
+                    if (saved) {
+                        this.showToast(`File "${file.name}" berhasil dipasang pada Splash Screen! Klik tombol Uji untuk melihatnya.`);
+                    } else {
+                        this.showToast(`File "${file.name}" aktif untuk sesi ini (IndexedDB tidak tersedia).`);
+                    }
+                };
+                reader.onerror = () => {
+                    this.showToast('Gagal membaca file GIF yang dipilih.');
+                    event.target.value = '';
+                };
+                reader.readAsDataURL(file);
+            },
+
+            // Perbarui pratinjau kecil Splash Screen di Pengaturan Situs
+            updateSplashPreview: function(overrideUrl) {
+                const previewImg = document.getElementById('set-splash-preview-img');
+                const previewFallback = document.getElementById('set-splash-preview-fallback');
+                const badge = document.getElementById('set-splash-mode-badge');
+                if (!previewImg || !previewFallback) return;
+
+                const urlVal = overrideUrl !== undefined
+                    ? overrideUrl
+                    : ((document.getElementById('set-splash-url')?.value || this.settings.splashUrl || this.defaultSettings.splashUrl).trim());
+                const src = this.splashUploadedDataUrl || urlVal;
+
+                if (src) {
+                    previewFallback.classList.add('hidden');
+                    previewImg.classList.remove('hidden');
+                    previewImg.src = src;
+                } else {
+                    previewImg.classList.add('hidden');
+                    previewFallback.classList.remove('hidden');
+                }
+
+                if (badge) {
+                    if (this.splashUploadedDataUrl) {
+                        const kb = Math.max(1, Math.round((this.splashUploadedDataUrl.length * 3) / 4 / 1024));
+                        badge.innerText = `GIF Diunggah (~${kb} KB)`;
+                        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300';
+                    } else if (urlVal) {
+                        badge.innerText = urlVal.startsWith('http') ? 'URL Eksternal' : 'File Lokal';
+                        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300';
+                    } else {
+                        badge.innerText = 'SVG Cadangan';
+                        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300';
+                    }
+                }
+            },
+
+            // Reset Splash Screen ke nama file default
+            resetSplashMedia: async function() {
+                await this.splashDB.del('splash_gif');
+                this.splashUploadedDataUrl = '';
+                const urlInput = document.getElementById('set-splash-url');
+                const durInput = document.getElementById('set-splash-duration');
+                if (urlInput) urlInput.value = this.defaultSettings.splashUrl;
+                if (durInput) durInput.value = this.defaultSettings.splashDuration;
+                this.settings.splashUrl = this.defaultSettings.splashUrl;
+                this.settings.splashDuration = this.defaultSettings.splashDuration;
+                this.applySplashMedia();
+                this.updateSplashPreview();
+                this.showToast('Splash Screen direset ke file default (Gemini_Generated_Gif_23oqku23oqku23oq.gif).');
+            },
+
+            // Pratinjau ulang Splash Screen langsung dari Dashboard Admin
+            previewSplashScreen: function() {
+                const durVal = parseInt(document.getElementById('set-splash-duration')?.value);
+                if (!isNaN(durVal)) this.settings.splashDuration = durVal;
+                const urlVal = (document.getElementById('set-splash-url')?.value || '').trim();
+                if (urlVal) this.settings.splashUrl = urlVal;
+                this.applySplashMedia();
+                this.runSplashSequence(false);
             },
 
             renderSocialMediaAdmin: function(socialsArr) {
@@ -1744,6 +2277,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 });
 
                 this.settings = {
+                    logo: (document.getElementById('set-logo')?.value || '').trim(),
+                    splashUrl: (document.getElementById('set-splash-url')?.value || this.defaultSettings.splashUrl).trim(),
+                    splashDuration: parseInt(document.getElementById('set-splash-duration')?.value) || this.defaultSettings.splashDuration,
                     desc: document.getElementById('set-desc').value,
                     address: document.getElementById('set-address').value,
                     email: document.getElementById('set-email').value,
@@ -1764,7 +2300,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         this.showToast('Pengaturan Situs Tersimpan di Spreadsheet!');
                     } else throw new Error(result.message);
                 } catch (error) {
-                    alert('Gagal menyimpan pengaturan. Pastikan koneksi internet stabil.');
+                    localStorage.setItem('zazn_site_settings', JSON.stringify(this.settings));
+                    this.applySiteSettings();
+                    this.showToast('Tersimpan lokal. Gagal sinkron ke Spreadsheet, periksa koneksi Anda.');
                 } finally {
                     btn.innerHTML = oriBtnText; btn.disabled = false;
                 }
@@ -2425,28 +2963,37 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             <rect x="4" y="4" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="11" y="11" width="12" height="12" fill="#0f172a"/>
                             <rect x="70" y="4" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="77" y="11" width="12" height="12" fill="#0f172a"/>
                             <rect x="4" y="70" width="26" height="26" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="11" y="77" width="12" height="12" fill="#0f172a"/>
-                            <rect x="38" y="8" width="6" height="6" fill="#0f172a"/><rect x="48" y="8" width="12" height="6" fill="#0f172a"/>
-                            <rect x="38" y="20" width="12" height="6" fill="#0f172a"/><rect x="56" y="20" width="6" height="12" fill="#0f172a"/>
-                            <rect x="8" y="38" width="12" height="6" fill="#0f172a"/><rect x="26" y="38" width="18" height="6" fill="#0f172a"/>
-                            <rect x="38" y="38" width="24" height="24" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
-                            <text x="50" y="53" text-anchor="middle" fill="#1d4ed8" font-size="9" font-weight="900">QRIS</text>
-                            <rect x="68" y="38" width="10" height="6" fill="#0f172a"/><rect x="84" y="38" width="12" height="12" fill="#0f172a"/>
-                            <rect x="8" y="50" width="6" height="12" fill="#0f172a"/><rect x="20" y="54" width="12" height="8" fill="#0f172a"/>
-                            <rect x="68" y="52" width="12" height="12" fill="#0f172a"/><rect x="86" y="56" width="10" height="10" fill="#0f172a"/>
-                            <rect x="38" y="70" width="12" height="8" fill="#0f172a"/><rect x="56" y="70" width="14" height="6" fill="#0f172a"/>
-                            <rect x="38" y="84" width="20" height="10" fill="#0f172a"/><rect x="66" y="82" width="12" height="12" fill="#0f172a"/>
-                            <rect x="84" y="74" width="12" height="20" fill="#0f172a"/>
-                          </svg>`;
+                            <rect x="38" y="8" width="8" height="8" fill="#0f172a"/><rect x="52" y="8" width="10" height="8" fill="#0f172a"/>
+                            <rect x="38" y="22" width="12" height="8" fill="#0f172a"/><rect x="56" y="24" width="8" height="8" fill="#0f172a"/>
+                            <rect x="8" y="38" width="8" height="12" fill="#0f172a"/><rect x="22" y="42" width="10" height="8" fill="#0f172a"/>
+                            <rect x="38" y="38" width="24" height="24" rx="3" fill="#2563eb"/>
+                            <text x="50" y="53" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">QRIS</text>
+                            <rect x="68" y="38" width="10" height="10" fill="#0f172a"/><rect x="84" y="40" width="10" height="12" fill="#0f172a"/>
+                            <rect x="68" y="54" width="12" height="8" fill="#0f172a"/><rect x="86" y="58" width="8" height="8" fill="#0f172a"/>
+                            <rect x="38" y="68" width="10" height="10" fill="#0f172a"/><rect x="54" y="70" width="8" height="12" fill="#0f172a"/>
+                            <rect x="68" y="70" width="12" height="10" fill="#0f172a"/><rect x="84" y="74" width="10" height="20" fill="#0f172a"/>
+                            <rect x="38" y="84" width="12" height="10" fill="#0f172a"/><rect x="56" y="86" width="22" height="8" fill="#0f172a"/>
+                        </svg>`;
                     return `
-                        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                            ${imgHtml}
-                            <div class="text-[11px] leading-snug">
-                                <div class="inline-block bg-blue-700 text-white font-extrabold px-2 py-0.5 rounded text-[10px] tracking-wider mb-1">QRIS ALL PAYMENT</div>
-                                <p class="font-bold text-slate-900">${this.escapeHtml(bizName)}</p>
-                                <p class="text-slate-600">Scan via M-Banking, Dana, OVO, GoPay, ShopeePay</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Konfirmasi bukti bayar via WhatsApp Admin</p>
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs flex items-center gap-3.5">
+                            <div class="shrink-0">${imgHtml}</div>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold text-slate-800 uppercase tracking-wider mb-1"><i class="fas fa-qrcode text-blue-600 mr-1"></i> Pembayaran QRIS</p>
+                                <p class="font-bold text-slate-900 truncate">${this.escapeHtml(bizName)}</p>
+                                <p class="text-[10.5px] text-slate-600 leading-snug mt-0.5">Scan menggunakan Mobile Banking atau E-Wallet (GoPay, OVO, DANA, ShopeePay, LinkAja).</p>
                             </div>
                         </div>`;
+                },
+
+                // ---------- Format Nomor Telepon agar Rapi di Kop ---------- //
+                formatPhoneDisplay: function(phone) {
+                    const digits = String(phone || '').replace(/[^0-9]/g, '');
+                    if (!digits) return '-';
+                    if (digits.startsWith('62') && digits.length >= 10) {
+                        const local = digits.slice(2);
+                        return `+62 ${local.slice(0, 3)}-${local.slice(3, 7)}-${local.slice(7)}`;
+                    }
+                    return `+${digits}`;
                 },
 
                 // ---------- Render Kop Usaha (Header A4) ---------- //
@@ -2455,29 +3002,46 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const bizTagline = document.getElementById('doc-biz-tagline')?.value || 'Digital Product & Software Development Solutions';
                     const address = app.settings.address || 'Jl. Teknologi No. 123, Bandar Lampung';
                     const email = app.settings.email || 'support@zazntekno.id';
-                    const wa = app.settings.wa || app.config.waNumber;
+                    const wa = this.formatPhoneDisplay(app.settings.wa || app.config.waNumber);
+                    const logoSrc = (app.settings.logo || '').trim();
+                    const logoHtml = logoSrc
+                        ? `<div class="w-[68px] h-[68px] rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-sm overflow-hidden"><img src="${this.escapeAttr(logoSrc)}" alt="Logo" class="w-full h-full object-contain"></div>`
+                        : `<div class="w-[68px] h-[68px] rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm"><i class="fas fa-code text-2xl"></i></div>`;
 
                     return `
-                        <div class="border-b-4 border-blue-600 pb-4 mb-5 flex justify-between items-start gap-4">
-                            <div class="flex items-start gap-3">
-                                <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                                    <i class="fas fa-code text-xl"></i>
+                        <div class="mb-5">
+                            <div class="pb-3.5 flex justify-between items-center gap-5">
+                                <!-- Kiri: Logo & Identitas Usaha -->
+                                <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                                    ${logoHtml}
+                                    <div class="min-w-0 flex-1">
+                                        <h1 class="text-[22px] font-extrabold tracking-wide text-slate-900 leading-tight uppercase">${this.escapeHtml(bizName)}</h1>
+                                        <p class="text-[11px] font-semibold text-blue-600 tracking-wide mt-0.5">${this.escapeHtml(bizTagline)}</p>
+                                        <div class="mt-2 pt-1.5 border-t border-slate-200 text-[10px] text-slate-600 space-y-0.5">
+                                            <p class="leading-snug flex items-start gap-1.5">
+                                                <i class="fas fa-map-marker-alt text-blue-600 mt-0.5 shrink-0 text-[9px]"></i>
+                                                <span>${this.escapeHtml(address)}</span>
+                                            </p>
+                                            <p class="leading-snug flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                                <span class="inline-flex items-center gap-1.5"><i class="fas fa-envelope text-blue-600 text-[9px]"></i>${this.escapeHtml(email)}</span>
+                                                <span class="text-slate-300">|</span>
+                                                <span class="inline-flex items-center gap-1.5"><i class="fab fa-whatsapp text-emerald-600 text-[10px]"></i>${this.escapeHtml(wa)}</span>
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 leading-none">${this.escapeHtml(bizName)}</h1>
-                                    <p class="text-[11px] font-semibold text-blue-700 mt-1">${this.escapeHtml(bizTagline)}</p>
-                                    <p class="text-[10px] text-slate-500 mt-1.5 leading-snug max-w-[340px]">
-                                        ${this.escapeHtml(address)}<br>
-                                        Email: ${this.escapeHtml(email)} &bull; WhatsApp: +${this.escapeHtml(wa)}
-                                    </p>
+
+                                <!-- Kanan: Jenis, Nomor & Tanggal Dokumen -->
+                                <div class="text-right shrink-0 pl-4 border-l border-slate-200 self-stretch flex flex-col justify-center">
+                                    <div class="inline-block bg-slate-900 text-white px-3 py-1 rounded-md text-[11px] font-extrabold tracking-wider uppercase ml-auto">${docLabel}</div>
+                                    <p class="text-[10px] text-slate-500 font-medium mt-1">${docSubLabel}</p>
+                                    <p class="text-xs font-mono font-bold text-blue-700 mt-2">${this.escapeHtml(docNumber)}</p>
+                                    <p class="text-[10.5px] text-slate-600 mt-0.5">Tanggal: <span class="font-semibold text-slate-800">${this.formatDateID(docDate)}</span></p>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <div class="inline-block bg-slate-900 text-white px-3 py-1 rounded text-xs font-extrabold tracking-wider uppercase">${docLabel}</div>
-                                <p class="text-[10px] text-slate-500 font-medium mt-1">${docSubLabel}</p>
-                                <p class="text-xs font-mono font-bold text-blue-700 mt-1.5">${this.escapeHtml(docNumber)}</p>
-                                <p class="text-[11px] text-slate-600">Tanggal: ${this.formatDateID(docDate)}</p>
-                            </div>
+                            <!-- Garis Kop Surat Ganda Klasik Modern -->
+                            <div class="border-b-[3px] border-blue-600"></div>
+                            <div class="border-b border-slate-300 mt-[2px]"></div>
                         </div>`;
                 },
 
