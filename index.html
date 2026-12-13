@@ -15,8 +15,9 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- html2pdf.js untuk ekspor PDF A4 langsung -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- html2canvas & jsPDF untuk ekspor PDF A4 presisi anti-potong -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <!-- Tailwind Config -->
     <script>
@@ -138,17 +139,114 @@
             background: #ffffff;
             color: #1e293b;
             margin: 0 auto;
-            padding: 15mm 16mm;
+            padding: 10mm 12mm;
             box-sizing: border-box;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
             font-family: 'Inter', sans-serif;
             position: relative;
-            line-height: 1.5;
+            line-height: 1.42;
+            display: flex;
+            flex-direction: column;
+        }
+        .a4-sheet,
+        .a4-sheet * {
+            box-sizing: border-box;
         }
         .a4-sheet table {
             border-collapse: collapse;
             width: 100%;
+            max-width: 100%;
         }
+        .a4-sheet th {
+            vertical-align: middle;
+        }
+        .doc-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.15;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .a4-sheet tr,
+        .avoid-break,
+        .doc-sign-footer {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+        .doc-body-content {
+            flex: 1 0 auto;
+        }
+        .doc-sign-footer {
+            margin-top: auto;
+            padding-top: 8px;
+        }
+
+        /* Mode Hemat Kertas Otomatis (aktif bila konten sedikit meluber dari 1 halaman A4) */
+        .a4-sheet.a4-compact {
+            line-height: 1.32;
+        }
+        .a4-sheet.a4-compact .doc-letterhead {
+            margin-bottom: 10px !important;
+        }
+        .a4-sheet.a4-compact .doc-block {
+            margin-bottom: 8px !important;
+            padding: 8px 10px !important;
+        }
+        .a4-sheet.a4-compact table th,
+        .a4-sheet.a4-compact table td {
+            padding-top: 4px !important;
+            padding-bottom: 4px !important;
+        }
+        .a4-sheet.a4-compact .doc-sig-box {
+            margin-top: 10px !important;
+        }
+        .a4-sheet.a4-compact .doc-sig-area {
+            height: 56px !important;
+        }
+        .a4-sheet.a4-compact .doc-footer-bar {
+            margin-top: 10px !important;
+        }
+
+        .a4-sheet.a4-ultra-compact {
+            line-height: 1.25;
+            font-size: 94%;
+        }
+        .a4-sheet.a4-ultra-compact .doc-letterhead {
+            margin-bottom: 6px !important;
+        }
+        .a4-sheet.a4-ultra-compact .doc-block {
+            margin-bottom: 6px !important;
+            padding: 6px 9px !important;
+        }
+        .a4-sheet.a4-ultra-compact table th,
+        .a4-sheet.a4-ultra-compact table td {
+            padding-top: 3px !important;
+            padding-bottom: 3px !important;
+        }
+        .a4-sheet.a4-ultra-compact .doc-sig-box {
+            margin-top: 6px !important;
+        }
+        /* Container khusus ekspor PDF (margin A4 10mm x 12mm diatur langsung oleh jsPDF agar simetris sempurna) */
+        .a4-sheet.a4-export-mode {
+            width: 703px !important;
+            max-width: 703px !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            display: block !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+        }
+        .a4-sheet.a4-export-mode.a4-single-page-fit {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
         .sig-canvas {
             touch-action: none;
             cursor: crosshair;
@@ -159,12 +257,13 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 0;
+                margin: 10mm 12mm;
             }
             html, body {
                 background: #ffffff !important;
                 margin: 0 !important;
                 padding: 0 !important;
+                width: 100% !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -173,20 +272,34 @@
             }
             #print-mount {
                 display: block !important;
-                width: 210mm !important;
+                width: 100% !important;
+                max-width: 186mm !important;
                 margin: 0 auto !important;
+                padding: 0 !important;
                 background: #ffffff !important;
+                overflow: visible !important;
             }
             #print-mount .a4-sheet {
                 box-shadow: none !important;
                 margin: 0 !important;
-                width: 210mm !important;
-                min-height: 297mm !important;
-                padding: 14mm 15mm !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                height: auto !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
             }
-            .avoid-break {
-                page-break-inside: avoid;
-                break-inside: avoid;
+            #print-mount .a4-sheet.print-single-page {
+                min-height: 274mm !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            .avoid-break,
+            .doc-sign-footer,
+            #print-mount tr {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
             }
         }
     </style>
@@ -807,7 +920,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 border-t border-gray-100 dark:border-gray-700">
                                     <div class="w-full sm:w-64">
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Diskon Khusus (Rp)</label>
-                                        <input type="number" id="doc-discount" value="0" min="0" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        <input type="number" id="doc-discount" value="0" min="0" oninput="app.docGen.onDiscountInput()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div class="bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-gray-700 rounded-xl px-4 py-2.5 text-right sm:min-w-[240px]">
                                         <span class="text-xs text-gray-500 dark:text-gray-400 block">Total Nilai Proyek</span>
@@ -877,6 +990,15 @@
                                                     <button type="button" onclick="app.docGen.applyTerminPreset('100')" class="text-xs px-2.5 py-1 rounded-md bg-gray-100 dark:bg-slate-700 hover:bg-primary hover:text-white transition font-medium">100%</button>
                                                     <button type="button" onclick="app.docGen.addTerminRow()" class="text-xs px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 font-semibold">+ Tahap</button>
                                                 </div>
+                                            </div>
+                                            <!-- Pemilih Mode Input Termin: Persentase (Koma) atau Nominal Manual -->
+                                            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-gray-100 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 mb-2.5">
+                                                <button type="button" id="btn-termin-mode-percent" onclick="app.docGen.setTerminMode('percent')" class="px-2.5 py-1.5 rounded-md text-xs font-bold transition bg-primary text-white shadow-sm">
+                                                    <i class="fas fa-percent mr-1"></i> Persentase (Bisa Koma)
+                                                </button>
+                                                <button type="button" id="btn-termin-mode-nominal" onclick="app.docGen.setTerminMode('nominal')" class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                                                    <i class="fas fa-money-bill-wave mr-1"></i> Nominal Manual (Rp)
+                                                </button>
                                             </div>
                                             <div id="inv-termins-list" class="space-y-2.5"></div>
                                             <p id="inv-termin-percent-note" class="text-xs text-gray-500 mt-2"></p>
@@ -1102,8 +1224,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 <div class="flex items-center gap-2.5">
                                     <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
                                     <div>
-                                        <span class="text-sm font-bold text-gray-900 dark:text-white block leading-tight">Pratinjau Kertas A4 (210 × 297 mm)</span>
-                                        <span class="text-[11px] text-gray-500 dark:text-gray-400">Otomatis diperbarui sesuai isian formulir di atas</span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="text-sm font-bold text-gray-900 dark:text-white leading-tight">Pratinjau Kertas A4 (210 × 297 mm)</span>
+                                            <span id="doc-page-indicator" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
+                                                <i class="fas fa-file-alt"></i> 1 Halaman A4
+                                            </span>
+                                        </div>
+                                        <span class="text-[11px] text-gray-500 dark:text-gray-400">Otomatis dirapikan agar hemat kertas &amp; tidak terpotong saat cetak/PDF</span>
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
@@ -3186,10 +3313,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     { name: 'Pengembangan Fitur Utama & Dashboard Admin', desc: 'Modul CRUD lengkap, autentikasi, laporan, dan ekspor data', qty: 1, price: 2500000 },
                     { name: 'Testing, Deployment & Panduan Penggunaan', desc: 'Uji coba menyeluruh, upload server/hosting, serta pelatihan singkat', qty: 1, price: 1000000 }
                 ],
+                terminMode: 'percent', // 'percent' | 'nominal'
                 termins: [
-                    { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
-                    { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo' },
-                    { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo' }
+                    { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini', useManualAmount: false, manualAmount: 0 },
+                    { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo', useManualAmount: false, manualAmount: 0 },
+                    { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo', useManualAmount: false, manualAmount: 0 }
                 ],
                 accessRows: [
                     { label: 'URL Aplikasi / Live Demo', value: 'https://aplikasi-klien.zazntekno.id' },
@@ -3447,30 +3575,22 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 // ---------- Buat Data URI PDF (Base64) untuk Unggah ke Google Drive ---------- //
                 generatePdfBase64: async function() {
                     const sheet = document.getElementById('pdf-preview-sheet');
-                    if (!sheet || typeof html2pdf === 'undefined') return null;
+                    if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) return null;
 
                     const docNo = (document.getElementById('doc-number')?.value || 'DOKUMEN').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const client = (document.getElementById('doc-client-name')?.value || 'Klien').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const filename = `${docNo}_${client}.pdf`;
 
-                    const opt = {
-                        margin: 0,
-                        filename: filename,
-                        image: { type: 'jpeg', quality: 0.92 },
-                        html2canvas: { scale: 1.6, useCORS: true, letterRendering: true, scrollY: 0 },
-                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                        pagebreak: { mode: ['css', 'legacy'] }
-                    };
-
-                    const dataUri = await html2pdf().set(opt).from(sheet).outputPdf('datauristring');
-                    return { filename, base64: dataUri };
+                    const pdf = await this.renderPdfDocument_(sheet, 1.8, 0.92);
+                    return { filename, base64: pdf.output('datauristring') };
                 },
 
-                // ---------- Sinkronisasi Arsip dari Google Drive ---------- //
+                // ---------- Sinkronisasi Arsip dari Google Drive (dengan Token Sesi Admin) ---------- //
                 syncFromDrive: async function(silent = false) {
                     const scriptUrl = this.getScriptUrl();
                     const driveId = this.getDriveId();
-                    if (!scriptUrl || !driveId) return;
+                    const token = app.getAdminToken();
+                    if (!scriptUrl || !token) return;
 
                     const btn = document.getElementById('btn-sync-drive');
                     const oriHtml = btn ? btn.innerHTML : '';
@@ -3482,8 +3602,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                     try {
                         const sep = scriptUrl.includes('?') ? '&' : '?';
-                        const url = `${scriptUrl}${sep}action=get_doc_archives&token=${encodeURIComponent(app.getAdminToken())}`;
-                        const res = await fetch(url);
+                        const url = `${scriptUrl}${sep}action=get_doc_archives&token=${encodeURIComponent(token)}&_t=${Date.now()}`;
+                        const res = await fetch(url, { redirect: 'follow' });
                         const result = await res.json();
 
                         if (result && result.code === 'UNAUTHORIZED') {
@@ -3495,13 +3615,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             const localArchives = this.getArchives();
                             const mergedMap = new Map();
 
-                            // Masukkan data lokal dulu
+                            // Masukkan data lokal terlebih dahulu
                             localArchives.forEach(item => {
                                 const key = `${item.type}::${item.docNumber}`;
                                 mergedMap.set(key, item);
                             });
 
-                            // Timpa / gabungkan dengan data terbaru dari Google Drive
+                            // Gabungkan dengan data terbaru dari Google Drive
                             result.archives.forEach(item => {
                                 const key = `${item.type}::${item.docNumber}`;
                                 mergedMap.set(key, { ...item, syncedToDrive: true, driveTargetId: driveId });
@@ -3521,7 +3641,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             if (!silent) app.showToast(`Berhasil sinkronisasi ${result.archives.length} arsip dari Google Drive!`);
                         } else {
                             this.setDriveStatus('warn', 'Perlu Setup Apps Script');
-                            if (!silent) app.showToast('Handler Drive belum aktif di Apps Script. Klik "Kode Apps Script" untuk memasangnya.');
+                            if (!silent) app.showToast(result && result.message ? result.message : 'Handler Drive belum aktif di Apps Script.');
                         }
                     } catch (err) {
                         console.error('Drive Sync Error:', err);
@@ -3916,111 +4036,213 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     app.showToast('Daftar produk telah dikosongkan.');
                 },
 
-                // ---------- Sinkronisasi Daftar Produk ke Kwitansi, Invoice & BAST ---------- //
-                syncItemsToReceipt: function() {
+                onDiscountInput: function() {
                     const { totalNet } = this.getTotals();
-                    const amtEl = document.getElementById('rec-amount');
-                    const remEl = document.getElementById('rec-remaining');
-                    const descEl = document.getElementById('rec-desc');
-                    if (amtEl) amtEl.value = totalNet;
-                    if (remEl) remEl.value = 0;
-                    if (descEl && this.items.length > 0) {
-                        const names = this.items.map(it => `${it.name} (x${it.qty})`).join(', ');
-                        descEl.value = `Pembayaran untuk ${names}.`;
-                    }
+                    const totalDisplay = document.getElementById('doc-items-total-display');
+                    if (totalDisplay) totalDisplay.innerText = app.formatRupiah(totalNet);
+                    this.renderTerminsEditor();
                     this.renderPreview();
-                    app.showToast(`Nominal kwitansi disinkronkan (${app.formatRupiah(totalNet)}).`);
                 },
 
-                syncItemsToBast: function() {
-                    const delivEl = document.getElementById('bast-deliverables');
-                    if (delivEl && this.items.length > 0) {
-                        const lines = this.items.map(it => `${it.name}${it.qty > 1 ? ` (${it.qty} unit)` : ''}${it.desc ? ` — ${it.desc}` : ''}`);
-                        lines.push('Full Source Code & Dokumentasi Penggunaan Administrator');
-                        delivEl.value = lines.join('\n');
+                // ---------- Sinkronisasi Daftar Produk ke Kwitansi, Invoice & BAST ---------- //
+                // ---------- Editor Skema Pembayaran Termin (Persen Koma & Nominal Manual) ---------- //
+                parsePercent_: function(val) {
+                    if (typeof val === 'number') return isFinite(val) ? Math.max(0, val) : 0;
+                    const cleaned = String(val || '').trim().replace(/\s+/g, '').replace(/%/g, '').replace(/,/g, '.');
+                    const num = parseFloat(cleaned);
+                    return isFinite(num) ? Math.max(0, num) : 0;
+                },
+
+                formatPercentID_: function(num) {
+                    const n = Math.round((parseFloat(num) || 0) * 100) / 100;
+                    return String(n).replace('.', ',');
+                },
+
+                getTerminRowAmount_: function(t, totalNet) {
+                    if (this.terminMode === 'nominal' || t.useManualAmount) {
+                        const raw = parseFloat(t.manualAmount);
+                        return isFinite(raw) ? Math.max(0, Math.round(raw)) : 0;
                     }
-                    const firstDemo = this.items.find(it => it.demo && it.demo.trim());
-                    if (firstDemo && this.accessRows.length > 0) {
-                        this.accessRows[0].value = firstDemo.demo;
-                        this.renderAccessEditor();
+                    const pct = this.parsePercent_(t.percent);
+                    return Math.round(totalNet * (pct / 100));
+                },
+
+                setTerminMode: function(mode) {
+                    const nextMode = mode === 'nominal' ? 'nominal' : 'percent';
+                    if (this.terminMode === nextMode) return;
+
+                    const { totalNet } = this.getTotals();
+                    if (nextMode === 'nominal') {
+                        // Konversi nilai persentase saat ini ke nominal Rupiah agar angka tidak hilang
+                        this.termins = this.termins.map(t => {
+                            const currentAmt = this.getTerminRowAmount_(t, totalNet);
+                            return { ...t, manualAmount: currentAmt, useManualAmount: true };
+                        });
+                    } else {
+                        // Konversi nominal manual ke persentase berkoma (hingga 2 desimal)
+                        this.termins = this.termins.map(t => {
+                            const currentAmt = this.getTerminRowAmount_(t, totalNet);
+                            const eqPct = totalNet > 0 ? Math.round((currentAmt / totalNet) * 10000) / 100 : this.parsePercent_(t.percent);
+                            return { ...t, percent: eqPct, manualAmount: currentAmt, useManualAmount: false };
+                        });
                     }
+
+                    this.terminMode = nextMode;
+                    this.renderTerminsEditor();
                     this.renderPreview();
-                    app.showToast('Daftar produk berhasil disinkronkan ke BAST!');
                 },
 
-                convertInvoiceToReceipt: function() {
-                    const calc = this.calculateInvoiceSummary();
-                    const invNo = document.getElementById('doc-number')?.value || '-';
-                    const payAmount = calc.currentDue > 0 ? calc.currentDue : calc.totalNet;
-                    const nextRemaining = Math.max(0, calc.totalNet - (calc.paidAmount + payAmount));
-
-                    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-                    setV('rec-inv-ref', invNo);
-                    setV('rec-amount', payAmount);
-                    setV('rec-remaining', nextRemaining);
-                    setV('rec-pay-type', nextRemaining === 0 ? 'Pelunasan Pembayaran (Lunas)' : (calc.paidAmount === 0 ? 'Pembayaran DP (Uang Muka)' : 'Pembayaran Termin / Tahap'));
-                    setV('rec-desc', `Pembayaran sesuai Invoice ${invNo} untuk proyek ${document.getElementById('doc-project-title')?.value || ''}.`);
-
-                    this.setDocType('receipt');
-                    app.showToast('Data Invoice berhasil disalin ke Kwitansi!');
+                updateTerminModeButtons_: function() {
+                    const btnPct = document.getElementById('btn-termin-mode-percent');
+                    const btnNom = document.getElementById('btn-termin-mode-nominal');
+                    const activeCls = 'px-2.5 py-1.5 rounded-md text-xs font-bold transition bg-primary text-white shadow-sm';
+                    const idleCls = 'px-2.5 py-1.5 rounded-md text-xs font-semibold transition text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white';
+                    if (btnPct) btnPct.className = this.terminMode === 'percent' ? activeCls : idleCls;
+                    if (btnNom) btnNom.className = this.terminMode === 'nominal' ? activeCls : idleCls;
                 },
 
-                // ---------- Editor Skema Pembayaran Termin ---------- //
                 renderTerminsEditor: function() {
                     const container = document.getElementById('inv-termins-list');
-                    const noteEl = document.getElementById('inv-termin-percent-note');
                     if (!container) return;
 
+                    this.updateTerminModeButtons_();
                     const { totalNet } = this.getTotals();
-                    let totalPct = 0;
 
                     container.innerHTML = this.termins.map((t, idx) => {
-                        const pct = parseFloat(t.percent) || 0;
-                        totalPct += pct;
-                        const nominal = Math.round(totalNet * (pct / 100));
+                        const pctVal = this.parsePercent_(t.percent);
+                        const pctDisplay = this.formatPercentID_(pctVal);
+                        const nominal = this.getTerminRowAmount_(t, totalNet);
+                        const isManualRow = this.terminMode === 'nominal' || !!t.useManualAmount;
+
+                        if (this.terminMode === 'nominal') {
+                            return `
+                                <div class="bg-gray-50 dark:bg-slate-900 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 space-y-2">
+                                    <div class="grid grid-cols-12 gap-2 items-center">
+                                        <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-6 px-2.5 py-1.5 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-primary" placeholder="Nama Termin">
+                                        <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-5 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-primary">
+                                            <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Saat Ini</option>
+                                            <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                                            <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Belum Jatuh Tempo</option>
+                                        </select>
+                                        <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-xs text-center" title="Hapus termin"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 flex-1">
+                                            <span class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">Nominal (Rp):</span>
+                                            <input type="number" id="inv-termin-nominal-${idx}" min="0" step="1" value="${nominal}" oninput="app.docGen.updateTermin(${idx}, 'manualAmount', this.value)" class="w-full px-2.5 py-1.5 text-xs font-bold text-primary dark:text-blue-400 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 outline-none focus:ring-1 focus:ring-primary" placeholder="0">
+                                        </div>
+                                        <button type="button" onclick="app.docGen.fillRemainingTermin(${idx})" class="px-2.5 py-1.5 text-[11px] font-semibold rounded bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition whitespace-nowrap" title="Isi otomatis dengan sisa total nilai proyek">Isi Sisa</button>
+                                    </div>
+                                </div>`;
+                        }
+
                         return `
-                            <div class="grid grid-cols-12 gap-2 items-center bg-gray-50 dark:bg-slate-900 p-2 rounded-lg border border-gray-200 dark:border-gray-700">
-                                <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none" placeholder="Nama Termin">
-                                <div class="col-span-2 relative">
-                                    <input type="number" min="0" max="100" value="${pct}" oninput="app.docGen.updateTermin(${idx}, 'percent', this.value)" class="w-full px-2 py-1.5 pr-5 text-xs font-bold text-center border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none">
-                                    <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-400">%</span>
+                            <div class="bg-gray-50 dark:bg-slate-900 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700 space-y-2">
+                                <div class="grid grid-cols-12 gap-2 items-center">
+                                    <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-primary" placeholder="Nama Termin">
+                                    <div class="col-span-3 relative">
+                                        <input type="text" id="inv-termin-percent-${idx}" inputmode="decimal" value="${this.escapeAttr(pctDisplay)}" oninput="app.docGen.updateTermin(${idx}, 'percent', this.value)" onblur="app.docGen.normalizeTerminPercentInput(${idx}, this)" class="w-full px-2 py-1.5 pr-5 text-xs font-bold text-center border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-primary" placeholder="60,5">
+                                        <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-400">%</span>
+                                    </div>
+                                    <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-3 px-1.5 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-primary">
+                                        <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Saat Ini</option>
+                                        <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                                        <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Belum Jatuh Tempo</option>
+                                    </select>
+                                    <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-xs text-center" title="Hapus termin"><i class="fas fa-trash"></i></button>
                                 </div>
-                                <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-4 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none">
-                                    <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Saat Ini</option>
-                                    <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
-                                    <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Belum Jatuh Tempo</option>
-                                </select>
-                                <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-xs text-center" title="Hapus termin"><i class="fas fa-trash"></i></button>
-                                <div class="col-span-12 text-right text-[11px] text-gray-500 dark:text-gray-400 -mt-1">Nominal: <strong class="text-primary">${app.formatRupiah(nominal)}</strong></div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 flex-1">
+                                        <span class="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">Nominal (Rp):</span>
+                                        <input type="number" id="inv-termin-nominal-${idx}" min="0" step="1" value="${nominal}" oninput="app.docGen.updateTermin(${idx}, 'manualAmount', this.value)" class="w-full px-2 py-1 text-xs font-bold text-primary dark:text-blue-400 border border-gray-200 dark:border-gray-700 rounded bg-white dark:bg-slate-800 outline-none focus:ring-1 focus:ring-primary" placeholder="0">
+                                    </div>
+                                    <span id="inv-termin-tag-${idx}" class="text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${isManualRow ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-gray-200 text-gray-600 dark:bg-slate-700 dark:text-gray-300'}">${isManualRow ? 'Manual' : 'Auto %'}</span>
+                                    <button type="button" onclick="app.docGen.fillRemainingTermin(${idx})" class="px-2 py-1 text-[10px] font-semibold rounded bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 hover:bg-blue-100 transition whitespace-nowrap" title="Isi otomatis sisa tagihan">Sisa</button>
+                                </div>
                             </div>`;
                     }).join('');
 
-                    if (noteEl) {
-                        if (Math.round(totalPct) === 100) {
+                    this.updateTerminSummaryNote();
+                },
+
+                updateTerminSummaryNote: function() {
+                    const noteEl = document.getElementById('inv-termin-percent-note');
+                    if (!noteEl) return;
+
+                    const { totalNet } = this.getTotals();
+                    let totalPct = 0;
+                    let totalNominal = 0;
+                    let hasManualRow = this.terminMode === 'nominal';
+
+                    this.termins.forEach(t => {
+                        if (t.useManualAmount) hasManualRow = true;
+                        totalPct += this.parsePercent_(t.percent);
+                        totalNominal += this.getTerminRowAmount_(t, totalNet);
+                    });
+
+                    const roundedPct = Math.round(totalPct * 100) / 100;
+                    const diffNominal = totalNominal - totalNet;
+
+                    if (hasManualRow) {
+                        if (diffNominal === 0) {
                             noteEl.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-2';
-                            noteEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Total porsi termin: 100% (${app.formatRupiah(totalNet)})`;
+                            noteEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Total nominal termin sesuai: ${app.formatRupiah(totalNominal)} (100% dari nilai proyek)`;
+                        } else if (diffNominal < 0) {
+                            noteEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-semibold mt-2';
+                            noteEl.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> Total termin ${app.formatRupiah(totalNominal)} — kurang ${app.formatRupiah(Math.abs(diffNominal))} dari total proyek (${app.formatRupiah(totalNet)}).`;
+                        } else {
+                            noteEl.className = 'text-xs text-red-600 dark:text-red-400 font-semibold mt-2';
+                            noteEl.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> Total termin ${app.formatRupiah(totalNominal)} — melebihi ${app.formatRupiah(diffNominal)} dari total proyek (${app.formatRupiah(totalNet)}).`;
+                        }
+                    } else {
+                        if (Math.abs(roundedPct - 100) < 0.005) {
+                            noteEl.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-2';
+                            noteEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Total porsi termin: 100% (${app.formatRupiah(totalNominal)})`;
                         } else {
                             noteEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-semibold mt-2';
-                            noteEl.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> Total porsi termin saat ini ${totalPct}% (disarankan tepat 100%).`;
+                            noteEl.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> Total porsi termin saat ini ${this.formatPercentID_(roundedPct)}% (${app.formatRupiah(totalNominal)}) — disarankan tepat 100%.`;
                         }
                     }
                 },
 
+                normalizeTerminPercentInput: function(idx, inputEl) {
+                    if (!this.termins[idx] || !inputEl) return;
+                    inputEl.value = this.formatPercentID_(this.parsePercent_(this.termins[idx].percent));
+                },
+
+                fillRemainingTermin: function(idx) {
+                    if (!this.termins[idx]) return;
+                    const { totalNet } = this.getTotals();
+                    let otherSum = 0;
+                    this.termins.forEach((t, i) => {
+                        if (i !== idx) otherSum += this.getTerminRowAmount_(t, totalNet);
+                    });
+                    const remainingAmt = Math.max(0, totalNet - otherSum);
+                    this.termins[idx].manualAmount = remainingAmt;
+                    this.termins[idx].useManualAmount = true;
+                    if (totalNet > 0) {
+                        this.termins[idx].percent = Math.round((remainingAmt / totalNet) * 10000) / 100;
+                    }
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                },
+
                 applyTerminPreset: function(preset) {
+                    this.terminMode = 'percent';
                     if (preset === '50-30-20') {
                         this.termins = [
-                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
-                            { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo' },
-                            { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo' }
+                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini', useManualAmount: false, manualAmount: 0 },
+                            { label: 'Tahap 2 (Progress Beta)', percent: 30, status: 'Belum Jatuh Tempo', useManualAmount: false, manualAmount: 0 },
+                            { label: 'Pelunasan (Final & Serah Terima)', percent: 20, status: 'Belum Jatuh Tempo', useManualAmount: false, manualAmount: 0 }
                         ];
                     } else if (preset === '50-50') {
                         this.termins = [
-                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
-                            { label: 'Pelunasan (Final & Serah Terima)', percent: 50, status: 'Belum Jatuh Tempo' }
+                            { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini', useManualAmount: false, manualAmount: 0 },
+                            { label: 'Pelunasan (Final & Serah Terima)', percent: 50, status: 'Belum Jatuh Tempo', useManualAmount: false, manualAmount: 0 }
                         ];
                     } else if (preset === '100') {
                         this.termins = [
-                            { label: 'Pembayaran Penuh (Full Payment)', percent: 100, status: 'Tagihan Saat Ini' }
+                            { label: 'Pembayaran Penuh (Full Payment)', percent: 100, status: 'Tagihan Saat Ini', useManualAmount: false, manualAmount: 0 }
                         ];
                     }
                     this.renderTerminsEditor();
@@ -4028,15 +4250,63 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 },
 
                 addTerminRow: function() {
-                    this.termins.push({ label: `Tahap ${this.termins.length + 1}`, percent: 0, status: 'Belum Jatuh Tempo' });
+                    this.termins.push({
+                        label: `Tahap ${this.termins.length + 1}`,
+                        percent: 0,
+                        status: 'Belum Jatuh Tempo',
+                        useManualAmount: this.terminMode === 'nominal',
+                        manualAmount: 0
+                    });
                     this.renderTerminsEditor();
                     this.renderPreview();
                 },
 
                 updateTermin: function(idx, field, val) {
                     if (!this.termins[idx]) return;
+                    const { totalNet } = this.getTotals();
+
+                    if (field === 'percent') {
+                        const pct = this.parsePercent_(val);
+                        const nominal = Math.round(totalNet * (pct / 100));
+                        this.termins[idx].percent = pct;
+                        this.termins[idx].useManualAmount = false;
+                        this.termins[idx].manualAmount = nominal;
+
+                        const nomInput = document.getElementById(`inv-termin-nominal-${idx}`);
+                        if (nomInput) nomInput.value = nominal;
+                        const tagEl = document.getElementById(`inv-termin-tag-${idx}`);
+                        if (tagEl) {
+                            tagEl.textContent = 'Auto %';
+                            tagEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-gray-200 text-gray-600 dark:bg-slate-700 dark:text-gray-300';
+                        }
+                        this.updateTerminSummaryNote();
+                        this.renderPreview();
+                        return;
+                    }
+
+                    if (field === 'manualAmount') {
+                        const cleaned = String(val || '').replace(/[^0-9]/g, '');
+                        const amt = cleaned === '' ? 0 : parseInt(cleaned, 10);
+                        this.termins[idx].useManualAmount = true;
+                        this.termins[idx].manualAmount = amt;
+
+                        if (totalNet > 0) {
+                            const eqPct = Math.round((amt / totalNet) * 10000) / 100;
+                            this.termins[idx].percent = eqPct;
+                            const pctInput = document.getElementById(`inv-termin-percent-${idx}`);
+                            if (pctInput) pctInput.value = this.formatPercentID_(eqPct);
+                        }
+                        const tagEl = document.getElementById(`inv-termin-tag-${idx}`);
+                        if (tagEl) {
+                            tagEl.textContent = 'Manual';
+                            tagEl.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+                        }
+                        this.updateTerminSummaryNote();
+                        this.renderPreview();
+                        return;
+                    }
+
                     this.termins[idx][field] = val;
-                    this.renderTerminsEditor();
                     this.renderPreview();
                 },
 
@@ -4052,10 +4322,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     let paidAmount = 0;
                     let currentDue = 0;
                     const detailedTermins = this.termins.map(t => {
-                        const amount = Math.round(totalNet * ((parseFloat(t.percent) || 0) / 100));
+                        const amount = this.getTerminRowAmount_(t, totalNet);
+                        const displayPct = (this.terminMode === 'nominal' || t.useManualAmount)
+                            ? (totalNet > 0 ? Math.round((amount / totalNet) * 10000) / 100 : 0)
+                            : this.parsePercent_(t.percent);
                         if (t.status === 'Lunas') paidAmount += amount;
                         if (t.status === 'Tagihan Saat Ini') currentDue += amount;
-                        return { ...t, amount };
+                        return { ...t, percent: displayPct, amount };
                     });
                     const invStatus = document.getElementById('inv-status')?.value || 'Belum Bayar';
                     if (invStatus === 'Lunas') {
@@ -4296,42 +4569,42 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const wa = this.formatPhoneDisplay(app.settings.wa || app.config.waNumber);
                     const logoSrc = (app.settings.logo || '').trim();
                     const logoHtml = logoSrc
-                        ? `<div class="w-[68px] h-[68px] rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-sm overflow-hidden"><img src="${this.escapeAttr(logoSrc)}" alt="Logo" class="w-full h-full object-contain"></div>`
-                        : `<div class="w-[68px] h-[68px] rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm"><i class="fas fa-code text-2xl"></i></div>`;
+                        ? `<div class="w-[56px] h-[56px] rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0 shadow-sm overflow-hidden"><img src="${this.escapeAttr(logoSrc)}" alt="Logo" class="w-full h-full object-contain"></div>`
+                        : `<div class="w-[56px] h-[56px] rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm"><i class="fas fa-code text-xl"></i></div>`;
 
                     return `
-                        <div class="mb-5">
-                            <div class="pb-3.5 flex justify-between items-center gap-5">
+                        <div class="doc-letterhead mb-3.5">
+                            <div class="pb-2.5 flex justify-between items-center gap-3">
                                 <!-- Kiri: Logo & Identitas Usaha -->
-                                <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                                <div class="flex items-center gap-3 flex-1 min-w-0">
                                     ${logoHtml}
                                     <div class="min-w-0 flex-1">
-                                        <h1 class="text-[22px] font-extrabold tracking-wide text-slate-900 leading-tight uppercase">${this.escapeHtml(bizName)}</h1>
-                                        <p class="text-[11px] font-semibold text-blue-600 tracking-wide mt-0.5">${this.escapeHtml(bizTagline)}</p>
-                                        <div class="mt-2 pt-1.5 border-t border-slate-200 text-[10px] text-slate-600 space-y-0.5">
+                                        <h1 class="text-[17px] font-extrabold tracking-wide text-slate-900 leading-tight uppercase break-words">${this.escapeHtml(bizName)}</h1>
+                                        <p class="text-[10px] font-semibold text-blue-600 tracking-wide mt-0.5 leading-snug">${this.escapeHtml(bizTagline)}</p>
+                                        <div class="mt-1.5 pt-1 border-t border-slate-200 text-[9.5px] text-slate-600 space-y-0.5">
                                             <p class="leading-snug flex items-start gap-1.5">
                                                 <i class="fas fa-map-marker-alt text-blue-600 mt-0.5 shrink-0 text-[9px]"></i>
-                                                <span>${this.escapeHtml(address)}</span>
+                                                <span class="break-words">${this.escapeHtml(address)}</span>
                                             </p>
-                                            <p class="leading-snug flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                                                <span class="inline-flex items-center gap-1.5"><i class="fas fa-envelope text-blue-600 text-[9px]"></i>${this.escapeHtml(email)}</span>
+                                            <p class="leading-snug flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                <span class="inline-flex items-center gap-1 break-all"><i class="fas fa-envelope text-blue-600 text-[9px] shrink-0"></i>${this.escapeHtml(email)}</span>
                                                 <span class="text-slate-300">|</span>
-                                                <span class="inline-flex items-center gap-1.5"><i class="fab fa-whatsapp text-emerald-600 text-[10px]"></i>${this.escapeHtml(wa)}</span>
+                                                <span class="inline-flex items-center gap-1 whitespace-nowrap"><i class="fab fa-whatsapp text-emerald-600 text-[10px] shrink-0"></i>${this.escapeHtml(wa)}</span>
                                             </p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- Kanan: Jenis, Nomor & Tanggal Dokumen -->
-                                <div class="text-right shrink-0 pl-4 border-l border-slate-200 self-stretch flex flex-col justify-center">
-                                    <div class="inline-block bg-slate-900 text-white px-3 py-1 rounded-md text-[11px] font-extrabold tracking-wider uppercase ml-auto">${docLabel}</div>
-                                    <p class="text-[10px] text-slate-500 font-medium mt-1">${docSubLabel}</p>
-                                    <p class="text-xs font-mono font-bold text-blue-700 mt-2">${this.escapeHtml(docNumber)}</p>
-                                    <p class="text-[10.5px] text-slate-600 mt-0.5">Tanggal: <span class="font-semibold text-slate-800">${this.formatDateID(docDate)}</span></p>
+                                <div class="text-right shrink-0 pl-3 border-l border-slate-200 self-stretch flex flex-col justify-center w-[195px]">
+                                    <div class="doc-pill bg-slate-900 text-white px-3 py-1.5 rounded text-[9.5px] font-extrabold tracking-wider uppercase ml-auto whitespace-nowrap">${docLabel}</div>
+                                    <p class="text-[9px] text-slate-500 font-medium mt-1 leading-tight">${docSubLabel}</p>
+                                    <p class="text-[10.5px] font-mono font-bold text-blue-700 mt-1.5 break-all">${this.escapeHtml(docNumber)}</p>
+                                    <p class="text-[9.5px] text-slate-600 mt-0.5 whitespace-nowrap">Tanggal: <span class="font-semibold text-slate-800">${this.formatDateID(docDate)}</span></p>
                                 </div>
                             </div>
                             <!-- Garis Kop Surat Ganda Klasik Modern -->
-                            <div class="border-b-[3px] border-blue-600"></div>
+                            <div class="border-b-[2.5px] border-blue-600"></div>
                             <div class="border-b border-slate-300 mt-[2px]"></div>
                         </div>`;
                 },
@@ -4349,14 +4622,14 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const clientRole = document.getElementById('doc-client-role')?.value || 'Pihak Kedua';
 
                     const stampHtml = showStamp
-                        ? `<div class="absolute -left-2 -top-4 z-0">${this.getStampSVG(bizName, stampLabel)}</div>`
+                        ? `<div class="absolute -left-2 -top-3 z-0 scale-90">${this.getStampSVG(bizName, stampLabel)}</div>`
                         : '';
 
                     const partyOne = `
                         <div class="text-center w-56">
-                            <p class="text-xs text-slate-600 mb-0.5">${this.escapeHtml(city)}, ${this.formatDateID(dateVal)}</p>
-                            <p class="text-xs font-bold text-slate-900 mb-2">${dual ? 'PIHAK PERTAMA' : 'Hormat Kami,'}</p>
-                            <div class="relative h-20 flex items-center justify-center my-1">
+                            <p class="text-[11px] text-slate-600 mb-0.5">${this.escapeHtml(city)}, ${this.formatDateID(dateVal)}</p>
+                            <p class="text-[11.5px] font-bold text-slate-900 mb-1">${dual ? 'PIHAK PERTAMA' : 'Hormat Kami,'}</p>
+                            <div class="doc-sig-area relative h-16 flex items-center justify-center my-0.5">
                                 ${stampHtml}
                                 ${this.getSignatureVisual()}
                             </div>
@@ -4365,21 +4638,21 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         </div>`;
 
                     if (!dual) {
-                        return `<div class="mt-8 flex justify-end avoid-break">${partyOne}</div>`;
+                        return `<div class="doc-sig-box mt-4 flex justify-end avoid-break">${partyOne}</div>`;
                     }
 
                     const partyTwo = `
                         <div class="text-center w-56">
-                            <p class="text-xs text-slate-600 mb-0.5">&nbsp;</p>
-                            <p class="text-xs font-bold text-slate-900 mb-2">PIHAK KEDUA (KLIEN)</p>
-                            <div class="h-20 flex items-end justify-center my-1">
-                                <span class="text-[9px] text-slate-400 italic pb-2">(Tanda Tangan & Nama Terang)</span>
+                            <p class="text-[11px] text-slate-600 mb-0.5">&nbsp;</p>
+                            <p class="text-[11.5px] font-bold text-slate-900 mb-1">PIHAK KEDUA (KLIEN)</p>
+                            <div class="doc-sig-area h-16 flex items-end justify-center my-0.5">
+                                <span class="text-[9px] text-slate-400 italic pb-1.5">(Tanda Tangan & Nama Terang)</span>
                             </div>
                             <p class="text-xs font-extrabold text-slate-900 border-b border-slate-800 pb-0.5 inline-block min-w-[160px]">${this.escapeHtml(clientName)}</p>
                             <p class="text-[10px] text-slate-500 mt-0.5">${this.escapeHtml(clientRole)}${clientCompany ? ' - ' + this.escapeHtml(clientCompany) : ''}</p>
                         </div>`;
 
-                    return `<div class="mt-8 flex justify-between items-end gap-6 avoid-break">${partyOne}${partyTwo}</div>`;
+                    return `<div class="doc-sig-box mt-4 flex justify-between items-end gap-6 avoid-break">${partyOne}${partyTwo}</div>`;
                 },
 
                 // ---------- Render Live Preview A4 ---------- //
@@ -4400,6 +4673,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const signerRole = document.getElementById('doc-signer-role')?.value || 'Founder / CEO ZaznTekno';
 
                     let bodyHtml = '';
+                    let sigHtml = '';
 
                     // ================= 1. QUOTATION ================= //
                     if (this.currentType === 'quotation') {
@@ -4412,27 +4686,27 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                         const rowsHtml = this.items.map((it, i) => `
                             <tr class="border-b border-slate-200">
-                                <td class="py-2.5 px-2.5 text-center text-xs text-slate-600 align-top">${i + 1}</td>
-                                <td class="py-2.5 px-2.5 text-xs align-top">
+                                <td class="py-1.5 px-2 text-center text-[11.5px] text-slate-600 align-top">${i + 1}</td>
+                                <td class="py-1.5 px-2 text-[11.5px] align-top">
                                     <div class="font-bold text-slate-900">${this.escapeHtml(it.name)}</div>
-                                    ${it.desc ? `<div class="text-[11px] text-slate-500 mt-0.5">${this.escapeHtml(it.desc)}</div>` : ''}
+                                    ${it.desc ? `<div class="text-[10.5px] text-slate-500 mt-0.5">${this.escapeHtml(it.desc)}</div>` : ''}
                                 </td>
-                                <td class="py-2.5 px-2.5 text-center text-xs text-slate-700 align-top">${it.qty}</td>
-                                <td class="py-2.5 px-2.5 text-right text-xs text-slate-700 align-top whitespace-nowrap">${app.formatRupiah(it.price)}</td>
-                                <td class="py-2.5 px-2.5 text-right text-xs font-bold text-slate-900 align-top whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
+                                <td class="py-1.5 px-2 text-center text-[11.5px] text-slate-700 align-top">${it.qty}</td>
+                                <td class="py-1.5 px-2 text-right text-[11.5px] text-slate-700 align-top whitespace-nowrap">${app.formatRupiah(it.price)}</td>
+                                <td class="py-1.5 px-2 text-right text-[11.5px] font-bold text-slate-900 align-top whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
                             </tr>`).join('');
 
                         bodyHtml = `
                             ${this.renderLetterhead('PENAWARAN HARGA', 'Official Price Quotation', docNo, docDate)}
-                            <div class="grid grid-cols-2 gap-4 mb-5 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
+                            <div class="doc-block grid grid-cols-2 gap-4 mb-3.5 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
                                 <div>
-                                    <p class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-1">Kepada Yth.</p>
-                                    <p class="font-bold text-slate-900 text-sm">${this.escapeHtml(cName)}</p>
+                                    <p class="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-0.5">Kepada Yth.</p>
+                                    <p class="font-bold text-slate-900 text-[13px]">${this.escapeHtml(cName)}</p>
                                     ${cComp ? `<p class="font-semibold text-slate-700">${this.escapeHtml(cComp)}</p>` : ''}
-                                    <p class="text-slate-600 mt-0.5">${this.escapeHtml(cAddr)}</p>
-                                    <p class="text-slate-600">Telp/WA: ${this.escapeHtml(cPhone)}</p>
+                                    <p class="text-slate-600 text-[11px] mt-0.5">${this.escapeHtml(cAddr)}</p>
+                                    <p class="text-slate-600 text-[11px]">Telp/WA: ${this.escapeHtml(cPhone)}</p>
                                 </div>
-                                <div class="border-l border-slate-200 pl-4 space-y-1.5">
+                                <div class="border-l border-slate-200 pl-3.5 space-y-1">
                                     <div>
                                         <span class="text-[10px] font-bold text-slate-500 uppercase block">Proyek / Solusi Digital</span>
                                         <span class="font-bold text-slate-900">${this.escapeHtml(project)}</span>
@@ -4450,41 +4724,41 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 </div>
                             </div>
 
-                            <p class="text-xs text-slate-700 mb-3">Dengan hormat, bersama surat ini kami menyampaikan penawaran harga resmi untuk pengerjaan <strong>${this.escapeHtml(project)}</strong> dengan rincian ruang lingkup fitur dan estimasi investasi sebagai berikut:</p>
+                            <p class="text-[11.5px] text-slate-700 mb-2.5">Dengan hormat, bersama surat ini kami menyampaikan penawaran harga resmi untuk pengerjaan <strong>${this.escapeHtml(project)}</strong> dengan rincian ruang lingkup fitur dan estimasi investasi sebagai berikut:</p>
 
-                            <table class="mb-4 border border-slate-200">
+                            <table class="mb-3 border border-slate-200">
                                 <thead>
-                                    <tr class="bg-slate-900 text-white text-[11px] uppercase">
-                                        <th class="py-2.5 px-2.5 text-center w-10">No</th>
-                                        <th class="py-2.5 px-2.5 text-left">Rincian Fitur / Pekerjaan</th>
-                                        <th class="py-2.5 px-2.5 text-center w-12">Qty</th>
-                                        <th class="py-2.5 px-2.5 text-right w-28">Harga</th>
-                                        <th class="py-2.5 px-2.5 text-right w-32">Subtotal</th>
+                                    <tr class="bg-slate-900 text-white text-[10.5px] uppercase">
+                                        <th class="py-2 px-2 text-center w-9">No</th>
+                                        <th class="py-2 px-2 text-left">Rincian Fitur / Pekerjaan</th>
+                                        <th class="py-2 px-2 text-center w-12">Qty</th>
+                                        <th class="py-2 px-2 text-right w-28">Harga</th>
+                                        <th class="py-2 px-2 text-right w-32">Subtotal</th>
                                     </tr>
                                 </thead>
                                 <tbody>${rowsHtml}</tbody>
                             </table>
 
-                            <div class="flex justify-between items-start gap-6 mb-5 avoid-break">
-                                <div class="flex-1 bg-blue-50/70 border border-blue-100 rounded-lg p-3">
-                                    <p class="text-[10px] font-bold text-blue-800 uppercase mb-1">Terbilang:</p>
-                                    <p class="text-xs font-semibold italic text-slate-800">"${this.terbilang(totalNet)}"</p>
+                            <div class="flex justify-between items-start gap-5 mb-3.5 avoid-break">
+                                <div class="flex-1 bg-blue-50/70 border border-blue-100 rounded-lg p-2.5">
+                                    <p class="text-[10px] font-bold text-blue-800 uppercase mb-0.5">Terbilang:</p>
+                                    <p class="text-[11.5px] font-semibold italic text-slate-800">"${this.terbilang(totalNet)}"</p>
                                 </div>
-                                <div class="w-64 space-y-1.5 text-xs">
+                                <div class="w-64 space-y-1 text-xs">
                                     <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>${app.formatRupiah(subtotal)}</span></div>
                                     ${discount > 0 ? `<div class="flex justify-between text-red-600"><span>Diskon Khusus</span><span>- ${app.formatRupiah(discount)}</span></div>` : ''}
-                                    <div class="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded-lg font-extrabold text-sm">
+                                    <div class="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded-lg font-extrabold text-[13px] leading-tight">
                                         <span>TOTAL BIAYA</span>
                                         <span>${app.formatRupiah(totalNet)}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-[11px] text-slate-700 avoid-break">
-                                <p class="font-bold text-slate-900 mb-1 uppercase text-[10px] tracking-wider">Catatan & Syarat Penawaran:</p>
-                                <div class="whitespace-pre-line leading-relaxed">${this.escapeHtml(notes)}</div>
-                            </div>
-                            ${this.renderSignatureBlock(false, 'QUOTATION')}`;
+                            <div class="doc-block bg-slate-50 border border-slate-200 rounded-lg p-3 text-[10.5px] text-slate-700 avoid-break">
+                                <p class="font-bold text-slate-900 mb-0.5 uppercase text-[10px] tracking-wider">Catatan &amp; Syarat Penawaran:</p>
+                                <div class="whitespace-pre-line leading-snug">${this.escapeHtml(notes)}</div>
+                            </div>`;
+                        sigHtml = this.renderSignatureBlock(false, 'QUOTATION');
                     }
 
                     // ================= 2. INVOICE ================= //
@@ -4505,72 +4779,72 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                         const itemRows = this.items.map((it, i) => `
                             <tr class="border-b border-slate-200">
-                                <td class="py-2 px-2.5 text-center text-xs text-slate-600">${i + 1}</td>
-                                <td class="py-2 px-2.5 text-xs"><span class="font-bold text-slate-900">${this.escapeHtml(it.name)}</span>${it.desc ? `<div class="text-[10px] text-slate-500">${this.escapeHtml(it.desc)}</div>` : ''}</td>
-                                <td class="py-2 px-2.5 text-center text-xs">${it.qty}</td>
-                                <td class="py-2 px-2.5 text-right text-xs font-semibold whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
+                                <td class="py-1.5 px-2 text-center text-[11px] text-slate-600">${i + 1}</td>
+                                <td class="py-1.5 px-2 text-[11px]"><span class="font-bold text-slate-900">${this.escapeHtml(it.name)}</span>${it.desc ? `<div class="text-[10px] text-slate-500">${this.escapeHtml(it.desc)}</div>` : ''}</td>
+                                <td class="py-1.5 px-2 text-center text-[11px]">${it.qty}</td>
+                                <td class="py-1.5 px-2 text-right text-[11px] font-semibold whitespace-nowrap">${app.formatRupiah(it.qty * it.price)}</td>
                             </tr>`).join('');
-
+                        const showPercentCol = this.terminMode !== 'nominal';
                         const terminRows = calc.detailedTermins.map((t, i) => {
                             const badge = t.status === 'Lunas'
-                                ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">LUNAS</span>'
+                                ? '<span class="doc-pill px-2.5 py-1 rounded bg-emerald-100 text-emerald-700 font-bold text-[9.5px] whitespace-nowrap">LUNAS</span>'
                                 : t.status === 'Tagihan Saat Ini'
-                                    ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 font-bold text-[10px]">TAGIHAN SAAT INI</span>'
-                                    : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">BELUM JATUH TEMPO</span>';
+                                    ? '<span class="doc-pill px-2.5 py-1 rounded bg-blue-100 text-blue-700 font-bold text-[9.5px] whitespace-nowrap">TAGIHAN SAAT INI</span>'
+                                    : '<span class="doc-pill px-2.5 py-1 rounded bg-slate-100 text-slate-500 font-semibold text-[9.5px] whitespace-nowrap">BELUM JATUH TEMPO</span>';
                             return `
                                 <tr class="border-b border-slate-200 ${t.status === 'Tagihan Saat Ini' ? 'bg-blue-50/60' : ''}">
-                                    <td class="py-2 px-2.5 text-xs font-semibold text-slate-800">${i + 1}. ${this.escapeHtml(t.label)}</td>
-                                    <td class="py-2 px-2.5 text-center text-xs font-bold text-slate-700">${t.percent}%</td>
-                                    <td class="py-2 px-2.5 text-right text-xs font-bold text-slate-900 whitespace-nowrap">${app.formatRupiah(t.amount)}</td>
-                                    <td class="py-2 px-2.5 text-center">${badge}</td>
+                                    <td class="py-1.5 px-2 text-[11px] font-semibold text-slate-800 align-middle">${i + 1}. ${this.escapeHtml(t.label)}</td>
+                                    ${showPercentCol ? `<td class="py-1.5 px-2 text-center text-[11px] font-bold text-slate-700 align-middle whitespace-nowrap">${this.formatPercentID_(t.percent)}%</td>` : ''}
+                                    <td class="py-1.5 px-2 text-right text-[11px] font-bold text-slate-900 whitespace-nowrap align-middle">${app.formatRupiah(t.amount)}</td>
+                                    <td class="py-1.5 px-2 text-center align-middle">${badge}</td>
                                 </tr>`;
                         }).join('');
 
                         bodyHtml = `
                             ${this.renderLetterhead('INVOICE', 'Faktur Tagihan Resmi', docNo, docDate)}
-                            <div class="flex justify-between items-stretch gap-4 mb-5">
-                                <div class="flex-1 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs">
-                                    <p class="text-[10px] font-bold text-blue-700 uppercase mb-1">Ditagihkan Kepada:</p>
-                                    <p class="font-bold text-slate-900 text-sm">${this.escapeHtml(cName)}</p>
+                            <div class="flex justify-between items-stretch gap-3.5 mb-3.5">
+                                <div class="doc-block flex-1 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+                                    <p class="text-[10px] font-bold text-blue-700 uppercase mb-0.5">Ditagihkan Kepada:</p>
+                                    <p class="font-bold text-slate-900 text-[13px]">${this.escapeHtml(cName)}</p>
                                     ${cComp ? `<p class="font-semibold text-slate-700">${this.escapeHtml(cComp)}</p>` : ''}
-                                    <p class="text-slate-600 text-[11px] mt-0.5">${this.escapeHtml(cAddr)}</p>
-                                    <p class="text-slate-600 text-[11px]">WA/Telp: ${this.escapeHtml(cPhone)}</p>
+                                    <p class="text-slate-600 text-[10.5px] mt-0.5">${this.escapeHtml(cAddr)}</p>
+                                    <p class="text-slate-600 text-[10.5px]">WA/Telp: ${this.escapeHtml(cPhone)}</p>
                                 </div>
-                                <div class="w-60 bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs flex flex-col justify-between">
+                                <div class="doc-block w-56 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs flex flex-col justify-between">
                                     <div>
-                                        <p class="text-[10px] font-bold text-slate-500 uppercase">Status Pembayaran</p>
-                                        <div class="mt-1 inline-block px-3 py-1 rounded border font-extrabold text-xs uppercase tracking-wide ${statusStyle}">${this.escapeHtml(calc.invStatus)}</div>
+                                        <p class="text-[9.5px] font-bold text-slate-500 uppercase">Status Pembayaran</p>
+                                        <div class="doc-pill mt-1 px-2.5 py-1 rounded border font-extrabold text-[10.5px] uppercase tracking-wide ${statusStyle}">${this.escapeHtml(calc.invStatus)}</div>
                                     </div>
-                                    <div class="pt-2 border-t border-slate-200 mt-2">
-                                        <p class="text-[10px] font-bold text-slate-500 uppercase">Tanggal Jatuh Tempo</p>
-                                        <p class="font-extrabold text-red-600 text-sm">${this.formatDateID(dueDate)}</p>
+                                    <div class="pt-1.5 border-t border-slate-200 mt-1.5">
+                                        <p class="text-[9.5px] font-bold text-slate-500 uppercase">Tanggal Jatuh Tempo</p>
+                                        <p class="font-extrabold text-red-600 text-[13px]">${this.formatDateID(dueDate)}</p>
                                     </div>
                                 </div>
                             </div>
 
-                            <p class="text-xs font-bold text-slate-800 mb-1.5">Proyek: <span class="text-blue-700">${this.escapeHtml(project)}</span></p>
-                            <table class="mb-4 border border-slate-200">
+                            <p class="text-[11.5px] font-bold text-slate-800 mb-1">Proyek: <span class="text-blue-700">${this.escapeHtml(project)}</span></p>
+                            <table class="mb-3 border border-slate-200">
                                 <thead>
                                     <tr class="bg-slate-800 text-white text-[10px] uppercase">
-                                        <th class="py-2 px-2.5 text-center w-10">No</th>
-                                        <th class="py-2 px-2.5 text-left">Deskripsi Pekerjaan</th>
-                                        <th class="py-2 px-2.5 text-center w-12">Qty</th>
-                                        <th class="py-2 px-2.5 text-right w-32">Jumlah</th>
+                                        <th class="py-1.5 px-2 text-center w-9">No</th>
+                                        <th class="py-1.5 px-2 text-left">Deskripsi Pekerjaan</th>
+                                        <th class="py-1.5 px-2 text-center w-12">Qty</th>
+                                        <th class="py-1.5 px-2 text-right w-32">Jumlah</th>
                                     </tr>
                                 </thead>
                                 <tbody>${itemRows}</tbody>
                             </table>
 
                             <!-- Tabel Skema Pembayaran Termin -->
-                            <div class="mb-4 avoid-break">
-                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5"><i class="fas fa-layer-group text-blue-600 mr-1"></i> Skema Pembayaran Termin</p>
+                            <div class="mb-3 avoid-break">
+                                <p class="text-[10.5px] font-extrabold text-slate-900 uppercase tracking-wider mb-1"><i class="fas fa-layer-group text-blue-600 mr-1"></i> Skema Pembayaran Termin</p>
                                 <table class="border border-slate-200">
                                     <thead>
                                         <tr class="bg-blue-50 text-blue-900 text-[10px] uppercase border-b border-blue-200">
-                                            <th class="py-2 px-2.5 text-left">Tahap Pembayaran</th>
-                                            <th class="py-2 px-2.5 text-center w-16">Porsi</th>
-                                            <th class="py-2 px-2.5 text-right w-32">Nominal</th>
-                                            <th class="py-2 px-2.5 text-center w-36">Status</th>
+                                            <th class="py-1.5 px-2 text-left">Tahap Pembayaran</th>
+                                            ${showPercentCol ? '<th class="py-1.5 px-2 text-center w-16">Porsi</th>' : ''}
+                                            <th class="py-1.5 px-2 text-right w-32">Nominal</th>
+                                            <th class="py-1.5 px-2 text-center w-36">Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>${terminRows}</tbody>
@@ -4578,13 +4852,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             </div>
 
                             <!-- Ringkasan Nominal -->
-                            <div class="flex justify-end mb-5 avoid-break">
-                                <div class="w-72 space-y-1.5 text-xs bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                            <div class="flex justify-end mb-3.5 avoid-break">
+                                <div class="w-72 space-y-1 text-[11.5px] bg-slate-50 p-2.5 rounded-lg border border-slate-200">
                                     <div class="flex justify-between text-slate-600"><span>Total Nilai Proyek</span><span class="font-semibold">${app.formatRupiah(calc.totalNet)}</span></div>
-                                    ${calc.discount > 0 ? `<div class="flex justify-between text-red-500 text-[11px]"><span>(Sudah termasuk diskon)</span><span>- ${app.formatRupiah(calc.discount)}</span></div>` : ''}
+                                    ${calc.discount > 0 ? `<div class="flex justify-between text-red-500 text-[10.5px]"><span>(Sudah termasuk diskon)</span><span>- ${app.formatRupiah(calc.discount)}</span></div>` : ''}
                                     <div class="flex justify-between text-emerald-700"><span>Sudah Dibayarkan</span><span class="font-bold">${app.formatRupiah(calc.paidAmount)}</span></div>
                                     <div class="flex justify-between text-slate-600"><span>Sisa Total Proyek</span><span class="font-semibold">${app.formatRupiah(calc.remaining)}</span></div>
-                                    <div class="flex justify-between items-center bg-blue-600 text-white px-3 py-2 rounded font-extrabold text-sm mt-1">
+                                    <div class="flex justify-between items-center bg-blue-600 text-white px-2.5 py-2 rounded font-extrabold text-[13px] leading-tight mt-1">
                                         <span>TAGIHAN SAAT INI</span>
                                         <span>${app.formatRupiah(calc.currentDue)}</span>
                                     </div>
@@ -4592,19 +4866,19 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             </div>
 
                             <!-- Instruksi Pembayaran Transfer & QRIS -->
-                            <div class="grid ${showQris ? 'grid-cols-2' : 'grid-cols-1'} gap-4 items-stretch avoid-break">
-                                <div class="bg-blue-50/70 border border-blue-200 rounded-lg p-3.5 text-xs">
-                                    <p class="text-[10px] font-extrabold text-blue-800 uppercase tracking-wider mb-1.5"><i class="fas fa-university mr-1"></i> Instruksi Transfer Bank</p>
-                                    <p class="text-slate-700">Silakan lakukan transfer pembayaran ke rekening resmi berikut:</p>
-                                    <div class="mt-2 bg-white p-2.5 rounded border border-blue-100">
+                            <div class="grid ${showQris ? 'grid-cols-2' : 'grid-cols-1'} gap-3 items-stretch avoid-break">
+                                <div class="doc-block bg-blue-50/70 border border-blue-200 rounded-lg p-3 text-[11px]">
+                                    <p class="text-[10px] font-extrabold text-blue-800 uppercase tracking-wider mb-1"><i class="fas fa-university mr-1"></i> Instruksi Transfer Bank</p>
+                                    <p class="text-slate-700">Transfer pembayaran ke rekening resmi berikut:</p>
+                                    <div class="mt-1.5 bg-white p-2 rounded border border-blue-100">
                                         <p class="font-bold text-slate-900">${this.escapeHtml(bankName)}</p>
-                                        <p class="font-mono font-extrabold text-base text-blue-700 tracking-wider">${this.escapeHtml(bankAcc)}</p>
-                                        <p class="text-[11px] text-slate-600">a.n. <strong>${this.escapeHtml(bankHolder)}</strong></p>
+                                        <p class="font-mono font-extrabold text-sm text-blue-700 tracking-wider">${this.escapeHtml(bankAcc)}</p>
+                                        <p class="text-[10.5px] text-slate-600">a.n. <strong>${this.escapeHtml(bankHolder)}</strong></p>
                                     </div>
                                 </div>
                                 ${showQris ? this.getQRISBlock(bizName, qrisUrl) : ''}
-                            </div>
-                            ${this.renderSignatureBlock(false, calc.invStatus === 'Lunas' ? 'LUNAS' : 'INVOICE')}`;
+                            </div>`;
+                        sigHtml = this.renderSignatureBlock(false, calc.invStatus === 'Lunas' ? 'LUNAS' : 'INVOICE');
                     }
 
                     // ================= 3. KWITANSI / RECEIPT ================= //
@@ -4620,23 +4894,23 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         const isFullyPaid = remaining === 0 || payType.toLowerCase().includes('lunas');
 
                         const recItemsTableHtml = (showRecItems && validRecItems.length > 0) ? `
-                            <div class="mt-2.5 border border-slate-200 rounded-lg overflow-hidden">
-                                <table class="w-full text-[10.5px]">
+                            <div class="mt-2 border border-slate-200 rounded-lg overflow-hidden">
+                                <table class="w-full text-[10px]">
                                     <thead>
                                         <tr class="bg-slate-100 text-slate-700 uppercase">
-                                            <th class="py-1.5 px-2 text-center w-8">No</th>
-                                            <th class="py-1.5 px-2 text-left">Produk / Item</th>
-                                            <th class="py-1.5 px-2 text-center w-10">Qty</th>
-                                            <th class="py-1.5 px-2 text-right w-28">Subtotal</th>
+                                            <th class="py-1 px-2 text-center w-8">No</th>
+                                            <th class="py-1 px-2 text-left">Produk / Item</th>
+                                            <th class="py-1 px-2 text-center w-10">Qty</th>
+                                            <th class="py-1 px-2 text-right w-28">Subtotal</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         ${validRecItems.map((it, i) => `
                                             <tr class="border-t border-slate-200">
-                                                <td class="py-1.5 px-2 text-center text-slate-500">${i + 1}</td>
-                                                <td class="py-1.5 px-2 font-semibold text-slate-800">${this.escapeHtml(it.name)}</td>
-                                                <td class="py-1.5 px-2 text-center text-slate-700">${it.qty}</td>
-                                                <td class="py-1.5 px-2 text-right font-semibold text-slate-900 whitespace-nowrap">${app.formatRupiah((parseInt(it.qty) || 1) * (parseInt(it.price) || 0))}</td>
+                                                <td class="py-1 px-2 text-center text-slate-500">${i + 1}</td>
+                                                <td class="py-1 px-2 font-semibold text-slate-800">${this.escapeHtml(it.name)}</td>
+                                                <td class="py-1 px-2 text-center text-slate-700">${it.qty}</td>
+                                                <td class="py-1 px-2 text-right font-semibold text-slate-900 whitespace-nowrap">${app.formatRupiah((parseInt(it.qty) || 1) * (parseInt(it.price) || 0))}</td>
                                             </tr>`).join('')}
                                     </tbody>
                                 </table>
@@ -4645,64 +4919,64 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         bodyHtml = `
                             ${this.renderLetterhead('KWITANSI PEMBAYARAN', 'Official Payment Receipt', docNo, docDate)}
 
-                            <div class="border-2 border-slate-800 rounded-xl overflow-hidden mb-6">
-                                <div class="bg-slate-900 text-white px-5 py-3 flex justify-between items-center">
+                            <div class="border-2 border-slate-800 rounded-xl overflow-hidden mb-3.5">
+                                <div class="bg-slate-900 text-white px-4 py-2.5 flex justify-between items-center gap-3">
                                     <div>
-                                        <span class="text-[10px] uppercase tracking-widest text-blue-300 font-bold block">Bukti Penerimaan Pembayaran Resmi</span>
-                                        <span class="text-sm font-extrabold">${this.escapeHtml(payType)}</span>
+                                        <span class="text-[9.5px] uppercase tracking-widest text-blue-300 font-bold block leading-tight">Bukti Penerimaan Pembayaran Resmi</span>
+                                        <span class="text-[13px] font-extrabold leading-snug block mt-0.5">${this.escapeHtml(payType)}</span>
                                     </div>
-                                    <span class="px-3 py-1 rounded font-extrabold text-xs tracking-wider ${isFullyPaid ? 'bg-emerald-500 text-white' : 'bg-blue-500 text-white'}">
+                                    <span class="doc-pill px-3 py-1.5 rounded font-extrabold text-[10.5px] tracking-wider shrink-0 ${isFullyPaid ? 'bg-emerald-500 text-white' : 'bg-blue-500 text-white'}">
                                         ${isFullyPaid ? 'LUNAS / PAID' : 'DITERIMA / RECEIVED'}
                                     </span>
                                 </div>
 
-                                <div class="p-6 space-y-4 text-xs bg-white">
-                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
-                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Sudah Terima Dari</div>
-                                        <div class="col-span-8 font-bold text-slate-900 text-sm">
+                                <div class="p-4 space-y-2.5 text-xs bg-white">
+                                    <div class="grid grid-cols-12 gap-2.5 border-b border-dashed border-slate-300 pb-2">
+                                        <div class="col-span-3 font-bold text-slate-600 uppercase text-[10px] pt-0.5">Sudah Terima Dari</div>
+                                        <div class="col-span-9 min-w-0 font-bold text-slate-900 text-[12.5px] break-words">
                                             ${this.escapeHtml(cName)}${cComp ? ` — <span class="text-blue-700">${this.escapeHtml(cComp)}</span>` : ''}
-                                            <div class="text-[11px] font-normal text-slate-500 mt-0.5">${this.escapeHtml(cAddr)} (${this.escapeHtml(cPhone)})</div>
+                                            <div class="text-[10.5px] font-normal text-slate-500 mt-0.5 break-words">${this.escapeHtml(cAddr)} (${this.escapeHtml(cPhone)})</div>
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3 items-center">
-                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Uang Sejumlah</div>
-                                        <div class="col-span-8 bg-blue-50 border-l-4 border-blue-600 p-3 rounded-r">
-                                            <p class="font-extrabold italic text-blue-900 text-sm">"${this.terbilang(amount)}"</p>
+                                    <div class="grid grid-cols-12 gap-2.5 border-b border-dashed border-slate-300 pb-2 items-center">
+                                        <div class="col-span-3 font-bold text-slate-600 uppercase text-[10px]">Uang Sejumlah</div>
+                                        <div class="col-span-9 min-w-0 bg-blue-50 border-l-4 border-blue-600 px-3 py-2 rounded-r flex items-center">
+                                            <p class="font-extrabold italic text-blue-900 text-[12.5px] leading-snug break-words">"${this.terbilang(amount)}"</p>
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
-                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Untuk Pembayaran</div>
-                                        <div class="col-span-8 text-slate-800 leading-relaxed">
-                                            <p class="font-bold text-slate-900 mb-1">${this.escapeHtml(project)}</p>
-                                            <p>${this.escapeHtml(recDesc)}</p>
+                                    <div class="grid grid-cols-12 gap-2.5 border-b border-dashed border-slate-300 pb-2">
+                                        <div class="col-span-3 font-bold text-slate-600 uppercase text-[10px] pt-0.5">Untuk Pembayaran</div>
+                                        <div class="col-span-9 min-w-0 text-slate-800 leading-snug break-words">
+                                            <p class="font-bold text-slate-900 mb-0.5">${this.escapeHtml(project)}</p>
+                                            <p class="text-[11px]">${this.escapeHtml(recDesc)}</p>
                                             ${recItemsTableHtml}
                                         </div>
                                     </div>
 
-                                    <div class="grid grid-cols-12 gap-2 border-b border-dashed border-slate-300 pb-3">
-                                        <div class="col-span-4 font-bold text-slate-600 uppercase text-[11px]">Referensi & Metode</div>
-                                        <div class="col-span-8 grid grid-cols-2 gap-3">
-                                            <div>
+                                    <div class="grid grid-cols-12 gap-2.5 border-b border-dashed border-slate-300 pb-2">
+                                        <div class="col-span-3 font-bold text-slate-600 uppercase text-[10px]">Referensi &amp; Metode</div>
+                                        <div class="col-span-9 min-w-0 grid grid-cols-2 gap-3">
+                                            <div class="min-w-0">
                                                 <span class="text-[10px] text-slate-500 block">Referensi Invoice</span>
-                                                <span class="font-mono font-bold text-slate-900">${this.escapeHtml(invRef)}</span>
+                                                <span class="font-mono font-bold text-slate-900 break-all">${this.escapeHtml(invRef)}</span>
                                             </div>
-                                            <div>
+                                            <div class="min-w-0">
                                                 <span class="text-[10px] text-slate-500 block">Metode Bayar</span>
                                                 <span class="font-bold text-slate-900">${this.escapeHtml(method)}</span>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="flex justify-between items-center pt-2">
-                                        <div class="bg-slate-900 text-white px-5 py-3 rounded-lg">
-                                            <span class="text-[10px] text-blue-300 uppercase font-bold block">Nominal Diterima</span>
-                                            <span class="text-xl font-extrabold tracking-tight">${app.formatRupiah(amount)}</span>
+                                    <div class="flex justify-between items-center pt-1 avoid-break">
+                                        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-lg flex flex-col justify-center">
+                                            <span class="text-[9.5px] text-blue-300 uppercase font-bold block leading-tight">Nominal Diterima</span>
+                                            <span class="text-lg font-extrabold tracking-tight leading-snug mt-0.5">${app.formatRupiah(amount)}</span>
                                         </div>
                                         <div class="text-right">
-                                            <span class="text-[10px] uppercase font-bold text-slate-500 block">Sisa Tagihan Proyek</span>
-                                            <span class="text-base font-extrabold ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}">
+                                            <span class="text-[9.5px] uppercase font-bold text-slate-500 block">Sisa Tagihan Proyek</span>
+                                            <span class="text-sm font-extrabold ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}">
                                                 ${remaining > 0 ? app.formatRupiah(remaining) : 'Rp 0 (Lunas)'}
                                             </span>
                                         </div>
@@ -4710,10 +4984,10 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 </div>
                             </div>
 
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600">
+                            <div class="doc-block bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[10.5px] text-slate-600 avoid-break">
                                 <strong>Catatan:</strong> Kwitansi ini adalah bukti pembayaran yang sah dan diterbitkan secara digital oleh <strong>${this.escapeHtml(bizName)}</strong>. Mohon simpan dokumen ini sebagai arsip transaksi Anda.
-                            </div>
-                            ${this.renderSignatureBlock(false, isFullyPaid ? 'LUNAS' : 'RECEIVED')}`;
+                            </div>`;
+                        sigHtml = this.renderSignatureBlock(false, isFullyPaid ? 'LUNAS' : 'RECEIVED');
                     }
 
                     // ================= 4. SPK / KONTRAK SEDERHANA ================= //
@@ -4727,58 +5001,58 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         const extraClause = document.getElementById('spk-extra-clause')?.value || '';
 
                         const scopeList = this.items.map((it, i) => `
-                            <li class="mb-1"><strong>${this.escapeHtml(it.name)}</strong>${it.desc ? ` — <span class="text-slate-600">${this.escapeHtml(it.desc)}</span>` : ''}</li>`).join('');
+                            <li class="mb-0.5"><strong>${this.escapeHtml(it.name)}</strong>${it.desc ? ` — <span class="text-slate-600">${this.escapeHtml(it.desc)}</span>` : ''}</li>`).join('');
 
                         bodyHtml = `
                             ${this.renderLetterhead('SURAT PERJANJIAN KERJA', 'Simple Software Development Agreement (SPK)', docNo, docDate)}
 
-                            <p class="text-xs text-slate-700 mb-3 text-justify">Pada hari ini, <strong>${this.formatDateID(docDate, true)}</strong>, kami yang bertanda tangan di bawah ini telah sepakat untuk mengadakan perjanjian kerja pengembangan perangkat lunak / produk digital antara:</p>
+                            <p class="text-[11px] text-slate-700 mb-2.5 text-justify">Pada hari ini, <strong>${this.formatDateID(docDate, true)}</strong>, kami yang bertanda tangan di bawah ini telah sepakat untuk mengadakan perjanjian kerja pengembangan perangkat lunak / produk digital antara:</p>
 
-                            <div class="grid grid-cols-2 gap-3 mb-4 text-[11px]">
-                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK PERTAMA (Pengembang)</p>
+                            <div class="grid grid-cols-2 gap-3 mb-3 text-[10.5px]">
+                                <div class="doc-block bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[9.5px] mb-0.5">PIHAK PERTAMA (Pengembang)</p>
                                     <p><strong>Nama:</strong> ${this.escapeHtml(signerName)}</p>
                                     <p><strong>Jabatan:</strong> ${this.escapeHtml(signerRole)}</p>
                                     <p><strong>Usaha:</strong> ${this.escapeHtml(bizName)}</p>
                                 </div>
-                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK KEDUA (Klien / Pemberi Kerja)</p>
+                                <div class="doc-block bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[9.5px] mb-0.5">PIHAK KEDUA (Klien / Pemberi Kerja)</p>
                                     <p><strong>Nama:</strong> ${this.escapeHtml(cName)}</p>
                                     <p><strong>Jabatan:</strong> ${this.escapeHtml(cRole)}</p>
                                     <p><strong>Instansi:</strong> ${this.escapeHtml(cComp || '-')}</p>
                                 </div>
                             </div>
 
-                            <div class="space-y-3 text-[11.5px] text-slate-800 leading-relaxed text-justify">
+                            <div class="space-y-2 text-[11px] text-slate-800 leading-snug text-justify">
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 1 — RUANG LINGKUP PEKERJAAN</h3>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-[11px] border-b border-slate-200 pb-0.5 mb-1">PASAL 1 — RUANG LINGKUP PEKERJAAN</h3>
                                     <p class="mb-1">PIHAK PERTAMA berkewajiban mengembangkan <strong>${this.escapeHtml(project)}</strong> untuk PIHAK KEDUA dengan ruang lingkup fitur yang disepakati sebagai berikut:</p>
-                                    <ol class="list-decimal pl-5 space-y-0.5 text-[11px]">${scopeList}</ol>
+                                    <ol class="list-decimal pl-5 space-y-0.5 text-[10.5px]">${scopeList}</ol>
                                 </div>
 
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 2 — WAKTU PELAKSANAAN</h3>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-[11px] border-b border-slate-200 pb-0.5 mb-1">PASAL 2 — WAKTU PELAKSANAAN</h3>
                                     <p>Pekerjaan dimulai pada tanggal <strong>${this.formatDateID(startDate)}</strong> dengan estimasi durasi pengerjaan selama <strong>${this.escapeHtml(duration)}</strong>, terhitung sejak DP diterima dan seluruh materi/data pendukung dari PIHAK KEDUA telah lengkap.</p>
                                 </div>
 
                                 <div>
-                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 3 — NILAI KONTRAK & PEMBAYARAN</h3>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-[11px] border-b border-slate-200 pb-0.5 mb-1">PASAL 3 — NILAI KONTRAK &amp; PEMBAYARAN</h3>
                                     <p>Total nilai kontrak pekerjaan ini disepakati sebesar <strong>${app.formatRupiah(totalNet)}</strong> (<em>${this.terbilang(totalNet)}</em>). Mekanisme pembayaran: ${this.escapeHtml(payTerms)}</p>
                                 </div>
 
-                                <div class="avoid-break bg-amber-50/70 border border-amber-200 rounded-lg p-3">
-                                    <h3 class="font-extrabold text-amber-900 uppercase text-xs mb-1">PASAL 4 — BATAS REVISI & PENGENDALIAN RUANG LINGKUP (ANTI SCOPE-CREEP)</h3>
-                                    <p>PIHAK KEDUA berhak mendapatkan maksimal <strong>${this.escapeHtml(maxRev)} (tiga/sesuai angka) kali revisi minor</strong> (penyesuaian teks, warna, tata letak, atau penyempurnaan kecil dalam lingkup Pasal 1). ${this.escapeHtml(extraClause)}</p>
+                                <div class="doc-block avoid-break bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">
+                                    <h3 class="font-extrabold text-amber-900 uppercase text-[11px] mb-0.5">PASAL 4 — BATAS REVISI &amp; PENGENDALIAN RUANG LINGKUP (ANTI SCOPE-CREEP)</h3>
+                                    <p>PIHAK KEDUA berhak mendapatkan maksimal <strong>${this.escapeHtml(maxRev)} kali revisi minor</strong> (penyesuaian teks, warna, tata letak, atau penyempurnaan kecil dalam lingkup Pasal 1). ${this.escapeHtml(extraClause)}</p>
                                 </div>
 
                                 <div class="avoid-break">
-                                    <h3 class="font-extrabold text-slate-900 uppercase text-xs border-b border-slate-200 pb-0.5 mb-1">PASAL 5 — GARANSI PEMELIHARAAN BUG & SERAH TERIMA</h3>
+                                    <h3 class="font-extrabold text-slate-900 uppercase text-[11px] border-b border-slate-200 pb-0.5 mb-1">PASAL 5 — GARANSI PEMELIHARAAN BUG &amp; SERAH TERIMA</h3>
                                     <p>PIHAK PERTAMA memberikan garansi perbaikan error/bug sistem secara gratis selama <strong>${this.escapeHtml(warranty)}</strong> sejak Berita Acara Serah Terima (BAST) ditandatangani. Setelah seluruh kewajiban pembayaran dilunasi, hak akses penuh dan kode sumber akan diserahkan secara resmi kepada PIHAK KEDUA.</p>
                                 </div>
                             </div>
 
-                            <p class="text-[11px] text-slate-600 mt-4">Demikian Surat Perjanjian Kerja ini dibuat dengan itikad baik untuk dipatuhi oleh kedua belah pihak.</p>
-                            ${this.renderSignatureBlock(true, 'CONTRACT')}`;
+                            <p class="text-[10.5px] text-slate-600 mt-2.5">Demikian Surat Perjanjian Kerja ini dibuat dengan itikad baik untuk dipatuhi oleh kedua belah pihak.</p>`;
+                        sigHtml = this.renderSignatureBlock(true, 'CONTRACT');
                     }
 
                     // ================= 5. BAST ================= //
@@ -4790,74 +5064,355 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                         const delivHtml = deliverables.map((d, i) => `
                             <tr class="border-b border-slate-200">
-                                <td class="py-2 px-2.5 text-center text-xs text-slate-600 w-10">${i + 1}</td>
-                                <td class="py-2 px-2.5 text-xs text-slate-800">${this.escapeHtml(d)}</td>
-                                <td class="py-2 px-2.5 text-center text-xs font-bold text-emerald-700 w-28"><i class="fas fa-check-circle mr-1"></i>Diterima Baik</td>
+                                <td class="py-1.5 px-2 text-center text-[11px] text-slate-600 w-9">${i + 1}</td>
+                                <td class="py-1.5 px-2 text-[11px] text-slate-800">${this.escapeHtml(d)}</td>
+                                <td class="py-1.5 px-2 text-center text-[11px] font-bold text-emerald-700 w-28"><i class="fas fa-check-circle mr-1"></i>Diterima Baik</td>
                             </tr>`).join('');
 
                         const accessHtml = this.accessRows.map(r => `
                             <tr class="border-b border-slate-200">
-                                <td class="py-2 px-3 text-xs font-bold text-slate-700 bg-slate-50 w-56">${this.escapeHtml(r.label)}</td>
-                                <td class="py-2 px-3 text-xs font-mono text-slate-900 break-all">${this.escapeHtml(r.value)}</td>
+                                <td class="py-1.5 px-2.5 text-[11px] font-bold text-slate-700 bg-slate-50 w-52">${this.escapeHtml(r.label)}</td>
+                                <td class="py-1.5 px-2.5 text-[11px] font-mono text-slate-900 break-all">${this.escapeHtml(r.value)}</td>
                             </tr>`).join('');
 
                         bodyHtml = `
                             ${this.renderLetterhead('BERITA ACARA SERAH TERIMA', 'Official Project Handover Report (BAST)', docNo, docDate)}
 
-                            <p class="text-xs text-slate-700 mb-3 text-justify leading-relaxed">
+                            <p class="text-[11px] text-slate-700 mb-2.5 text-justify leading-snug">
                                 Pada hari ini, <strong>${this.formatDateID(docDate, true)}</strong>, berdasarkan Surat Perjanjian Kerja (SPK) Nomor <strong class="font-mono text-blue-700">${this.escapeHtml(spkRef)}</strong>, telah dilakukan serah terima resmi hasil pekerjaan proyek <strong>"${this.escapeHtml(project)}"</strong> antara:
                             </p>
 
-                            <div class="grid grid-cols-2 gap-3 mb-4 text-[11px]">
-                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK PERTAMA (Yang Menyerahkan)</p>
+                            <div class="grid grid-cols-2 gap-3 mb-3 text-[10.5px]">
+                                <div class="doc-block bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[9.5px] mb-0.5">PIHAK PERTAMA (Yang Menyerahkan)</p>
                                     <p><strong>Nama:</strong> ${this.escapeHtml(signerName)}</p>
                                     <p><strong>Jabatan:</strong> ${this.escapeHtml(signerRole)}</p>
                                     <p><strong>Usaha:</strong> ${this.escapeHtml(bizName)}</p>
                                 </div>
-                                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <p class="font-extrabold text-blue-700 uppercase text-[10px] mb-1">PIHAK KEDUA (Yang Menerima)</p>
+                                <div class="doc-block bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                                    <p class="font-extrabold text-blue-700 uppercase text-[9.5px] mb-0.5">PIHAK KEDUA (Yang Menerima)</p>
                                     <p><strong>Nama:</strong> ${this.escapeHtml(cName)}</p>
                                     <p><strong>Jabatan:</strong> ${this.escapeHtml(cRole)}</p>
                                     <p><strong>Instansi:</strong> ${this.escapeHtml(cComp || '-')}</p>
                                 </div>
                             </div>
 
-                            <div class="mb-4">
-                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">1. Daftar Hasil Pekerjaan (Deliverables)</p>
+                            <div class="mb-3">
+                                <p class="text-[10.5px] font-extrabold text-slate-900 uppercase tracking-wider mb-1">1. Daftar Hasil Pekerjaan (Deliverables)</p>
                                 <table class="border border-slate-200">
                                     <thead>
                                         <tr class="bg-slate-900 text-white text-[10px] uppercase">
-                                            <th class="py-2 px-2.5 text-center w-10">No</th>
-                                            <th class="py-2 px-2.5 text-left">Item Pekerjaan / Aset Digital</th>
-                                            <th class="py-2 px-2.5 text-center w-28">Status</th>
+                                            <th class="py-1.5 px-2 text-center w-9">No</th>
+                                            <th class="py-1.5 px-2 text-left">Item Pekerjaan / Aset Digital</th>
+                                            <th class="py-1.5 px-2 text-center w-28">Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>${delivHtml}</tbody>
                                 </table>
                             </div>
 
-                            <div class="mb-4 avoid-break">
-                                <p class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">2. Rincian Akses Login, Server & Kode Sumber (Source Code)</p>
+                            <div class="mb-3 avoid-break">
+                                <p class="text-[10.5px] font-extrabold text-slate-900 uppercase tracking-wider mb-1">2. Rincian Akses Login, Server &amp; Kode Sumber (Source Code)</p>
                                 <table class="border border-slate-200">
                                     <tbody>${accessHtml}</tbody>
                                 </table>
-                                <p class="text-[10px] text-amber-700 mt-1.5"><i class="fas fa-shield-alt mr-1"></i> Demi keamanan sistem, PIHAK KEDUA disarankan segera mengganti kata sandi (password) setelah menerima akses ini.</p>
+                                <p class="text-[9.5px] text-amber-700 mt-1"><i class="fas fa-shield-alt mr-1"></i> Demi keamanan sistem, PIHAK KEDUA disarankan segera mengganti kata sandi (password) setelah menerima akses ini.</p>
                             </div>
 
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-xs text-slate-800 leading-relaxed avoid-break">
-                                <p class="font-extrabold text-emerald-800 mb-1"><i class="fas fa-check-double mr-1"></i> Pernyataan Penyelesaian Proyek</p>
+                            <div class="doc-block bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-[11px] text-slate-800 leading-snug avoid-break">
+                                <p class="font-extrabold text-emerald-800 mb-0.5"><i class="fas fa-check-double mr-1"></i> Pernyataan Penyelesaian Proyek</p>
                                 <p class="text-justify">Dengan ditandatanganinya Berita Acara Serah Terima (BAST) ini, PIHAK KEDUA menyatakan telah memeriksa dan menerima hasil pekerjaan dengan baik dan lengkap. Proyek <strong>${this.escapeHtml(project)}</strong> dinyatakan <strong>SELESAI SECARA RESMI</strong>, dan masa garansi bug berlaku selama <strong>${this.escapeHtml(bastWarranty)}</strong>.</p>
-                            </div>
-
-                            ${this.renderSignatureBlock(true, 'SELESAI')}`;
+                            </div>`;
+                        sigHtml = this.renderSignatureBlock(true, 'SELESAI');
                     }
 
-                    sheet.innerHTML = bodyHtml + `
-                        <div class="mt-8 pt-2 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400">
-                            <span>Dokumen Resmi Digital &bull; ${this.escapeHtml(bizName)}</span>
-                            <span>No: ${this.escapeHtml(docNo)}</span>
+                    sheet.innerHTML = `
+                        <div class="doc-body-content">${bodyHtml}</div>
+                        <div class="doc-sign-footer avoid-break">
+                            ${sigHtml}
+                            <div class="doc-footer-bar mt-3 pt-2 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400">
+                                <span>Dokumen Resmi Digital &bull; ${this.escapeHtml(bizName)}</span>
+                                <span>No: ${this.escapeHtml(docNo)}</span>
+                            </div>
                         </div>`;
+
+                    this.updatePageIndicator();
+                },
+
+                // ---------- Pembuat PDF Presisi A4 (html2canvas + jsPDF Langsung, Nol Pergeseran Kiri/Kanan) ---------- //
+                waitForImages_: function(container) {
+                    const imgs = Array.from(container.querySelectorAll('img'));
+                    if (imgs.length === 0) return Promise.resolve();
+                    return Promise.all(imgs.map(img => {
+                        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                        return new Promise(resolve => {
+                            const timer = setTimeout(resolve, 2000);
+                            const done = () => { clearTimeout(timer); resolve(); };
+                            img.addEventListener('load', done, { once: true });
+                            img.addEventListener('error', done, { once: true });
+                        });
+                    }));
+                },
+
+                computePageSlices_: function(clone, maxPagePx) {
+                    const totalH = Math.ceil(clone.scrollHeight);
+                    if (totalH <= maxPagePx) {
+                        return [{ startY: 0, endY: totalH }];
+                    }
+
+                    const rootRect = clone.getBoundingClientRect();
+                    const protectedBoxes = Array.from(clone.querySelectorAll('.avoid-break, .doc-sign-footer, .doc-block, tr'))
+                        .map(el => {
+                            const r = el.getBoundingClientRect();
+                            return {
+                                top: Math.max(0, Math.floor(r.top - rootRect.top)),
+                                bottom: Math.ceil(r.bottom - rootRect.top),
+                                height: r.height
+                            };
+                        })
+                        .filter(b => b.height > 0 && b.height < maxPagePx * 0.85);
+
+                    const slices = [];
+                    let currentY = 0;
+                    let guard = 0;
+
+                    while (currentY < totalH && guard < 20) {
+                        guard++;
+                        let targetEnd = currentY + maxPagePx;
+                        if (targetEnd >= totalH) {
+                            slices.push({ startY: currentY, endY: totalH });
+                            break;
+                        }
+
+                        // Cari elemen penting yang terpotong di batas halaman dan geser titik potong ke atasnya
+                        let safeCut = targetEnd;
+                        protectedBoxes.forEach(box => {
+                            if (box.top < safeCut && box.bottom > safeCut) {
+                                const candidate = box.top - 4;
+                                if (candidate > currentY + 140 && candidate < safeCut) {
+                                    safeCut = candidate;
+                                }
+                            }
+                        });
+
+                        if (safeCut <= currentY + 80) {
+                            safeCut = targetEnd;
+                        }
+
+                        slices.push({ startY: currentY, endY: safeCut });
+                        currentY = safeCut;
+                    }
+
+                    return slices;
+                },
+
+                renderPdfDocument_: async function(sheet, scale = 2, quality = 0.96) {
+                    if (document.fonts && document.fonts.ready) {
+                        await document.fonts.ready;
+                    }
+
+                    // Overlay loading agar panggung render di titik (0, 0) tertutup rapi dan diabaikan html2canvas
+                    const overlay = document.createElement('div');
+                    overlay.setAttribute('data-html2canvas-ignore', 'true');
+                    overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.55); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center;';
+                    overlay.innerHTML = '<div style="background:#ffffff; color:#0f172a; padding:16px 24px; border-radius:12px; font-family:Inter,sans-serif; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,0.25); display:flex; align-items:center; gap:10px;"><i class="fas fa-spinner fa-spin" style="color:#2563eb;"></i>Menyusun dokumen PDF A4 presisi...</div>';
+                    document.body.appendChild(overlay);
+
+                    // Buat kloningan tepat di koordinat (0, 0) agar tidak ada offset margin:auto maupun scroll
+                    const { host, clone, exportWidthPx, maxSinglePagePx } = this.createExportClone_(sheet, true);
+                    const stageId = 'pdf-capture-stage-' + Date.now();
+                    host.id = stageId;
+
+                    // Fix bug baseline html2canvas + Tailwind Preflight (img { display: block } membuat teks turun ke bawah kotak)
+                    const baselineFixStyle = document.createElement('style');
+                    baselineFixStyle.id = 'h2c-baseline-fix-main';
+                    baselineFixStyle.textContent = 'img { display: inline-block; }';
+                    document.head.appendChild(baselineFixStyle);
+
+                    try {
+                        await this.waitForImages_(clone);
+                        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+                        const actualHeight = Math.ceil(clone.scrollHeight);
+                        const slices = this.computePageSlices_(clone, maxSinglePagePx);
+
+                        const masterCanvas = await html2canvas(host, {
+                            scale: scale,
+                            useCORS: true,
+                            allowTaint: false,
+                            backgroundColor: '#ffffff',
+                            x: 0,
+                            y: 0,
+                            scrollX: 0,
+                            scrollY: 0,
+                            width: exportWidthPx,
+                            height: actualHeight,
+                            windowWidth: Math.max(1024, exportWidthPx + 40),
+                            windowHeight: Math.max(1200, actualHeight + 120),
+                            onclone: (clonedDoc) => {
+                                clonedDoc.documentElement.classList.remove('dark');
+                                clonedDoc.documentElement.style.margin = '0';
+                                clonedDoc.documentElement.style.padding = '0';
+                                clonedDoc.body.style.margin = '0';
+                                clonedDoc.body.style.padding = '0';
+                                clonedDoc.body.style.background = '#ffffff';
+
+                                // Pastikan FontMetrics html2canvas di dokumen kloningan menghitung baseline teks secara akurat
+                                const clonedFix = clonedDoc.createElement('style');
+                                clonedFix.textContent = 'img { display: inline-block; }';
+                                clonedDoc.head.appendChild(clonedFix);
+
+                                // Sembunyikan seluruh elemen lain di dokumen kloningan agar hanya panggung PDF di (0,0) yang terpotret
+                                Array.from(clonedDoc.body.children).forEach(child => {
+                                    if (child.id !== stageId) {
+                                        child.style.setProperty('display', 'none', 'important');
+                                    }
+                                });
+
+                                const clonedStage = clonedDoc.getElementById(stageId);
+                                if (clonedStage) {
+                                    clonedStage.style.position = 'fixed';
+                                    clonedStage.style.left = '0px';
+                                    clonedStage.style.top = '0px';
+                                    clonedStage.style.width = exportWidthPx + 'px';
+                                    clonedStage.style.height = actualHeight + 'px';
+                                    clonedStage.style.margin = '0';
+                                    clonedStage.style.padding = '0';
+                                    clonedStage.style.background = '#ffffff';
+                                    clonedStage.style.opacity = '1';
+                                    clonedStage.style.visibility = 'visible';
+                                }
+                            }
+                        });
+
+                        const { jsPDF } = window.jspdf;
+                        const pdf = new jsPDF({
+                            orientation: 'portrait',
+                            unit: 'mm',
+                            format: 'a4',
+                            compress: true
+                        });
+
+                        const pageWidthMm = 210;
+                        const marginX = 12; // Kiri 12mm & Kanan 12mm (simetris)
+                        const marginY = 10; // Atas 10mm & Bawah 10mm
+                        const usableWidthMm = pageWidthMm - (marginX * 2); // 186mm
+                        const usableHeightMm = 297 - (marginY * 2);        // 277mm
+                        const pxRatioY = masterCanvas.height / actualHeight;
+
+                        slices.forEach((slice, idx) => {
+                            if (idx > 0) pdf.addPage();
+
+                            const srcY = Math.max(0, Math.floor(slice.startY * pxRatioY));
+                            const srcH = Math.min(masterCanvas.height - srcY, Math.max(1, Math.ceil((slice.endY - slice.startY) * pxRatioY)));
+
+                            const sliceCanvas = document.createElement('canvas');
+                            sliceCanvas.width = masterCanvas.width;
+                            sliceCanvas.height = srcH;
+                            const sctx = sliceCanvas.getContext('2d');
+                            sctx.fillStyle = '#ffffff';
+                            sctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                            sctx.drawImage(masterCanvas, 0, srcY, masterCanvas.width, srcH, 0, 0, masterCanvas.width, srcH);
+
+                            let drawW = usableWidthMm;
+                            let drawH = (srcH / masterCanvas.width) * usableWidthMm;
+                            let drawX = marginX;
+
+                            // Jika sedikit melebihi tinggi area cetak, kecilkan proporsional dan tetap rata tengah
+                            if (drawH > usableHeightMm) {
+                                const shrink = usableHeightMm / drawH;
+                                drawH = usableHeightMm;
+                                drawW = usableWidthMm * shrink;
+                                drawX = (pageWidthMm - drawW) / 2;
+                            }
+
+                            const imgData = sliceCanvas.toDataURL('image/jpeg', quality);
+                            pdf.addImage(imgData, 'JPEG', drawX, marginY, drawW, drawH, undefined, 'FAST');
+                        });
+
+                        return pdf;
+                    } finally {
+                        if (baselineFixStyle && baselineFixStyle.parentNode) baselineFixStyle.parentNode.removeChild(baselineFixStyle);
+                        if (host && host.parentNode) host.parentNode.removeChild(host);
+                        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+                    }
+                },
+
+                // ---------- Helper Kloning & Penyesuaian Otomatis A4 (Hemat Kertas & Anti-Potong) ---------- //
+                createExportClone_: function(sheet, forCapture = false) {
+                    // Lebar area cetak A4 (210mm - 24mm margin kiri-kanan = 186mm ≈ 703px pada 96 DPI)
+                    const exportWidthPx = 703;
+
+                    const host = document.createElement('div');
+                    host.style.cssText = forCapture
+                        ? `position:fixed; left:0; top:0; width:${exportWidthPx}px; margin:0; padding:0; background:#ffffff; z-index:99990; pointer-events:none; overflow:visible;`
+                        : `position:fixed; left:-10000px; top:0; width:${exportWidthPx}px; margin:0; padding:0; background:#ffffff; z-index:-9999; visibility:hidden; pointer-events:none; overflow:visible;`;
+
+                    const clone = sheet.cloneNode(true);
+                    clone.removeAttribute('id');
+                    clone.classList.remove('a4-compact', 'a4-ultra-compact', 'a4-single-page-fit', 'print-single-page');
+                    clone.classList.add('a4-export-mode');
+
+                    host.appendChild(clone);
+                    document.body.appendChild(host);
+
+                    // Tinggi area cetak 1 halaman A4 (297mm - 20mm margin atas-bawah = 277mm ≈ 1046.9px).
+                    // Batas aman 1034px mencegah terbentuknya halaman ke-2 kosong akibat pembulatan piksel.
+                    const maxSinglePagePx = 1034;
+                    let contentHeight = clone.scrollHeight;
+
+                    // Jika konten sedikit meluber dari 1 halaman, aktifkan mode hemat kertas otomatis agar pas 1 lembar A4
+                    if (contentHeight > maxSinglePagePx && contentHeight <= maxSinglePagePx * 1.28) {
+                        clone.classList.add('a4-compact');
+                        contentHeight = clone.scrollHeight;
+                    }
+                    if (contentHeight > maxSinglePagePx && contentHeight <= maxSinglePagePx * 1.18) {
+                        clone.classList.add('a4-ultra-compact');
+                        contentHeight = clone.scrollHeight;
+                    }
+
+                    const isSinglePage = contentHeight <= maxSinglePagePx;
+                    if (isSinglePage) {
+                        // Dorong blok tanda tangan & footer ke bagian bawah halaman agar ruang kosong seimbang & rapi
+                        clone.classList.add('a4-single-page-fit');
+                        clone.style.minHeight = (maxSinglePagePx - 8) + 'px';
+                    }
+
+                    const estPages = isSinglePage ? 1 : Math.max(2, Math.ceil(contentHeight / maxSinglePagePx));
+                    return {
+                        host,
+                        clone,
+                        isSinglePage,
+                        estPages,
+                        exportWidthPx,
+                        maxSinglePagePx,
+                        compactClass: clone.classList.contains('a4-ultra-compact') ? 'a4-ultra-compact' : (clone.classList.contains('a4-compact') ? 'a4-compact' : '')
+                    };
+                },
+
+                updatePageIndicator: function() {
+                    const sheet = document.getElementById('pdf-preview-sheet');
+                    const badge = document.getElementById('doc-page-indicator');
+                    if (!sheet || !badge) return;
+
+                    // Terapkan kelas hemat kertas pada pratinjau layar juga agar WYSIWYG
+                    sheet.classList.remove('a4-compact', 'a4-ultra-compact');
+                    const { host, isSinglePage, estPages, compactClass } = this.createExportClone_(sheet);
+                    if (host && host.parentNode) host.parentNode.removeChild(host);
+
+                    if (compactClass === 'a4-ultra-compact') {
+                        sheet.classList.add('a4-compact', 'a4-ultra-compact');
+                    } else if (compactClass === 'a4-compact') {
+                        sheet.classList.add('a4-compact');
+                    }
+
+                    if (isSinglePage) {
+                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+                        badge.innerHTML = `<i class="fas fa-check-circle"></i> 1 Halaman A4 (Pas &amp; Hemat Kertas)`;
+                    } else {
+                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300';
+                        badge.innerHTML = `<i class="fas fa-copy"></i> Estimasi ${estPages} Halaman A4 (Anti-Potong)`;
+                    }
                 },
 
                 // ---------- Cetak A4 Native & Ekspor PDF ---------- //
@@ -4866,9 +5421,22 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         const sheet = document.getElementById('pdf-preview-sheet');
                         const mount = document.getElementById('print-mount');
                         if (!sheet || !mount) return;
+
+                        const { host, isSinglePage, compactClass } = this.createExportClone_(sheet);
+                        if (host && host.parentNode) host.parentNode.removeChild(host);
+
                         mount.innerHTML = '';
                         const clone = sheet.cloneNode(true);
                         clone.removeAttribute('id');
+                        clone.classList.remove('a4-export-mode', 'a4-single-page-fit', 'print-single-page');
+                        if (compactClass === 'a4-ultra-compact') {
+                            clone.classList.add('a4-compact', 'a4-ultra-compact');
+                        } else if (compactClass === 'a4-compact') {
+                            clone.classList.add('a4-compact');
+                        }
+                        if (isSinglePage) {
+                            clone.classList.add('print-single-page');
+                        }
                         mount.appendChild(clone);
                         window.print();
                     } catch (err) {
@@ -4886,7 +5454,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const client = (document.getElementById('doc-client-name')?.value || 'Klien').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const filename = `${docNo}_${client}.pdf`;
 
-                    if (typeof html2pdf === 'undefined') {
+                    if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
                         app.showToast('Library PDF belum siap, membuka Cetak A4...');
                         this.printA4();
                         return;
@@ -4897,15 +5465,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     btn.disabled = true;
 
                     try {
-                        const opt = {
-                            margin: 0,
-                            filename: filename,
-                            image: { type: 'jpeg', quality: 0.98 },
-                            html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
-                            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                            pagebreak: { mode: ['css', 'legacy'] }
-                        };
-                        await html2pdf().set(opt).from(sheet).save();
+                        const pdf = await this.renderPdfDocument_(sheet, 2, 0.96);
+                        pdf.save(filename);
                         app.showToast(`PDF "${filename}" berhasil diunduh!`);
                     } catch (err) {
                         console.error('PDF Export Error:', err);
@@ -4966,6 +5527,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         clientAddress: val('doc-client-address'),
                         discount: val('doc-discount'),
                         items: JSON.parse(JSON.stringify(this.items)),
+                        terminMode: this.terminMode,
                         termins: JSON.parse(JSON.stringify(this.termins)),
                         accessRows: JSON.parse(JSON.stringify(this.accessRows)),
                         quoDuration: val('quo-duration'),
@@ -5197,6 +5759,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                     this.items = snap.items || this.items;
                     this.isDefaultSampleItems = false;
+                    this.terminMode = snap.terminMode === 'nominal' ? 'nominal' : 'percent';
                     this.termins = snap.termins || this.termins;
                     this.accessRows = snap.accessRows || this.accessRows;
                     this.signatureMode = snap.signatureMode || 'default';
