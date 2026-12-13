@@ -1308,6 +1308,43 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         </div>
                                     </div>
 
+                                    <!-- Pengaturan Cap / Stempel PDF (Upload Gambar / Auto Base64) -->
+                                    <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/60 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                                <i class="fas fa-stamp text-primary mr-1.5"></i>Cap / Stempel PDF (Upload Gambar / Auto Base64)
+                                            </label>
+                                            <span id="set-stamp-mode-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300">Default SVG</span>
+                                        </div>
+
+                                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                                            <!-- Pratinjau Cap / Stempel -->
+                                            <div class="w-20 h-20 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1.5">
+                                                <i id="set-stamp-preview-icon" class="fas fa-stamp text-primary text-3xl"></i>
+                                                <img id="set-stamp-preview-img" alt="Preview Cap / Stempel" class="hidden w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('set-stamp-preview-icon').classList.remove('hidden');">
+                                            </div>
+
+                                            <!-- Input Base64 & Unggah File Stempel -->
+                                            <div class="flex-1 w-full space-y-2.5">
+                                                <input type="text" id="set-stamp" oninput="app.handleStampInput(this.value)" placeholder="Hasil Auto Base64 (data:image/...;base64,...) atau URL gambar stempel..." class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <label for="set-stamp-file" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-primary dark:text-blue-400 rounded-lg text-xs font-semibold transition">
+                                                        <i class="fas fa-upload"></i> Upload Gambar (Auto Base64)
+                                                    </label>
+                                                    <input type="file" id="set-stamp-file" accept="image/*" onchange="app.handleStampUpload(event)" class="hidden">
+
+                                                    <button type="button" onclick="app.resetStamp()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-xs font-semibold transition">
+                                                        <i class="fas fa-undo"></i> Reset Default
+                                                    </button>
+                                                </div>
+                                                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+                                                    Unggah gambar cap/stempel (disarankan PNG transparan, otomatis dioptimalkan ke Base64). Stempel ini akan langsung digunakan pada lembar dokumen PDF (Penawaran, Invoice, Kwitansi, SPK, dan BAST).
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <!-- Pengaturan Splash Screen (GIF / Animasi Pembuka) -->
                                     <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/60 space-y-3">
                                         <div class="flex items-center justify-between gap-2">
@@ -1842,6 +1879,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             
             defaultSettings: {
                 logo: '',
+                stamp: '',
                 splashUrl: 'Gemini_Generated_Gif_23oqku23oqku23oq.gif',
                 splashDuration: 2500,
                 driveDocId: '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g',
@@ -2396,6 +2434,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 if (logoInput) logoInput.value = logoSrc;
                 this.updateLogoPreview(logoSrc);
 
+                const stampSrc = (this.settings.stamp || '').trim();
+                const stampInput = document.getElementById('set-stamp');
+                if (stampInput) stampInput.value = stampSrc;
+                this.updateStampPreview(stampSrc);
+
                 // Sinkronkan input & pratinjau Splash Screen di tab Pengaturan
                 const splashUrlInput = document.getElementById('set-splash-url');
                 const splashDurInput = document.getElementById('set-splash-duration');
@@ -2543,6 +2586,135 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 if (fileInput) fileInput.value = '';
                 this.updateLogoPreview('');
                 this.showToast('Logo direset ke default. Klik Simpan Pengaturan untuk menerapkan.');
+            },
+
+            // Handler input manual URL / Base64 cap/stempel
+            handleStampInput: function(val) {
+                this.updateStampPreview((val || '').trim());
+            },
+
+            // Handler unggah file gambar cap/stempel & konversi otomatis ke Base64 teroptimasi (menjaga transparansi)
+            handleStampUpload: function(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    this.showToast('Format file harus berupa gambar (PNG, JPG, WebP, SVG).');
+                    event.target.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const rawDataUrl = e.target.result;
+
+                    // Untuk SVG kecil langsung gunakan Base64 asli agar tetap tajam
+                    if (file.type === 'image/svg+xml' && rawDataUrl.length <= 45000) {
+                        document.getElementById('set-stamp').value = rawDataUrl;
+                        this.updateStampPreview(rawDataUrl);
+                        this.showToast('Cap/stempel SVG berhasil dikonversi ke Base64! Klik Simpan Pengaturan.');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    // Optimalkan ukuran gambar raster via Canvas agar ringan & tetap menjaga latar belakang transparan
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const renderScaled = (maxDim, mime, quality) => {
+                                let w = img.width;
+                                let h = img.height;
+                                if (w > maxDim || h > maxDim) {
+                                    const ratio = Math.min(maxDim / w, maxDim / h);
+                                    w = Math.max(1, Math.round(w * ratio));
+                                    h = Math.max(1, Math.round(h * ratio));
+                                }
+                                const canvas = document.createElement('canvas');
+                                canvas.width = w;
+                                canvas.height = h;
+                                const ctx = canvas.getContext('2d');
+                                ctx.clearRect(0, 0, w, h);
+                                ctx.drawImage(img, 0, 0, w, h);
+                                return quality !== undefined ? canvas.toDataURL(mime, quality) : canvas.toDataURL(mime);
+                            };
+
+                            // Prioritaskan PNG/WebP agar transparansi stempel tetap utuh dan ukuran muat di Google Sheets
+                            let finalBase64 = renderScaled(256, 'image/png');
+                            if (finalBase64.length > 45000) {
+                                finalBase64 = renderScaled(256, 'image/webp', 0.85);
+                            }
+                            if (finalBase64.length > 45000) {
+                                finalBase64 = renderScaled(180, 'image/png');
+                            }
+                            if (finalBase64.length > 45000) {
+                                finalBase64 = renderScaled(180, 'image/webp', 0.75);
+                            }
+
+                            document.getElementById('set-stamp').value = finalBase64;
+                            this.updateStampPreview(finalBase64);
+                            this.showToast('Cap/stempel berhasil dikonversi ke Base64! Klik Simpan Pengaturan.');
+                        } catch (err) {
+                            console.error('Stamp Canvas Error:', err);
+                            document.getElementById('set-stamp').value = rawDataUrl;
+                            this.updateStampPreview(rawDataUrl);
+                            this.showToast('Cap/stempel berhasil dimuat ke Base64.');
+                        } finally {
+                            event.target.value = '';
+                        }
+                    };
+                    img.onerror = () => {
+                        this.showToast('Gagal membaca file gambar cap/stempel.');
+                        event.target.value = '';
+                    };
+                    img.src = rawDataUrl;
+                };
+                reader.onerror = () => {
+                    this.showToast('Gagal mengunggah file gambar cap/stempel.');
+                    event.target.value = '';
+                };
+                reader.readAsDataURL(file);
+            },
+
+            // Perbarui kotak pratinjau cap/stempel & lencana sumber (Base64 / URL / Default SVG)
+            updateStampPreview: function(src) {
+                const previewImg = document.getElementById('set-stamp-preview-img');
+                const previewIcon = document.getElementById('set-stamp-preview-icon');
+                const badge = document.getElementById('set-stamp-mode-badge');
+                if (!previewImg || !previewIcon) return;
+
+                if (src) {
+                    previewImg.src = src;
+                    previewImg.classList.remove('hidden');
+                    previewIcon.classList.add('hidden');
+                    if (badge) {
+                        if (src.startsWith('data:image/')) {
+                            const kb = Math.max(1, Math.round((src.length * 3) / 4 / 1024));
+                            badge.innerText = `Base64 (~${kb} KB)`;
+                            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300';
+                        } else {
+                            badge.innerText = 'URL Gambar';
+                            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300';
+                        }
+                    }
+                } else {
+                    previewImg.removeAttribute('src');
+                    previewImg.classList.add('hidden');
+                    previewIcon.classList.remove('hidden');
+                    if (badge) {
+                        badge.innerText = 'Default SVG';
+                        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300';
+                    }
+                }
+            },
+
+            // Reset cap/stempel ke stempel SVG default
+            resetStamp: function() {
+                const stampInput = document.getElementById('set-stamp');
+                const fileInput = document.getElementById('set-stamp-file');
+                if (stampInput) stampInput.value = '';
+                if (fileInput) fileInput.value = '';
+                this.updateStampPreview('');
+                this.showToast('Cap/stempel direset ke default SVG. Klik Simpan Pengaturan untuk menerapkan.');
             },
 
             // Handler input manual nama file / URL GIF Splash Screen
@@ -2696,6 +2868,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                 this.settings = {
                     logo: (document.getElementById('set-logo')?.value || '').trim(),
+                    stamp: (document.getElementById('set-stamp')?.value || '').trim(),
                     splashUrl: (document.getElementById('set-splash-url')?.value || this.defaultSettings.splashUrl).trim(),
                     splashDuration: parseInt(document.getElementById('set-splash-duration')?.value) || this.defaultSettings.splashDuration,
                     driveDocId: (this.settings.driveDocId || this.config.driveDocId || this.defaultSettings.driveDocId).trim(),
@@ -4618,11 +4791,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const bizName = document.getElementById('doc-biz-name')?.value || 'ZAZNTEKNO';
                     const showStamp = document.getElementById('doc-show-stamp')?.checked;
                     const clientName = document.getElementById('doc-client-name')?.value || 'Klien';
-                    const clientCompany = document.getElementById('doc-client-company')?.value || '';
-                    const clientRole = document.getElementById('doc-client-role')?.value || 'Pihak Kedua';
-
+                    const customStampSrc = (app.settings.stamp || '').trim();
                     const stampHtml = showStamp
-                        ? `<div class="absolute -left-2 -top-3 z-0 scale-90">${this.getStampSVG(bizName, stampLabel)}</div>`
+                        ? (customStampSrc
+                            ? `<div class="absolute -left-3 -top-3 z-0 pointer-events-none select-none"><img src="${this.escapeAttr(customStampSrc)}" alt="Stempel Digital" class="w-24 h-24 object-contain opacity-90" onerror="this.style.display='none'"></div>`
+                            : `<div class="absolute -left-2 -top-3 z-0 scale-90">${this.getStampSVG(bizName, stampLabel)}</div>`)
                         : '';
 
                     const partyOne = `
