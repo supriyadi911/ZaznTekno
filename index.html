@@ -1865,6 +1865,35 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
         </div>
     </div>
 
+    <!-- Overlay Proses / Loading Bertahap (Simpan Arsip & Upload PDF ke Google Drive) -->
+    <div id="doc-process-overlay" data-html2canvas-ignore="true" class="fixed inset-0 z-[99999] bg-slate-900/65 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center gap-3.5">
+                <div id="doc-process-icon-wrap" class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-primary flex items-center justify-center text-xl shrink-0">
+                    <i id="doc-process-icon" class="fas fa-spinner fa-spin"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h4 id="doc-process-title" class="font-bold text-base text-gray-900 dark:text-white leading-tight">Memproses Dokumen...</h4>
+                    <p id="doc-process-subtitle" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">Mohon tunggu, jangan tutup halaman ini.</p>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center text-[11px] font-semibold">
+                    <span id="doc-process-stage-label" class="text-primary dark:text-blue-400">Menyiapkan...</span>
+                    <span id="doc-process-percent" class="font-mono text-gray-600 dark:text-gray-300">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="doc-process-bar" class="h-full bg-gradient-to-r from-primary to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Daftar Tahapan Proses -->
+            <ul id="doc-process-steps" class="space-y-2 text-xs pt-1 border-t border-gray-100 dark:border-gray-700"></ul>
+        </div>
+    </div>
+
     <!-- Dedicated Print Mount (Hanya tampil saat window.print) -->
     <div id="print-mount"></div>
 
@@ -3745,17 +3774,94 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     app.copyText(this.getAppsScriptTemplate(), 'Kode Google Apps Script berhasil disalin!');
                 },
 
+                // ---------- Overlay Loading & Indikator Proses Bertahap ---------- //
+                showProcessOverlay_: function(title, subtitle, steps = [], activeIndex = 0, percent = 10) {
+                    const overlay = document.getElementById('doc-process-overlay');
+                    if (!overlay) return;
+                    this._processSteps = steps;
+                    overlay.classList.remove('hidden');
+                    this.updateProcessOverlay_(title, subtitle, activeIndex, percent, 'loading');
+                },
+
+                updateProcessOverlay_: function(title, subtitle, activeIndex = 0, percent = 0, mode = 'loading') {
+                    const titleEl = document.getElementById('doc-process-title');
+                    const subEl = document.getElementById('doc-process-subtitle');
+                    const stageEl = document.getElementById('doc-process-stage-label');
+                    const pctEl = document.getElementById('doc-process-percent');
+                    const barEl = document.getElementById('doc-process-bar');
+                    const iconWrap = document.getElementById('doc-process-icon-wrap');
+                    const iconEl = document.getElementById('doc-process-icon');
+                    const listEl = document.getElementById('doc-process-steps');
+
+                    const safePct = Math.max(0, Math.min(100, Math.round(percent)));
+                    if (titleEl && title) titleEl.innerText = title;
+                    if (subEl && subtitle) subEl.innerText = subtitle;
+                    if (pctEl) pctEl.innerText = `${safePct}%`;
+                    if (barEl) barEl.style.width = `${safePct}%`;
+
+                    if (iconWrap && iconEl) {
+                        if (mode === 'success') {
+                            iconWrap.className = 'w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0';
+                            iconEl.className = 'fas fa-check-circle';
+                        } else if (mode === 'error') {
+                            iconWrap.className = 'w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center text-xl shrink-0';
+                            iconEl.className = 'fas fa-exclamation-triangle';
+                        } else {
+                            iconWrap.className = 'w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-primary flex items-center justify-center text-xl shrink-0';
+                            iconEl.className = 'fas fa-spinner fa-spin';
+                        }
+                    }
+
+                    const steps = this._processSteps || [];
+                    if (stageEl) {
+                        if (mode === 'success') stageEl.innerText = 'Semua tahapan selesai!';
+                        else if (mode === 'error') stageEl.innerText = 'Proses terhenti';
+                        else stageEl.innerText = steps[activeIndex] || 'Memproses...';
+                    }
+
+                    if (listEl) {
+                        listEl.innerHTML = steps.map((label, idx) => {
+                            let iconHtml = '<i class="far fa-circle text-gray-300 dark:text-gray-600"></i>';
+                            let textCls = 'text-gray-400 dark:text-gray-500';
+                            if (mode === 'success' || idx < activeIndex) {
+                                iconHtml = '<i class="fas fa-check-circle text-emerald-500"></i>';
+                                textCls = 'text-emerald-700 dark:text-emerald-400 font-medium';
+                            } else if (idx === activeIndex) {
+                                if (mode === 'error') {
+                                    iconHtml = '<i class="fas fa-times-circle text-red-500"></i>';
+                                    textCls = 'text-red-600 dark:text-red-400 font-bold';
+                                } else {
+                                    iconHtml = '<i class="fas fa-spinner fa-spin text-primary"></i>';
+                                    textCls = 'text-gray-900 dark:text-white font-bold';
+                                }
+                            }
+                            return `<li class="flex items-center gap-2.5 ${textCls}">${iconHtml}<span>${this.escapeHtml(label)}</span></li>`;
+                        }).join('');
+                    }
+                },
+
+                hideProcessOverlay_: function() {
+                    const overlay = document.getElementById('doc-process-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                },
+
                 // ---------- Buat Data URI PDF (Base64) untuk Unggah ke Google Drive ---------- //
-                generatePdfBase64: async function() {
+                generatePdfBase64: async function(showOwnOverlay = false) {
                     const sheet = document.getElementById('pdf-preview-sheet');
-                    if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) return null;
+                    if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+                        throw new Error('Library pembuat PDF belum termuat. Muat ulang halaman lalu coba lagi.');
+                    }
 
                     const docNo = (document.getElementById('doc-number')?.value || 'DOKUMEN').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const client = (document.getElementById('doc-client-name')?.value || 'Klien').replace(/[^a-zA-Z0-9_-]/g, '_');
                     const filename = `${docNo}_${client}.pdf`;
 
-                    const pdf = await this.renderPdfDocument_(sheet, 1.8, 0.92);
-                    return { filename, base64: pdf.output('datauristring') };
+                    const pdf = await this.renderPdfDocument_(sheet, 1.8, 0.92, showOwnOverlay);
+                    const dataUri = pdf.output('datauristring');
+                    if (!dataUri || dataUri.indexOf('base64,') === -1) {
+                        throw new Error('Hasil konversi PDF ke Base64 kosong.');
+                    }
+                    return { filename, base64: dataUri };
                 },
 
                 // ---------- Sinkronisasi Arsip dari Google Drive (dengan Token Sesi Admin) ---------- //
@@ -3766,10 +3872,14 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     if (!scriptUrl || !token) return;
 
                     const btn = document.getElementById('btn-sync-drive');
+                    const list = document.getElementById('doc-archive-list');
                     const oriHtml = btn ? btn.innerHTML : '';
                     if (btn) {
                         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sinkron...';
                         btn.disabled = true;
+                    }
+                    if (!silent && list && !document.getElementById('doc-archive-modal').classList.contains('hidden')) {
+                        list.innerHTML = `<div class="text-center py-10 text-gray-500 dark:text-gray-400"><i class="fas fa-spinner fa-spin text-3xl text-primary mb-2 block"></i><p class="text-sm font-semibold">Menyinkronkan arsip &amp; tautan PDF dari Google Drive...</p></div>`;
                     }
                     this.setDriveStatus('loading', 'Menyinkronkan Drive...');
 
@@ -3794,10 +3904,20 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 mergedMap.set(key, item);
                             });
 
-                            // Gabungkan dengan data terbaru dari Google Drive
+                            // Gabungkan dengan data terbaru dari Google Drive tanpa menghilangkan tautan PDF yang sudah ada
                             result.archives.forEach(item => {
                                 const key = `${item.type}::${item.docNumber}`;
-                                mergedMap.set(key, { ...item, syncedToDrive: true, driveTargetId: driveId });
+                                const prev = mergedMap.get(key) || {};
+                                const driveFileId = item.driveFileId || prev.driveFileId || '';
+                                const driveFileUrl = item.driveFileUrl || prev.driveFileUrl || (driveFileId ? `https://drive.google.com/file/d/${encodeURIComponent(driveFileId)}/view` : '');
+                                mergedMap.set(key, {
+                                    ...prev,
+                                    ...item,
+                                    driveFileId,
+                                    driveFileUrl,
+                                    syncedToDrive: true,
+                                    driveTargetId: driveId
+                                });
                             });
 
                             const merged = Array.from(mergedMap.values()).sort((a, b) => {
@@ -3813,11 +3933,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             this.setDriveStatus('synced', `Tersinkron (${result.archives.length} di Drive)`);
                             if (!silent) app.showToast(`Berhasil sinkronisasi ${result.archives.length} arsip dari Google Drive!`);
                         } else {
+                            this.renderArchiveList();
                             this.setDriveStatus('warn', 'Perlu Setup Apps Script');
                             if (!silent) app.showToast(result && result.message ? result.message : 'Handler Drive belum aktif di Apps Script.');
                         }
                     } catch (err) {
                         console.error('Drive Sync Error:', err);
+                        this.renderArchiveList();
                         this.setDriveStatus('warn', 'Mode Offline / Lokal');
                         if (!silent) app.showToast('Gagal menghubungi Google Drive. Pastikan Apps Script sudah di-deploy.');
                     } finally {
@@ -4218,6 +4340,54 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 },
 
                 // ---------- Sinkronisasi Daftar Produk ke Kwitansi, Invoice & BAST ---------- //
+                syncItemsToReceipt: function() {
+                    const { totalNet } = this.getTotals();
+                    const amtEl = document.getElementById('rec-amount');
+                    const remEl = document.getElementById('rec-remaining');
+                    const descEl = document.getElementById('rec-desc');
+                    if (amtEl) amtEl.value = totalNet;
+                    if (remEl) remEl.value = 0;
+                    if (descEl && this.items.length > 0) {
+                        const names = this.items.map(it => `${it.name} (x${it.qty})`).join(', ');
+                        descEl.value = `Pembayaran untuk ${names}.`;
+                    }
+                    this.renderPreview();
+                    app.showToast(`Nominal kwitansi disinkronkan (${app.formatRupiah(totalNet)}).`);
+                },
+
+                syncItemsToBast: function() {
+                    const delivEl = document.getElementById('bast-deliverables');
+                    if (delivEl && this.items.length > 0) {
+                        const lines = this.items.map(it => `${it.name}${it.qty > 1 ? ` (${it.qty} unit)` : ''}${it.desc ? ` — ${it.desc}` : ''}`);
+                        lines.push('Full Source Code & Dokumentasi Penggunaan Administrator');
+                        delivEl.value = lines.join('\n');
+                    }
+                    const firstDemo = this.items.find(it => it.demo && it.demo.trim());
+                    if (firstDemo && this.accessRows.length > 0) {
+                        this.accessRows[0].value = firstDemo.demo;
+                        this.renderAccessEditor();
+                    }
+                    this.renderPreview();
+                    app.showToast('Daftar produk berhasil disinkronkan ke BAST!');
+                },
+
+                convertInvoiceToReceipt: function() {
+                    const calc = this.calculateInvoiceSummary();
+                    const invNo = document.getElementById('doc-number')?.value || '-';
+                    const payAmount = calc.currentDue > 0 ? calc.currentDue : calc.totalNet;
+                    const nextRemaining = Math.max(0, calc.totalNet - (calc.paidAmount + payAmount));
+
+                    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                    setV('rec-inv-ref', invNo);
+                    setV('rec-amount', payAmount);
+                    setV('rec-remaining', nextRemaining);
+                    setV('rec-pay-type', nextRemaining === 0 ? 'Pelunasan Pembayaran (Lunas)' : (calc.paidAmount === 0 ? 'Pembayaran DP (Uang Muka)' : 'Pembayaran Termin / Tahap'));
+                    setV('rec-desc', `Pembayaran sesuai Invoice ${invNo} untuk proyek ${document.getElementById('doc-project-title')?.value || ''}.`);
+
+                    this.setDocType('receipt');
+                    app.showToast('Data Invoice berhasil disalin ke Kwitansi!');
+                },
+
                 // ---------- Editor Skema Pembayaran Termin (Persen Koma & Nominal Manual) ---------- //
                 parsePercent_: function(val) {
                     if (typeof val === 'number') return isFinite(val) ? Math.max(0, val) : 0;
@@ -4791,6 +4961,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const bizName = document.getElementById('doc-biz-name')?.value || 'ZAZNTEKNO';
                     const showStamp = document.getElementById('doc-show-stamp')?.checked;
                     const clientName = document.getElementById('doc-client-name')?.value || 'Klien';
+                    const clientCompany = document.getElementById('doc-client-company')?.value || '';
+                    const clientRole = document.getElementById('doc-client-role')?.value || 'Pihak Kedua';
                     const customStampSrc = (app.settings.stamp || '').trim();
                     const stampHtml = showStamp
                         ? (customStampSrc
@@ -5379,17 +5551,20 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     return slices;
                 },
 
-                renderPdfDocument_: async function(sheet, scale = 2, quality = 0.96) {
+                renderPdfDocument_: async function(sheet, scale = 2, quality = 0.96, showOwnOverlay = true) {
                     if (document.fonts && document.fonts.ready) {
                         await document.fonts.ready;
                     }
 
-                    // Overlay loading agar panggung render di titik (0, 0) tertutup rapi dan diabaikan html2canvas
-                    const overlay = document.createElement('div');
-                    overlay.setAttribute('data-html2canvas-ignore', 'true');
-                    overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.55); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center;';
-                    overlay.innerHTML = '<div style="background:#ffffff; color:#0f172a; padding:16px 24px; border-radius:12px; font-family:Inter,sans-serif; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,0.25); display:flex; align-items:center; gap:10px;"><i class="fas fa-spinner fa-spin" style="color:#2563eb;"></i>Menyusun dokumen PDF A4 presisi...</div>';
-                    document.body.appendChild(overlay);
+                    // Overlay loading lokal (hanya dipakai jika tidak ada overlay bertahap utama)
+                    let overlay = null;
+                    if (showOwnOverlay) {
+                        overlay = document.createElement('div');
+                        overlay.setAttribute('data-html2canvas-ignore', 'true');
+                        overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.55); backdrop-filter:blur(2px); display:flex; align-items:center; justify-content:center;';
+                        overlay.innerHTML = '<div style="background:#ffffff; color:#0f172a; padding:16px 24px; border-radius:12px; font-family:Inter,sans-serif; font-size:13px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,0.25); display:flex; align-items:center; gap:10px;"><i class="fas fa-spinner fa-spin" style="color:#2563eb;"></i>Menyusun dokumen PDF A4 presisi...</div>';
+                        document.body.appendChild(overlay);
+                    }
 
                     // Buat kloningan tepat di koordinat (0, 0) agar tidak ada offset margin:auto maupun scroll
                     const { host, clone, exportWidthPx, maxSinglePagePx } = this.createExportClone_(sheet, true);
@@ -5685,11 +5860,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 collectState: function() {
                     const val = id => document.getElementById(id)?.value || '';
                     const chk = id => !!document.getElementById(id)?.checked;
+                    const docNum = val('doc-number');
+                    const existing = this.getArchives().find(a => a.docNumber === docNum && a.type === this.currentType);
                     return {
-                        id: 'DOC_' + Date.now(),
+                        id: existing ? existing.id : ('DOC_' + Date.now()),
                         savedAt: new Date().toISOString(),
                         type: this.currentType,
-                        docNumber: val('doc-number'),
+                        docNumber: docNum,
                         docDate: val('doc-date'),
                         city: val('doc-city'),
                         projectTitle: val('doc-project-title'),
@@ -5737,6 +5914,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         signatureMode: this.signatureMode,
                         signatureDataUrl: this.signatureDataUrl,
                         driveTargetId: this.getDriveId(),
+                        driveFileId: existing ? (existing.driveFileId || '') : '',
+                        driveFileUrl: existing ? (existing.driveFileUrl || '') : '',
                         syncedToDrive: false
                     };
                 },
@@ -5746,6 +5925,27 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const scriptUrl = this.getScriptUrl();
                     const btn = document.getElementById(includePdf ? 'btn-save-drive' : 'btn-save-archive');
                     const oriHtml = btn ? btn.innerHTML : '';
+
+                    const steps = includePdf
+                        ? [
+                            'Merender tampilan dokumen A4 menjadi PDF',
+                            'Mengonversi file PDF & data arsip',
+                            'Mengunggah file PDF & arsip ke Google Drive',
+                            'Menyimpan tautan PDF Drive ke daftar arsip'
+                          ]
+                        : [
+                            'Menyiapkan data arsip dokumen',
+                            'Menyimpan arsip ke Google Drive',
+                            'Menyinkronkan daftar arsip lokal'
+                          ];
+
+                    this.showProcessOverlay_(
+                        includePdf ? 'Menyimpan & Mengunggah PDF ke Drive' : 'Menyimpan Arsip Dokumen',
+                        'Mohon tunggu hingga proses selesai agar tautan PDF Drive tersimpan sempurna.',
+                        steps,
+                        0,
+                        15
+                    );
 
                     if (btn) {
                         btn.innerHTML = includePdf
@@ -5761,11 +5961,31 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     try {
                         let pdfPayload = null;
                         if (includePdf) {
-                            try {
-                                pdfPayload = await this.generatePdfBase64();
-                            } catch (pdfErr) {
-                                console.error('PDF Base64 Generation Error:', pdfErr);
-                            }
+                            this.updateProcessOverlay_(
+                                'Menyimpan & Mengunggah PDF ke Drive',
+                                `Sedang merender dokumen ${snap.docNumber} ke format PDF A4...`,
+                                0,
+                                25,
+                                'loading'
+                            );
+                            pdfPayload = await this.generatePdfBase64(false);
+
+                            const estKb = Math.max(1, Math.round((pdfPayload.base64.length * 3) / 4 / 1024));
+                            this.updateProcessOverlay_(
+                                'Menyimpan & Mengunggah PDF ke Drive',
+                                `PDF siap (${estKb} KB). Mempersiapkan pengiriman ke Google Drive...`,
+                                1,
+                                55,
+                                'loading'
+                            );
+                        } else {
+                            this.updateProcessOverlay_(
+                                'Menyimpan Arsip Dokumen',
+                                `Menyiapkan data arsip ${snap.docNumber}...`,
+                                0,
+                                35,
+                                'loading'
+                            );
                         }
 
                         const payload = {
@@ -5776,49 +5996,117 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             pdfBase64: pdfPayload ? pdfPayload.base64 : ''
                         };
 
+                        this.updateProcessOverlay_(
+                            includePdf ? 'Menyimpan & Mengunggah PDF ke Drive' : 'Menyimpan Arsip Dokumen',
+                            includePdf
+                                ? 'Mengunggah file PDF ke Google Drive via Google Apps Script (biasanya 3–8 detik)...'
+                                : 'Menyimpan arsip ke Google Drive...',
+                            includePdf ? 2 : 1,
+                            includePdf ? 78 : 75,
+                            'loading'
+                        );
+
                         const response = await fetch(scriptUrl, {
                             method: 'POST',
+                            redirect: 'follow',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify(payload)
                         });
-                        const result = await response.json();
+                        const rawText = await response.text();
+                        let result = null;
+                        try {
+                            result = JSON.parse(rawText);
+                        } catch (parseErr) {
+                            throw new Error('Respons Google Apps Script bukan JSON yang valid.');
+                        }
 
                         if (result && result.code === 'UNAUTHORIZED') {
+                            this.hideProcessOverlay_();
                             app.handleUnauthorized(result.message);
-                            return;
+                            return false;
                         }
 
                         if (result && result.status === 'success' && (result.archive || result.driveId || result.driveFileUrl)) {
+                            const finalFileId = result.driveFileId || (result.archive && result.archive.driveFileId) || snap.driveFileId || '';
+                            const finalFileUrl = result.driveFileUrl || (result.archive && result.archive.driveFileUrl) || (finalFileId ? `https://drive.google.com/file/d/${encodeURIComponent(finalFileId)}/view` : '') || snap.driveFileUrl || '';
+
                             const updatedSnap = {
                                 ...snap,
                                 ...(result.archive || {}),
                                 driveTargetId: driveId,
-                                driveFileId: result.driveFileId || snap.driveFileId || '',
-                                driveFileUrl: result.driveFileUrl || snap.driveFileUrl || '',
+                                driveFileId: finalFileId,
+                                driveFileUrl: finalFileUrl,
                                 syncedToDrive: true,
                                 syncedAt: new Date().toISOString()
                             };
                             this.upsertLocalArchive(updatedSnap);
                             this.renderArchiveList();
-                            this.setDriveStatus('synced', 'Tersimpan di Google Drive');
+
+                            if (includePdf && !finalFileUrl) {
+                                this.updateProcessOverlay_(
+                                    'Arsip Tersimpan Tanpa File PDF',
+                                    'Server tidak mengembalikan tautan PDF Drive. Pastikan Code.gs terbaru sudah di-deploy (New version) dan izin Google Drive aktif.',
+                                    3,
+                                    100,
+                                    'error'
+                                );
+                                this.setDriveStatus('warn', 'Tersimpan Tanpa PDF');
+                                app.showToast('Arsip tersimpan, namun tautan PDF Drive belum diterima. Cek deployment Code.gs terbaru.');
+                                await new Promise(r => setTimeout(r, 1400));
+                                return false;
+                            }
+
+                            this.updateProcessOverlay_(
+                                includePdf ? 'PDF & Arsip Tersimpan di Google Drive!' : 'Arsip Tersimpan di Google Drive!',
+                                finalFileUrl ? `Tombol "PDF Drive" untuk ${snap.docNumber} kini siap diakses di Arsip.` : `Arsip ${snap.docNumber} berhasil disinkronkan.`,
+                                includePdf ? 3 : 2,
+                                100,
+                                'success'
+                            );
+                            this.setDriveStatus('synced', finalFileUrl ? 'PDF & Arsip di Drive' : 'Tersimpan di Google Drive');
                             app.showToast(
-                                updatedSnap.driveFileUrl
+                                finalFileUrl
                                     ? `Dokumen ${snap.docNumber} & PDF berhasil disimpan ke Google Drive!`
                                     : `Arsip ${snap.docNumber} berhasil disimpan ke Google Drive!`
                             );
+                            await new Promise(r => setTimeout(r, 750));
+                            return true;
                         } else {
-                            this.setDriveStatus('warn', 'Tersimpan Lokal (Setup Script)');
-                            app.showToast(`Arsip ${snap.docNumber} disimpan lokal. Pasang "Kode Apps Script" untuk sinkron ke Drive.`);
+                            throw new Error((result && result.message) || 'Handler Drive belum aktif di Apps Script.');
                         }
                     } catch (err) {
                         console.error('Save Drive Error:', err);
+                        this.updateProcessOverlay_(
+                            'Gagal Mengunggah ke Google Drive',
+                            (err && err.message) ? err.message : 'Data tetap aman tersimpan di arsip lokal.',
+                            includePdf ? 2 : 1,
+                            100,
+                            'error'
+                        );
                         this.setDriveStatus('warn', 'Tersimpan Lokal (Gagal Drive)');
-                        app.showToast(`Arsip ${snap.docNumber} tersimpan lokal. Gagal mengunggah ke Google Drive.`);
+                        app.showToast(`Gagal unggah ke Drive: ${(err && err.message) ? err.message : 'Arsip disimpan lokal.'}`);
+                        await new Promise(r => setTimeout(r, 1200));
+                        return false;
                     } finally {
+                        this.hideProcessOverlay_();
                         if (btn) {
                             btn.innerHTML = oriHtml;
                             btn.disabled = false;
                         }
+                    }
+                },
+
+                uploadPdfFromArchive: async function(id) {
+                    const snap = this.getArchives().find(a => a.id === id);
+                    if (!snap) return;
+
+                    // Muat dokumen ke pratinjau A4, tutup modal arsip sementara agar render bersih, lalu unggah PDF ke Drive
+                    this.loadFromArchive(id, true);
+                    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                    const ok = await this.saveToArchive(true);
+                    this.openArchiveModal();
+                    if (ok) {
+                        this.renderArchiveList();
                     }
                 },
 
@@ -5829,11 +6117,18 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const driveId = this.getDriveId();
                     const scriptUrl = this.getScriptUrl();
                     this.setDriveStatus('loading', `Mengunggah ${snap.docNumber} ke Drive...`);
-                    app.showToast(`Mengunggah arsip ${snap.docNumber} ke Google Drive...`);
+                    this.showProcessOverlay_(
+                        'Menyinkronkan Arsip ke Drive',
+                        `Mengunggah data arsip ${snap.docNumber}...`,
+                        ['Menyiapkan data arsip', 'Mengirim ke Google Drive'],
+                        1,
+                        65
+                    );
 
                     try {
                         const response = await fetch(scriptUrl, {
                             method: 'POST',
+                            redirect: 'follow',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify({
                                 action: 'save_doc_archive',
@@ -5843,15 +6138,20 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         });
                         const result = await response.json();
                         if (result && result.code === 'UNAUTHORIZED') {
+                            this.hideProcessOverlay_();
                             app.handleUnauthorized(result.message);
                             return;
                         }
                         if (result && result.status === 'success' && (result.archive || result.driveId)) {
+                            const finalFileId = result.driveFileId || (result.archive && result.archive.driveFileId) || snap.driveFileId || '';
+                            const finalFileUrl = result.driveFileUrl || (result.archive && result.archive.driveFileUrl) || (finalFileId ? `https://drive.google.com/file/d/${encodeURIComponent(finalFileId)}/view` : '') || snap.driveFileUrl || '';
                             const archives = this.getArchives().map(a =>
                                 a.id === id
                                     ? {
                                         ...a,
                                         ...(result.archive || {}),
+                                        driveFileId: finalFileId,
+                                        driveFileUrl: finalFileUrl,
                                         driveTargetId: driveId,
                                         syncedToDrive: true,
                                         syncedAt: new Date().toISOString()
@@ -5860,8 +6160,10 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             );
                             localStorage.setItem('zazn_doc_archives', JSON.stringify(archives));
                             this.renderArchiveList();
+                            this.updateProcessOverlay_('Sinkronisasi Berhasil', `Arsip ${snap.docNumber} sudah tersimpan di Google Drive.`, 1, 100, 'success');
                             this.setDriveStatus('synced', 'Tersimpan di Google Drive');
                             app.showToast(`Arsip ${snap.docNumber} berhasil disinkronkan ke Google Drive!`);
+                            await new Promise(r => setTimeout(r, 600));
                         } else {
                             this.setDriveStatus('warn', 'Perlu Setup Apps Script');
                             app.showToast('Handler Drive belum aktif di Apps Script. Klik "Kode Apps Script".');
@@ -5870,6 +6172,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         console.error('Upload Archive Item Error:', err);
                         this.setDriveStatus('warn', 'Gagal Upload ke Drive');
                         app.showToast('Gagal mengunggah arsip ke Google Drive.');
+                    } finally {
+                        this.hideProcessOverlay_();
                     }
                 },
 
@@ -5889,7 +6193,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         list.innerHTML = `<div class="text-center py-10 text-gray-400"><i class="fas fa-folder-open text-4xl mb-2"></i><p class="text-sm">Belum ada dokumen tersimpan di arsip.</p></div>`;
                         return;
                     }
-                    list.innerHTML = archives.map(a => `
+                    list.innerHTML = archives.map(a => {
+                        const pdfUrl = a.driveFileUrl || (a.driveFileId ? `https://drive.google.com/file/d/${encodeURIComponent(a.driveFileId)}/view` : '');
+                        return `
                         <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -5900,18 +6206,18 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold"><i class="fab fa-google-drive"></i> Drive</span>`
                                         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold"><i class="fas fa-hdd"></i> Lokal</span>`
                                     }
+                                    ${!pdfUrl
+                                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-600 dark:text-gray-300 text-[10px] font-semibold"><i class="far fa-file-pdf"></i> Belum ada PDF</span>`
+                                        : ''
+                                    }
                                 </div>
                                 <p class="font-bold text-sm text-gray-900 dark:text-white mt-1 truncate">${this.escapeHtml(a.projectTitle)}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400">Klien: ${this.escapeHtml(a.clientName)} ${a.clientCompany ? '(' + this.escapeHtml(a.clientCompany) + ')' : ''}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                ${a.driveFileUrl
-                                    ? `<a href="${this.escapeAttr(a.driveFileUrl)}" target="_blank" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Buka file PDF di Google Drive"><i class="fas fa-file-pdf"></i> PDF Drive</a>`
-                                    : ''
-                                }
-                                ${!a.syncedToDrive
-                                    ? `<button type="button" onclick="app.docGen.uploadArchiveItemToDrive('${a.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Sinkronkan arsip ini ke Google Drive"><i class="fab fa-google-drive"></i> Upload</button>`
-                                    : ''
+                                ${pdfUrl
+                                    ? `<a href="${this.escapeAttr(pdfUrl)}" target="_blank" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Buka file PDF di Google Drive"><i class="fas fa-file-pdf"></i> PDF Drive</a>`
+                                    : `<button type="button" onclick="app.docGen.uploadPdfFromArchive('${a.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Render ulang dan unggah file PDF dokumen ini ke Google Drive"><i class="fas fa-cloud-upload-alt"></i> Upload PDF</button>`
                                 }
                                 <button type="button" onclick="app.docGen.loadFromArchive('${a.id}')" class="px-3 py-1.5 bg-primary hover:bg-secondary text-white rounded-lg text-xs font-semibold transition"><i class="fas fa-edit mr-1"></i>Muat</button>
                                 ${this.pendingDeleteArchiveId === a.id
@@ -5920,10 +6226,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 }
                             </div>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 },
 
-                loadFromArchive: function(id) {
+                loadFromArchive: function(id, silent = false) {
                     const snap = this.getArchives().find(a => a.id === id);
                     if (!snap) return;
 
@@ -5987,7 +6294,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     this.resizeSignatureCanvas();
                     this.renderPreview();
                     app.closeModal('doc-archive-modal');
-                    app.showToast(`Dokumen ${snap.docNumber} berhasil dimuat!`);
+                    if (!silent) app.showToast(`Dokumen ${snap.docNumber} berhasil dimuat!`);
                 },
 
                 requestDeleteArchive: function(id) {
