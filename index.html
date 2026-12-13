@@ -198,13 +198,12 @@
         <div class="splash-media-wrap">
             <!-- Animasi GIF Splash Screen Utama -->
             <img id="splash-gif-img"
-                 src="Gemini_Generated_Gif_23oqku23oqku23oq.gif"
                  alt="Splash Screen ZaznTekno"
-                 class="splash-gif"
-                 onerror="app.onSplashMediaError()">
+                 class="splash-gif hidden"
+                 onerror="if (typeof app !== 'undefined') { app.onSplashMediaError(); } else { this.classList.add('hidden'); var fb = document.getElementById('splash-svg-fallback'); if (fb) fb.classList.remove('hidden'); }">
 
             <!-- Fallback SVG Animasi Logo ZAZNTekno jika file lokal GIF belum tersedia -->
-            <div id="splash-svg-fallback" class="hidden splash-fallback-anim flex flex-col items-center">
+            <div id="splash-svg-fallback" class="splash-fallback-anim flex flex-col items-center">
                 <svg viewBox="0 0 220 180" class="w-40 h-32 mb-2" xmlns="http://www.w3.org/2000/svg">
                     <path d="M40 24 H180 L122 102 L106 90 L144 40 H74 L86 58 H114 L102 74 H74 L40 24 Z" fill="#0f1f30"/>
                     <path d="M180 156 H40 L98 78 L114 90 L76 140 H146 L134 122 H106 L118 106 H146 L180 156 Z" fill="#0f1f30"/>
@@ -235,7 +234,7 @@
                 <!-- Logo -->
                 <div class="flex items-center cursor-pointer" onclick="app.navigate('home')">
                     <i id="nav-logo-icon" class="fas fa-code text-primary text-2xl mr-2"></i>
-                    <img id="nav-logo-img" src="" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('nav-logo-icon').classList.remove('hidden');">
+                    <img id="nav-logo-img" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('nav-logo-icon').classList.remove('hidden');">
                     <span class="font-bold text-xl tracking-tight text-gray-900 dark:text-white">ZaznTekno</span>
                 </div>
                 
@@ -619,8 +618,11 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <select id="doc-import-product" onchange="app.docGen.importFromProduct(this.value)" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-primary">
-                                    <option value="">+ Isi dari Produk Katalog...</option>
+                                    <option value="">+ Tambah Produk Katalog...</option>
                                 </select>
+                                <button type="button" onclick="app.docGen.openMultiProductModal()" class="px-3.5 py-2 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-primary dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                    <i class="fas fa-cart-plus"></i> Pilih Banyak Produk
+                                </button>
                                 <button type="button" onclick="app.docGen.openArchiveModal()" class="px-3.5 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                                     <i class="fas fa-folder-open text-primary"></i> Arsip
                                     <span id="doc-archive-count" class="bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
@@ -670,6 +672,31 @@
                                 <span class="font-bold text-xs sm:text-sm leading-tight mt-1">Serah Terima</span>
                                 <span class="text-[10px] opacity-75 leading-snug">Akses Login &amp; Code</span>
                             </button>
+                        </div>
+
+                        <!-- Bar Status & Koneksi Google Drive -->
+                        <div class="pt-3 border-t border-gray-100 dark:border-gray-700 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800">
+                                    <i class="fab fa-google-drive"></i> Google Drive
+                                </span>
+                                <span class="hidden text-gray-500 dark:text-gray-400">ID:</span>
+                                <code id="doc-drive-id-label" class="hidden px-2 py-0.5 rounded bg-gray-100 dark:bg-slate-900 text-gray-800 dark:text-gray-200 font-mono text-[11px] select-all">18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g</code>
+                                <span id="doc-drive-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300">
+                                    <i class="fas fa-cloud"></i> Siap Sinkron
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="app.docGen.syncFromDrive(false)" id="btn-sync-drive" class="px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-primary dark:text-blue-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fas fa-sync-alt"></i> Sinkron Drive
+                                </button>
+                                <button type="button" onclick="app.docGen.openDriveTarget()" class="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fas fa-external-link-alt"></i> Buka Drive
+                                </button>
+                                <button type="button" onclick="app.docGen.openDriveScriptModal()" class="hidden px-3 py-1.5 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg text-xs font-semibold transition items-center gap-1.5" title="Lihat kode Google Apps Script untuk sinkronisasi Google Drive">
+                                    <i class="fas fa-code"></i> Kode Apps Script
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -744,25 +771,36 @@
                                             <input type="text" id="doc-client-phone" value="0812-9876-5432" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                         </div>
                                         <div>
-                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jabatan Klien (SPK/BAST)</label>
+                                            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jabatan Klien</label>
                                             <input type="text" id="doc-client-role" value="Direktur Operasional" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                         </div>
                                         <div class="sm:col-span-2">
                                             <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Alamat Klien</label>
-                                            <input type="text" id="doc-client-address" value="Jl. Jenderal Sudirman No. 45, Bandar Lampung" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            <input type="text" id="doc-client-address" value="Jl. Jenderal Sudirman No. 45, Jakarta Pusat" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <!-- 3. Rincian Fitur / Item Pekerjaan (Untuk Quotation, Invoice, SPK) -->
+                            <!-- 3. Daftar Produk, Fitur & Biaya (Mendukung Multi-Produk untuk Semua Dokumen) -->
                             <div id="doc-section-items" class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
                                     <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
                                         <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
-                                        Rincian Fitur & Biaya Pekerjaan
+                                        Daftar Produk, Fitur &amp; Biaya
+                                        <span id="doc-items-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300">3 Item</span>
                                     </h4>
-                                    <button type="button" onclick="app.docGen.addItemRow()" class="text-xs sm:text-sm bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 px-3.5 py-1.5 rounded-lg font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"><i class="fas fa-plus mr-1.5"></i>Tambah Item Fitur</button>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="app.docGen.openMultiProductModal()" class="text-xs sm:text-sm bg-primary hover:bg-secondary text-white px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5">
+                                            <i class="fas fa-layer-group"></i> Pilih Produk Katalog
+                                        </button>
+                                        <button type="button" onclick="app.docGen.addItemRow()" class="text-xs sm:text-sm bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-100 dark:hover:bg-blue-900/50 transition">
+                                            <i class="fas fa-plus mr-1"></i>Tambah Produk Manual
+                                        </button>
+                                        <button type="button" onclick="app.docGen.clearItems()" class="text-xs sm:text-sm bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-3 py-1.5 rounded-lg font-semibold hover:bg-red-100 dark:hover:bg-red-900/50 transition" title="Kosongkan daftar produk">
+                                            <i class="fas fa-eraser mr-1"></i>Kosongkan
+                                        </button>
+                                    </div>
                                 </div>
                                 <div id="doc-items-list" class="space-y-3"></div>
                                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-3 border-t border-gray-100 dark:border-gray-700">
@@ -874,10 +912,15 @@
 
                             <!-- 4C. Field Khusus KWITANSI / RECEIPT -->
                             <div id="doc-fields-receipt" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
-                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
-                                    Detail Kwitansi Pembayaran (Receipt)
-                                </h4>
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
+                                        Detail Kwitansi Pembayaran (Receipt)
+                                    </h4>
+                                    <button type="button" onclick="app.docGen.syncItemsToReceipt()" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-sync-alt"></i> Ambil Total dari Daftar Produk
+                                    </button>
+                                </div>
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Jenis Pembayaran</label>
@@ -914,14 +957,20 @@
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Keterangan Pembayaran</label>
                                         <textarea id="rec-desc" rows="2" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Pembayaran DP 50% untuk Pengembangan Sistem Informasi Web Custom sesuai Invoice terlampir.</textarea>
                                     </div>
+                                    <div class="md:col-span-3">
+                                        <label class="flex items-center gap-2 text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
+                                            <input type="checkbox" id="rec-show-items" checked onchange="app.docGen.renderPreview()" class="rounded text-primary focus:ring-primary w-4 h-4">
+                                            Tampilkan tabel rincian produk (Langkah 3) pada Kwitansi
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- 4D. Field Khusus SPK / KONTRAK -->
+                            <!-- 4D. Field Khusus SPK / KONTRAK SEDERHANA -->
                             <div id="doc-fields-spk" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
                                 <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
                                     <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
-                                    Ketentuan SPK, Batas Revisi & Garansi Bug
+                                    Ketentuan Kontrak, Batas Revisi &amp; Garansi Bug (SPK)
                                 </h4>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                     <div>
@@ -933,30 +982,35 @@
                                         <input type="text" id="spk-duration" value="21 Hari Kerja" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Batas Revisi Minor (Kali)</label>
-                                        <input type="number" id="spk-max-revisions" value="3" min="1" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Maksimal Revisi Minor</label>
+                                        <input type="number" id="spk-max-revisions" value="3" min="0" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Masa Garansi Bug</label>
                                         <input type="text" id="spk-warranty" value="30 Hari Kalender" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div class="sm:col-span-2 lg:col-span-4">
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Skema Pembayaran Disepakati</label>
-                                        <input type="text" id="spk-payment-terms" value="DP 50% di awal, Tahap 2 (Beta) 30%, Pelunasan 20% saat Serah Terima (BAST)." oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Mekanisme Pembayaran Kontrak</label>
+                                        <input type="text" id="spk-payment-terms" value="Termin 1 (DP 50%) sebelum mulai kerja, Termin 2 (30%) saat demo beta, dan Pelunasan (20%) saat serah terima aplikasi." oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div class="sm:col-span-2 lg:col-span-4">
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Ketentuan Anti Scope-Creep & Garansi</label>
-                                        <textarea id="spk-extra-clause" rows="3" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Permintaan penambahan modul, fitur baru, atau perubahan alur bisnis di luar ruang lingkup Pasal 1 dianggap sebagai pekerjaan tambahan (Addendum) dengan estimasi biaya & waktu baru. Garansi bug tidak berlaku apabila source code dimodifikasi oleh pihak ketiga tanpa persetujuan Pihak Pertama.</textarea>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Klausul Anti Scope-Creep (Perlindungan Fitur Tambahan)</label>
+                                        <textarea id="spk-extra-clause" rows="2" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Permintaan penambahan modul, integrasi baru, atau perubahan alur utama di luar Pasal 1 dikategorikan sebagai pekerjaan tambahan (Change Request) dengan biaya dan estimasi waktu terpisah.</textarea>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 4E. Field Khusus BAST -->
                             <div id="doc-fields-bast" class="doc-specific-fields hidden bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-5">
-                                <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">3</span>
-                                    Detail Serah Terima, Akses Login & Source Code
-                                </h4>
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
+                                        Detail Serah Terima, Akses Login &amp; Source Code
+                                    </h4>
+                                    <button type="button" onclick="app.docGen.syncItemsToBast()" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-sync-alt"></i> Sinkronkan Daftar Produk ke BAST
+                                    </button>
+                                </div>
                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                     <div class="space-y-4">
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1055,8 +1109,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                     <button type="button" onclick="document.getElementById('doc-form-section').scrollIntoView({ behavior: 'smooth' })" class="px-3 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-700 dark:text-gray-200 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
                                         <i class="fas fa-arrow-up"></i> Ke Form
                                     </button>
-                                    <button type="button" onclick="app.docGen.saveToArchive()" class="px-3.5 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                    <button type="button" id="btn-save-archive" onclick="app.docGen.saveToArchive(false)" class="px-3.5 py-2 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                                         <i class="fas fa-save text-primary"></i> Simpan Arsip
+                                    </button>
+                                    <button type="button" id="btn-save-drive" onclick="app.docGen.saveToArchive(true)" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fab fa-google-drive"></i> Simpan &amp; PDF ke Drive
                                     </button>
                                     <button type="button" onclick="app.docGen.printA4()" class="px-3.5 py-2 bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 dark:hover:bg-slate-500 text-white rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
                                         <i class="fas fa-print"></i> Cetak A4
@@ -1099,7 +1156,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                             <!-- Pratinjau Logo -->
                                             <div class="w-20 h-20 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0 shadow-sm p-1.5">
                                                 <i id="set-logo-preview-icon" class="fas fa-code text-primary text-3xl"></i>
-                                                <img id="set-logo-preview-img" src="" alt="Preview Logo" class="hidden w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('set-logo-preview-icon').classList.remove('hidden');">
+                                                <img id="set-logo-preview-img" alt="Preview Logo" class="hidden w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('set-logo-preview-icon').classList.remove('hidden');">
                                             </div>
 
                                             <!-- Input URL / Base64 & Unggah File -->
@@ -1191,6 +1248,29 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         <input type="text" id="set-wa" placeholder="Contoh: 6281234567890" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none" required>
                                     </div>
 
+                                    <!-- Pengaturan Google Drive Penyimpanan Dokumen & Arsip -->
+                                    <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-900/10 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
+                                                <i class="fab fa-google-drive text-emerald-600 mr-1.5"></i>Penyimpanan Google Drive (Dokumen &amp; Arsip)
+                                            </label>
+                                            <button type="button" onclick="app.docGen.openDriveTarget()" class="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1">
+                                                <i class="fas fa-external-link-alt"></i> Buka Drive
+                                            </button>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">ID Dokumen / Folder Google Drive</label>
+                                            <input type="text" id="set-drive-id" placeholder="18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g" class="w-full px-3 py-2 text-sm font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">URL Web App Google Apps Script (Backend Drive &amp; Sheets)</label>
+                                            <input type="url" id="set-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
+                                        </div>
+                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+                                            Seluruh arsip dan file PDF dari Generator Dokumen akan disinkronkan ke Google Drive ID di atas melalui Google Apps Script.
+                                        </p>
+                                    </div>
+
                                     <div class="mt-8">
                                         <div class="flex justify-between items-center border-b pb-2 mb-4 dark:border-gray-700">
                                             <h3 class="text-xl font-bold text-gray-900 dark:text-white"><i class="fas fa-share-alt text-primary mr-2"></i> Sosial Media</h3>
@@ -1233,7 +1313,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             <div>
                 <div class="flex items-center mb-4">
                     <i id="footer-logo-icon" class="fas fa-code text-primary text-2xl mr-2"></i>
-                    <img id="footer-logo-img" src="" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('footer-logo-icon').classList.remove('hidden');">
+                    <img id="footer-logo-img" alt="Logo ZaznTekno" class="hidden h-9 w-auto max-w-[140px] object-contain mr-2 rounded" onerror="this.classList.add('hidden'); document.getElementById('footer-logo-icon').classList.remove('hidden');">
                     <span class="font-bold text-xl text-gray-900 dark:text-white">ZaznTekno</span>
                 </div>
                 <p id="footer-desc" class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-4">Penyedia source code aplikasi, website, dan sistem manajemen terbaik untuk mendukung digitalisasi bisnis Anda.</p>
@@ -1295,7 +1375,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             </div>
             <div class="p-6 overflow-y-auto">
                 <div class="mb-4 bg-blue-50 dark:bg-slate-700 p-3 rounded-lg flex items-center gap-4">
-                    <img id="co-img" src="" alt="Thumbnail" class="w-16 h-16 object-cover rounded bg-white">
+                    <img id="co-img" alt="Thumbnail" class="w-16 h-16 object-cover rounded bg-white">
                     <div>
                         <h4 id="co-name" class="font-bold text-gray-900 dark:text-white line-clamp-1">Nama Produk</h4>
                         <p id="co-price" class="text-primary font-bold">Rp0</p>
@@ -1406,8 +1486,29 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
     <div id="doc-archive-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
             <div class="bg-primary p-4 flex justify-between items-center text-white shrink-0">
-                <h3 class="font-bold text-lg"><i class="fas fa-folder-open mr-2"></i> Arsip Dokumen Tersimpan</h3>
+                <div>
+                    <h3 class="font-bold text-lg"><i class="fas fa-folder-open mr-2"></i> Arsip Dokumen Tersimpan</h3>
+                    <p class="text-xs text-blue-100 flex items-center gap-1.5 mt-0.5">
+                        <i class="fab fa-google-drive"></i> Google Drive ID: <span id="archive-drive-id-label" class="font-mono font-semibold">18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g</span>
+                    </p>
+                </div>
                 <button onclick="app.closeModal('doc-archive-modal')" class="text-white hover:text-gray-200"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="px-4 sm:px-6 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span id="archive-sync-info" class="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                    <i class="fab fa-google-drive text-emerald-600 mr-1"></i> Terhubung ke Google Drive &amp; Cache Lokal
+                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="app.docGen.syncFromDrive(false)" class="px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 text-primary dark:text-blue-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fas fa-sync-alt"></i> Muat dari Drive
+                    </button>
+                    <button type="button" onclick="app.docGen.openDriveTarget()" class="px-3 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fas fa-external-link-alt"></i> Buka Drive
+                    </button>
+                    <button type="button" onclick="app.docGen.openDriveScriptModal()" class="px-3 py-1.5 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-800 dark:text-white rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fas fa-code"></i> Kode Apps Script
+                    </button>
+                </div>
             </div>
             <div class="p-4 sm:p-6 overflow-y-auto flex-1">
                 <div id="doc-archive-list" class="space-y-3">
@@ -1415,8 +1516,91 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 </div>
             </div>
             <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex justify-between items-center">
-                <span class="text-xs text-gray-500">Arsip disimpan di penyimpanan lokal browser Anda.</span>
+                <span class="text-xs text-gray-500">Arsip otomatis disimpan ke Google Drive (dengan cadangan lokal jika offline).</span>
                 <button onclick="app.closeModal('doc-archive-modal')" class="px-5 py-2 bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition font-medium text-sm">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Panduan & Kode Google Apps Script untuk Google Drive -->
+    <div id="doc-drive-script-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-emerald-600 p-4 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2"><i class="fab fa-google-drive"></i> Setup Google Apps Script untuk Google Drive</h3>
+                    <p class="text-xs text-emerald-100">Tambahkan fungsi berikut ke Google Apps Script Anda agar penyimpanan PDF &amp; Arsip ke Drive ID <code id="script-modal-drive-id" class="font-mono font-bold underline">18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g</code> aktif penuh.</p>
+                </div>
+                <button onclick="app.closeModal('doc-drive-script-modal')" class="text-white hover:text-emerald-100 p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+                <div class="bg-blue-50 dark:bg-slate-900 border border-blue-200 dark:border-gray-700 rounded-xl p-4 text-xs sm:text-sm text-gray-700 dark:text-gray-300 space-y-1.5">
+                    <p class="font-bold text-gray-900 dark:text-white"><i class="fas fa-list-ol text-primary mr-1.5"></i>Langkah Aktivasi (1 Menit):</p>
+                    <ol class="list-decimal pl-5 space-y-1">
+                        <li>Buka proyek Google Apps Script Anda (<code class="font-mono text-primary">script.google.com</code>) yang terhubung ke Web App aplikasi ini.</li>
+                        <li>Salin kode di bawah dan tambahkan ke file <code class="font-mono">Code.gs</code> (atau panggil fungsi <code class="font-mono">handleDriveGet_(e)</code> di awal <code class="font-mono">doGet(e)</code> dan <code class="font-mono">handleDrivePost_(data)</code> di awal <code class="font-mono">doPost(e)</code>).</li>
+                        <li>Klik <strong>Deploy &rarr; Manage Deployments &rarr; Edit &rarr; New version &rarr; Deploy</strong> dan izinkan akses Google Drive saat diminta.</li>
+                        <li>Mendukung ID Google Drive berupa <strong>Folder</strong>, <strong>Google Doc</strong>, <strong>Google Sheet</strong>, maupun <strong>File</strong> secara otomatis.</li>
+                    </ol>
+                </div>
+
+                <div class="relative">
+                    <div class="flex items-center justify-between bg-slate-900 text-slate-300 px-4 py-2 rounded-t-xl border-b border-slate-700 text-xs">
+                        <span class="font-mono font-semibold">Code.gs — Google Drive Document &amp; Archive Handler</span>
+                        <button type="button" onclick="app.docGen.copyDriveScript()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md font-bold transition flex items-center gap-1.5">
+                            <i class="far fa-copy"></i> Salin Kode
+                        </button>
+                    </div>
+                    <pre id="doc-drive-script-code" class="bg-slate-950 text-emerald-300 p-4 rounded-b-xl text-xs font-mono overflow-x-auto max-h-[380px] leading-relaxed select-all"></pre>
+                </div>
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                <button type="button" onclick="app.docGen.openDriveTarget()" class="px-4 py-2 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fab fa-google-drive"></i> Buka Lokasi Google Drive
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="app.docGen.copyDriveScript()" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                        <i class="far fa-copy"></i> Salin Kode Script
+                    </button>
+                    <button type="button" onclick="app.closeModal('doc-drive-script-modal')" class="px-4 py-2 bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition font-medium text-xs sm:text-sm">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multi-Product Picker Modal untuk Generator Dokumen -->
+    <div id="doc-multiproduct-modal" class="fixed inset-0 z-50 bg-black/60 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-primary p-4 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2"><i class="fas fa-cart-plus"></i> Pilih Banyak Produk Katalog</h3>
+                    <p class="text-xs text-blue-100">Centang satu atau lebih produk beserta jumlahnya untuk dimasukkan ke dokumen.</p>
+                </div>
+                <button onclick="app.closeModal('doc-multiproduct-modal')" class="text-white hover:text-gray-200 p-1"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between shrink-0">
+                <div class="relative flex-1">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input type="text" id="doc-mp-search" oninput="app.docGen.renderMultiProductList()" placeholder="Cari nama produk atau kategori..." class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="app.docGen.selectAllMpProducts(true)" class="px-3 py-2 text-xs font-semibold rounded-lg bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 hover:bg-blue-100 transition">Pilih Semua</button>
+                    <button type="button" onclick="app.docGen.selectAllMpProducts(false)" class="px-3 py-2 text-xs font-semibold rounded-lg bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-200 hover:bg-gray-300 transition">Reset Pilihan</button>
+                </div>
+            </div>
+            <div id="doc-mp-list" class="p-4 overflow-y-auto flex-1 space-y-2.5">
+                <!-- Daftar produk katalog dirender via JS -->
+            </div>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div id="doc-mp-summary" class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 font-semibold">
+                    0 produk dipilih
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <button type="button" onclick="app.closeModal('doc-multiproduct-modal')" class="px-4 py-2 bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-white rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition font-medium text-xs sm:text-sm">Batal</button>
+                    <button type="button" onclick="app.docGen.confirmMultiProductImport('replace')" class="px-4 py-2 bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 text-white rounded-lg transition font-semibold text-xs sm:text-sm">Ganti Daftar</button>
+                    <button type="button" onclick="app.docGen.confirmMultiProductImport('append')" class="px-4 py-2 bg-primary hover:bg-secondary text-white rounded-lg transition font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                        <i class="fas fa-plus"></i> Tambahkan ke Dokumen
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1431,6 +1615,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 waNumber: '6281234567890', 
                 adminUser: 'supriyadi',
                 adminPass: '291188',
+                driveDocId: '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g',
                 scriptUrl: 'https://script.google.com/macros/s/AKfycbzQAIWn3ftixqnZOiqlhytZD12vZff83HT_zUb6-EhLrcAbxezq67hjyHAqVU-fDs00gw/exec'
             },
             
@@ -1438,6 +1623,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 logo: '',
                 splashUrl: 'Gemini_Generated_Gif_23oqku23oqku23oq.gif',
                 splashDuration: 2500,
+                driveDocId: '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g',
+                scriptUrl: 'https://script.google.com/macros/s/AKfycbzQAIWn3ftixqnZOiqlhytZD12vZff83HT_zUb6-EhLrcAbxezq67hjyHAqVU-fDs00gw/exec',
                 desc: 'Penyedia source code aplikasi, website, dan sistem manajemen terbaik untuk mendukung digitalisasi bisnis Anda.',
                 address: 'Jl. Teknologi No. 123, Jakarta Selatan, 12345',
                 email: 'support@zazntekno.id',
@@ -1940,6 +2127,10 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
             applySiteSettings: function() {
                 this.config.waNumber = this.settings.wa;
+                this.config.driveDocId = (this.settings.driveDocId || this.defaultSettings.driveDocId || '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g').trim();
+                if (this.settings.scriptUrl && this.settings.scriptUrl.trim()) {
+                    this.config.scriptUrl = this.settings.scriptUrl.trim();
+                }
                 document.getElementById('footer-desc').innerText = this.settings.desc;
                 document.getElementById('footer-address').innerText = this.settings.address;
                 document.getElementById('footer-email').innerText = this.settings.email;
@@ -1959,7 +2150,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         img.classList.remove('hidden');
                         icon.classList.add('hidden');
                     } else {
-                        img.src = '';
+                        img.removeAttribute('src');
                         img.classList.add('hidden');
                         icon.classList.remove('hidden');
                     }
@@ -1993,10 +2184,17 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 document.getElementById('set-address').value = this.settings.address || '';
                 document.getElementById('set-email').value = this.settings.email || '';
                 document.getElementById('set-wa').value = this.settings.wa || '';
+                const driveInput = document.getElementById('set-drive-id');
+                const scriptInput = document.getElementById('set-script-url');
+                if (driveInput) driveInput.value = this.config.driveDocId;
+                if (scriptInput) scriptInput.value = this.config.scriptUrl;
                 document.getElementById('set-howto').value = this.settings.howto || '';
                 document.getElementById('set-terms').value = this.settings.terms || '';
 
                 this.renderSocialMediaAdmin(socialsArr);
+                if (this.docGen && typeof this.docGen.updateDriveUI === 'function') {
+                    this.docGen.updateDriveUI();
+                }
                 if (this.docGen && typeof this.docGen.renderPreview === 'function') {
                     this.docGen.renderPreview();
                 }
@@ -2107,7 +2305,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         }
                     }
                 } else {
-                    previewImg.src = '';
+                    previewImg.removeAttribute('src');
                     previewImg.classList.add('hidden');
                     previewIcon.classList.remove('hidden');
                     if (badge) {
@@ -2280,6 +2478,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     logo: (document.getElementById('set-logo')?.value || '').trim(),
                     splashUrl: (document.getElementById('set-splash-url')?.value || this.defaultSettings.splashUrl).trim(),
                     splashDuration: parseInt(document.getElementById('set-splash-duration')?.value) || this.defaultSettings.splashDuration,
+                    driveDocId: (document.getElementById('set-drive-id')?.value || this.defaultSettings.driveDocId).trim(),
+                    scriptUrl: (document.getElementById('set-script-url')?.value || this.config.scriptUrl).trim(),
                     desc: document.getElementById('set-desc').value,
                     address: document.getElementById('set-address').value,
                     email: document.getElementById('set-email').value,
@@ -2434,8 +2634,12 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 });
                 if (tab === 'documents') {
                     this.docGen.populateProductImport();
+                    this.docGen.updateDriveUI();
                     this.docGen.resizeSignatureCanvas();
                     this.docGen.renderPreview();
+                    if (!this.docGen.hasSyncedDrive) {
+                        this.docGen.syncFromDrive(true);
+                    }
                 }
             },
 
@@ -2462,6 +2666,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 signatureMode: 'default', // 'default' | 'drawn' | 'none'
                 signatureDataUrl: '',
                 isDrawing: false,
+                isDefaultSampleItems: true,
+                hasSyncedDrive: false,
+                mpSelection: {},
                 items: [
                     { name: 'Analisis Kebutuhan & Desain UI/UX Responsif', desc: 'Perancangan alur sistem, database, dan antarmuka modern', qty: 1, price: 1500000 },
                     { name: 'Pengembangan Fitur Utama & Dashboard Admin', desc: 'Modul CRUD lengkap, autentikasi, laporan, dan ekspor data', qty: 1, price: 2500000 },
@@ -2497,11 +2704,321 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     this.renderItemsEditor();
                     this.renderTerminsEditor();
                     this.renderAccessEditor();
+                    this.updateDriveUI();
                     this.updateArchiveBadge();
                     this.setDocType('quotation');
                 },
 
-                // ---------- Penomoran Urut Otomatis ---------- //
+                // ---------- Integrasi & Utilitas Google Drive ---------- //
+                getDriveId: function() {
+                    return (app.settings.driveDocId || app.config.driveDocId || '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g').trim();
+                },
+
+                getScriptUrl: function() {
+                    return (app.settings.scriptUrl || app.config.scriptUrl || '').trim();
+                },
+
+                updateDriveUI: function() {
+                    const driveId = this.getDriveId();
+                    const lbl1 = document.getElementById('doc-drive-id-label');
+                    const lbl2 = document.getElementById('archive-drive-id-label');
+                    const lbl3 = document.getElementById('script-modal-drive-id');
+                    if (lbl1) lbl1.innerText = driveId;
+                    if (lbl2) lbl2.innerText = driveId;
+                    if (lbl3) lbl3.innerText = driveId;
+                },
+
+                setDriveStatus: function(state, text) {
+                    const badge = document.getElementById('doc-drive-status-badge');
+                    const syncInfo = document.getElementById('archive-sync-info');
+                    if (badge) {
+                        const styles = {
+                            idle: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300',
+                            loading: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300',
+                            synced: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
+                            warn: 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300'
+                        };
+                        const icons = {
+                            idle: 'fa-cloud',
+                            loading: 'fa-spinner fa-spin',
+                            synced: 'fa-check-circle',
+                            warn: 'fa-exclamation-circle'
+                        };
+                        badge.className = styles[state] || styles.idle;
+                        badge.innerHTML = `<i class="fas ${icons[state] || icons.idle}"></i> ${this.escapeHtml(text)}`;
+                    }
+                    if (syncInfo) {
+                        syncInfo.innerHTML = `<i class="fab fa-google-drive text-emerald-600 mr-1"></i> ${this.escapeHtml(text)}`;
+                    }
+                },
+
+                openDriveTarget: function() {
+                    const driveId = this.getDriveId();
+                    if (!driveId) {
+                        app.showToast('ID Google Drive belum diatur.');
+                        return;
+                    }
+                    window.open(`https://drive.google.com/open?id=${encodeURIComponent(driveId)}`, '_blank');
+                },
+
+                getAppsScriptTemplate: function() {
+                    const driveId = this.getDriveId();
+                    return [
+                        '// =====================================================================',
+                        '// HANDLER GOOGLE DRIVE UNTUK ARSIP & DOKUMEN PDF ZAZNTEKNO',
+                        '// Target Google Drive ID: ' + driveId,
+                        '// Mendukung ID berupa Folder Drive, Google Doc, Google Sheet, atau File',
+                        '// =====================================================================',
+                        '',
+                        "var DEFAULT_DRIVE_ID = '" + driveId + "';",
+                        "var ARCHIVE_INDEX_FILENAME = 'zazntekno_doc_archives.json';",
+                        '',
+                        '// 1) Panggil di bagian paling atas fungsi doGet(e) Anda:',
+                        '//    var driveRes = handleDriveGet_(e);',
+                        '//    if (driveRes) return driveRes;',
+                        'function handleDriveGet_(e) {',
+                        "  if (!e || !e.parameter || e.parameter.action !== 'get_doc_archives') return null;",
+                        '  try {',
+                        '    var driveId = e.parameter.driveId || DEFAULT_DRIVE_ID;',
+                        '    var target = resolveDriveTarget_(driveId);',
+                        '    var archives = readArchivesFromDrive_(target);',
+                        '    return jsonResponse_({',
+                        "      status: 'success',",
+                        '      driveId: driveId,',
+                        '      driveMode: target.mode,',
+                        '      archives: archives',
+                        '    });',
+                        '  } catch (err) {',
+                        "    return jsonResponse_({ status: 'error', message: err.toString() });",
+                        '  }',
+                        '}',
+                        '',
+                        '// 2) Panggil di bagian paling atas fungsi doPost(e) setelah parse JSON (data):',
+                        '//    var driveRes = handleDrivePost_(data);',
+                        '//    if (driveRes) return driveRes;',
+                        'function handleDrivePost_(data) {',
+                        '  if (!data || !data.action) return null;',
+                        "  if (data.action !== 'save_doc_archive' && data.action !== 'delete_doc_archive') return null;",
+                        '  try {',
+                        '    var driveId = data.driveId || DEFAULT_DRIVE_ID;',
+                        '    var target = resolveDriveTarget_(driveId);',
+                        '',
+                        "    if (data.action === 'save_doc_archive') {",
+                        '      var archive = data.archive || {};',
+                        '      var driveFileId = archive.driveFileId || "";',
+                        '      var driveFileUrl = archive.driveFileUrl || "";',
+                        '',
+                        '      // Simpan file PDF jika dikirim dalam bentuk Base64',
+                        '      if (data.pdfBase64 && data.pdfFilename) {',
+                        '        var cleanB64 = String(data.pdfBase64).replace(/^data:application\\/pdf;[^,]*,/, "");',
+                        '        var bytes = Utilities.base64Decode(cleanB64);',
+                        "        var pdfBlob = Utilities.newBlob(bytes, 'application/pdf', data.pdfFilename);",
+                        '        var oldFiles = target.folder.getFilesByName(data.pdfFilename);',
+                        '        while (oldFiles.hasNext()) { oldFiles.next().setTrashed(true); }',
+                        '        var savedPdf = target.folder.createFile(pdfBlob);',
+                        '        driveFileId = savedPdf.getId();',
+                        '        driveFileUrl = savedPdf.getUrl();',
+                        '      }',
+                        '',
+                        '      archive.driveFileId = driveFileId;',
+                        '      archive.driveFileUrl = driveFileUrl;',
+                        '      archive.driveTargetId = driveId;',
+                        '      archive.syncedToDrive = true;',
+                        '      archive.syncedAt = new Date().toISOString();',
+                        '',
+                        '      var archives = readArchivesFromDrive_(target);',
+                        '      var idx = -1;',
+                        '      for (var i = 0; i < archives.length; i++) {',
+                        '        if ((archives[i].docNumber === archive.docNumber && archives[i].type === archive.type) || archives[i].id === archive.id) {',
+                        '          idx = i; break;',
+                        '        }',
+                        '      }',
+                        '      if (idx >= 0) { archives[idx] = archive; } else { archives.unshift(archive); }',
+                        '',
+                        '      writeArchivesToDrive_(target, archives);',
+                        '      appendLogIfGoogleDoc_(target, archive);',
+                        '',
+                        '      return jsonResponse_({',
+                        "        status: 'success',",
+                        '        driveId: driveId,',
+                        '        driveFileId: driveFileId,',
+                        '        driveFileUrl: driveFileUrl,',
+                        '        archive: archive',
+                        '      });',
+                        '    }',
+                        '',
+                        "    if (data.action === 'delete_doc_archive') {",
+                        '      var archives = readArchivesFromDrive_(target);',
+                        '      var filtered = archives.filter(function(item) {',
+                        '        return item.id !== data.id && !(data.docNumber && item.docNumber === data.docNumber && item.type === data.type);',
+                        '      });',
+                        '      if (data.driveFileId) {',
+                        '        try { DriveApp.getFileById(data.driveFileId).setTrashed(true); } catch (ignore) {}',
+                        '      }',
+                        '      writeArchivesToDrive_(target, filtered);',
+                        "      return jsonResponse_({ status: 'success', deletedId: data.id });",
+                        '    }',
+                        '  } catch (err) {',
+                        "    return jsonResponse_({ status: 'error', message: err.toString() });",
+                        '  }',
+                        '  return null;',
+                        '}',
+                        '',
+                        'function resolveDriveTarget_(driveId) {',
+                        '  try {',
+                        '    var folder = DriveApp.getFolderById(driveId);',
+                        "    return { mode: 'folder', folder: folder, file: null };",
+                        '  } catch (e) {',
+                        '    var file = DriveApp.getFileById(driveId);',
+                        '    var parents = file.getParents();',
+                        '    var parentFolder = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();',
+                        "    return { mode: 'file', folder: parentFolder, file: file };",
+                        '  }',
+                        '}',
+                        '',
+                        'function readArchivesFromDrive_(target) {',
+                        '  var files = target.folder.getFilesByName(ARCHIVE_INDEX_FILENAME);',
+                        '  if (files.hasNext()) {',
+                        '    try {',
+                        '      var raw = files.next().getBlob().getDataAsString();',
+                        '      var parsed = JSON.parse(raw);',
+                        '      return Array.isArray(parsed) ? parsed : [];',
+                        '    } catch (e) { return []; }',
+                        '  }',
+                        '  return [];',
+                        '}',
+                        '',
+                        'function writeArchivesToDrive_(target, archives) {',
+                        '  var jsonStr = JSON.stringify(archives, null, 2);',
+                        '  var files = target.folder.getFilesByName(ARCHIVE_INDEX_FILENAME);',
+                        '  if (files.hasNext()) {',
+                        '    files.next().setContent(jsonStr);',
+                        '  } else {',
+                        "    target.folder.createFile(ARCHIVE_INDEX_FILENAME, jsonStr, 'application/json');",
+                        '  }',
+                        '}',
+                        '',
+                        'function appendLogIfGoogleDoc_(target, archive) {',
+                        '  if (!target.file) return;',
+                        '  try {',
+                        "    if (target.file.getMimeType() === MimeType.GOOGLE_DOCS) {",
+                        '      var doc = DocumentApp.openById(target.file.getId());',
+                        '      var body = doc.getBody();',
+                        '      body.appendParagraph(',
+                        "        '[' + (archive.docDate || '-') + '] ' + (archive.docNumber || '-') +",
+                        "        ' | ' + (archive.projectTitle || '-') +",
+                        "        ' | Klien: ' + (archive.clientName || '-') +",
+                        "        (archive.driveFileUrl ? ' | PDF: ' + archive.driveFileUrl : '')",
+                        '      );',
+                        '      doc.saveAndClose();',
+                        '    }',
+                        '  } catch (ignore) {}',
+                        '}',
+                        '',
+                        'function jsonResponse_(obj) {',
+                        '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+                        '}'
+                    ].join('\n');
+                },
+
+                openDriveScriptModal: function() {
+                    this.updateDriveUI();
+                    const codeEl = document.getElementById('doc-drive-script-code');
+                    if (codeEl) codeEl.textContent = this.getAppsScriptTemplate();
+                    document.getElementById('doc-drive-script-modal').classList.remove('hidden');
+                },
+
+                copyDriveScript: function() {
+                    app.copyText(this.getAppsScriptTemplate(), 'Kode Google Apps Script berhasil disalin!');
+                },
+
+                // ---------- Buat Data URI PDF (Base64) untuk Unggah ke Google Drive ---------- //
+                generatePdfBase64: async function() {
+                    const sheet = document.getElementById('pdf-preview-sheet');
+                    if (!sheet || typeof html2pdf === 'undefined') return null;
+
+                    const docNo = (document.getElementById('doc-number')?.value || 'DOKUMEN').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const client = (document.getElementById('doc-client-name')?.value || 'Klien').replace(/[^a-zA-Z0-9_-]/g, '_');
+                    const filename = `${docNo}_${client}.pdf`;
+
+                    const opt = {
+                        margin: 0,
+                        filename: filename,
+                        image: { type: 'jpeg', quality: 0.92 },
+                        html2canvas: { scale: 1.6, useCORS: true, letterRendering: true, scrollY: 0 },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                        pagebreak: { mode: ['css', 'legacy'] }
+                    };
+
+                    const dataUri = await html2pdf().set(opt).from(sheet).outputPdf('datauristring');
+                    return { filename, base64: dataUri };
+                },
+
+                // ---------- Sinkronisasi Arsip dari Google Drive ---------- //
+                syncFromDrive: async function(silent = false) {
+                    const scriptUrl = this.getScriptUrl();
+                    const driveId = this.getDriveId();
+                    if (!scriptUrl || !driveId) return;
+
+                    const btn = document.getElementById('btn-sync-drive');
+                    const oriHtml = btn ? btn.innerHTML : '';
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sinkron...';
+                        btn.disabled = true;
+                    }
+                    this.setDriveStatus('loading', 'Menyinkronkan Drive...');
+
+                    try {
+                        const sep = scriptUrl.includes('?') ? '&' : '?';
+                        const url = `${scriptUrl}${sep}action=get_doc_archives&driveId=${encodeURIComponent(driveId)}`;
+                        const res = await fetch(url);
+                        const result = await res.json();
+
+                        if (result && result.status === 'success' && Array.isArray(result.archives)) {
+                            const localArchives = this.getArchives();
+                            const mergedMap = new Map();
+
+                            // Masukkan data lokal dulu
+                            localArchives.forEach(item => {
+                                const key = `${item.type}::${item.docNumber}`;
+                                mergedMap.set(key, item);
+                            });
+
+                            // Timpa / gabungkan dengan data terbaru dari Google Drive
+                            result.archives.forEach(item => {
+                                const key = `${item.type}::${item.docNumber}`;
+                                mergedMap.set(key, { ...item, syncedToDrive: true, driveTargetId: driveId });
+                            });
+
+                            const merged = Array.from(mergedMap.values()).sort((a, b) => {
+                                const ta = new Date(a.syncedAt || a.savedAt || 0).getTime();
+                                const tb = new Date(b.syncedAt || b.savedAt || 0).getTime();
+                                return tb - ta;
+                            });
+
+                            localStorage.setItem('zazn_doc_archives', JSON.stringify(merged));
+                            this.hasSyncedDrive = true;
+                            this.updateArchiveBadge();
+                            this.renderArchiveList();
+                            this.setDriveStatus('synced', `Tersinkron (${result.archives.length} di Drive)`);
+                            if (!silent) app.showToast(`Berhasil sinkronisasi ${result.archives.length} arsip dari Google Drive!`);
+                        } else {
+                            this.setDriveStatus('warn', 'Perlu Setup Apps Script');
+                            if (!silent) app.showToast('Handler Drive belum aktif di Apps Script. Klik "Kode Apps Script" untuk memasangnya.');
+                        }
+                    } catch (err) {
+                        console.error('Drive Sync Error:', err);
+                        this.setDriveStatus('warn', 'Mode Offline / Lokal');
+                        if (!silent) app.showToast('Gagal menghubungi Google Drive. Pastikan Apps Script sudah di-deploy.');
+                    } finally {
+                        if (btn) {
+                            btn.innerHTML = oriHtml;
+                            btn.disabled = false;
+                        }
+                    }
+                },
+
+                // ---------- Penomoran Otomatis & Pilih Jenis Dokumen ---------- //
                 getCounters: function() {
                     try {
                         return JSON.parse(localStorage.getItem('zazn_doc_counters') || '{}');
@@ -2511,184 +3028,467 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 },
 
                 saveCounters: function(counters) {
-                    localStorage.setItem('zazn_doc_counters', JSON.stringify(counters));
+                    try {
+                        localStorage.setItem('zazn_doc_counters', JSON.stringify(counters));
+                    } catch (e) {
+                        console.error('Counter Save Error:', e);
+                    }
                 },
 
                 generateNextNumber: function(increment = false) {
                     const prefixes = { quotation: 'QUO', invoice: 'INV', receipt: 'KWT', spk: 'SPK', bast: 'BAST' };
+                    const prefix = prefixes[this.currentType] || 'DOC';
                     const counters = this.getCounters();
-                    let seq = counters[this.currentType] || 1;
+                    let nextSeq = parseInt(counters[this.currentType]) || 1;
+
                     if (increment) {
-                        seq += 1;
-                        counters[this.currentType] = seq;
+                        nextSeq += 1;
+                        counters[this.currentType] = nextSeq;
                         this.saveCounters(counters);
                     }
-                    const dateVal = document.getElementById('doc-date')?.value;
-                    const dt = dateVal ? new Date(dateVal) : new Date();
+
+                    const dateInput = document.getElementById('doc-date')?.value;
+                    const dt = dateInput ? new Date(dateInput + 'T00:00:00') : new Date();
                     const year = dt.getFullYear();
                     const month = String(dt.getMonth() + 1).padStart(2, '0');
-                    const formatted = `${prefixes[this.currentType]}/ZAZN/${year}/${month}/${String(seq).padStart(3, '0')}`;
+                    const seqStr = String(nextSeq).padStart(3, '0');
+                    const formatted = `${prefix}/ZAZN/${year}/${month}/${seqStr}`;
+
                     const numInput = document.getElementById('doc-number');
                     if (numInput) numInput.value = formatted;
                     this.renderPreview();
-                    if (increment) app.showToast(`Nomor baru: ${formatted}`);
+                    return formatted;
                 },
 
-                // ---------- Pergantian Jenis Dokumen ---------- //
                 setDocType: function(type) {
                     this.currentType = type;
 
-                    // Update tombol jenis dokumen
+                    // Perbarui tampilan tombol pemilih 5 jenis dokumen
                     document.querySelectorAll('.doc-type-btn').forEach(btn => {
-                        const active = btn.getAttribute('data-doctype') === type;
-                        btn.className = active
+                        const isActive = btn.getAttribute('data-doctype') === type;
+                        btn.className = isActive
                             ? 'doc-type-btn p-3 rounded-xl border-2 border-primary bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-300 text-left transition flex flex-col gap-1 shadow-sm'
                             : 'doc-type-btn p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 text-gray-600 dark:text-gray-300 hover:border-primary/50 text-left transition flex flex-col gap-1';
                     });
 
-                    // Tampilkan/sembunyikan section item (digunakan pada quotation, invoice, spk)
-                    const itemsSec = document.getElementById('doc-section-items');
-                    if (itemsSec) {
-                        if (type === 'quotation' || type === 'invoice' || type === 'spk') itemsSec.classList.remove('hidden');
-                        else itemsSec.classList.add('hidden');
-                    }
-
-                    // Tampilkan field spesifik jenis dokumen
+                    // Tampilkan panel input khusus sesuai jenis dokumen aktif
                     document.querySelectorAll('.doc-specific-fields').forEach(el => el.classList.add('hidden'));
-                    const specific = document.getElementById(`doc-fields-${type}`);
-                    if (specific) specific.classList.remove('hidden');
+                    const activePanel = document.getElementById(`doc-fields-${type}`);
+                    if (activePanel) activePanel.classList.remove('hidden');
 
                     this.generateNextNumber(false);
                     this.renderPreview();
                 },
 
-                // ---------- Import Cepat dari Katalog Produk ---------- //
+                // ---------- Impor Produk Katalog (Tunggal & Multi-Produk) ---------- //
                 populateProductImport: function() {
                     const sel = document.getElementById('doc-import-product');
                     if (!sel) return;
-                    sel.innerHTML = '<option value="">+ Isi dari Produk Katalog...</option>' +
-                        app.products.map(p => `<option value="${p.id}">${this.escapeHtml(p.title)} (${app.formatRupiah(p.promoPrice || p.price)})</option>`).join('');
+                    const optionsHtml = app.products.map(p => {
+                        const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
+                        return `<option value="${this.escapeAttr(p.id)}">${this.escapeHtml(p.title)} (${app.formatRupiah(activePrice)})</option>`;
+                    }).join('');
+                    sel.innerHTML = `<option value="">+ Tambah Produk Katalog...</option>${optionsHtml}`;
                 },
 
                 importFromProduct: function(productId) {
+                    const sel = document.getElementById('doc-import-product');
+                    if (sel) sel.value = '';
                     if (!productId) return;
-                    const p = app.products.find(x => x.id === productId);
-                    if (!p) return;
 
-                    const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
-                    document.getElementById('doc-project-title').value = p.title;
-                    this.items = [
-                        {
-                            name: p.title,
-                            desc: p.features && p.features.length ? `Termasuk fitur: ${p.features.join(', ')}` : p.desc,
+                    const product = app.products.find(p => p.id === productId);
+                    if (!product) return;
+
+                    const activePrice = (product.promoPrice && product.promoPrice < product.price) ? product.promoPrice : product.price;
+                    const descText = Array.isArray(product.features) && product.features.length > 0
+                        ? product.features.slice(0, 4).join(', ')
+                        : (product.desc || '');
+
+                    if (this.isDefaultSampleItems) {
+                        this.items = [];
+                        this.isDefaultSampleItems = false;
+                    }
+
+                    const existing = this.items.find(it => (it.productId && it.productId === product.id) || it.name === product.title);
+                    if (existing) {
+                        existing.qty = (parseInt(existing.qty) || 1) + 1;
+                        app.showToast(`Jumlah "${product.title}" ditambah menjadi ${existing.qty}.`);
+                    } else {
+                        this.items.push({
+                            productId: product.id,
+                            name: product.title,
+                            desc: descText,
                             qty: 1,
-                            price: activePrice
-                        }
-                    ];
-                    document.getElementById('doc-discount').value = 0;
-                    document.getElementById('rec-amount').value = activePrice;
-                    document.getElementById('rec-remaining').value = 0;
-                    document.getElementById('rec-desc').value = `Pembayaran produk digital "${p.title}" (${p.category}).`;
+                            price: activePrice,
+                            demo: product.demo || ''
+                        });
+                        app.showToast(`Produk "${product.title}" ditambahkan ke dokumen.`);
+                    }
 
-                    if (p.demo && this.accessRows.length > 0) {
-                        this.accessRows[0].value = p.demo;
-                        this.renderAccessEditor();
+                    const projInput = document.getElementById('doc-project-title');
+                    if (projInput) {
+                        if (this.items.length === 1) {
+                            projInput.value = this.items[0].name;
+                        } else {
+                            projInput.value = `Paket ${this.items.length} Produk Digital (${this.items[0].name}, dll.)`;
+                        }
                     }
 
                     this.renderItemsEditor();
                     this.renderPreview();
-                    app.showToast(`Data "${p.title}" dimuat ke formulir!`);
-                    document.getElementById('doc-import-product').value = '';
                 },
 
-                // ---------- Konversi Invoice ke Kwitansi ---------- //
-                convertInvoiceToReceipt: function() {
-                    const invNo = document.getElementById('doc-number').value;
-                    const project = document.getElementById('doc-project-title').value;
-                    const calc = this.calculateInvoiceSummary();
-                    const payAmount = calc.currentDue > 0 ? calc.currentDue : calc.totalNet;
-                    const remainingAfter = Math.max(0, calc.totalNet - calc.paidAmount - payAmount);
-
-                    document.getElementById('rec-inv-ref').value = invNo;
-                    document.getElementById('rec-amount').value = payAmount;
-                    document.getElementById('rec-remaining').value = remainingAfter;
-
-                    const activeTermin = this.termins.find(t => t.status === 'Tagihan Saat Ini');
-                    const payTypeEl = document.getElementById('rec-pay-type');
-                    if (remainingAfter === 0) payTypeEl.value = 'Pelunasan Pembayaran (Lunas)';
-                    else if (activeTermin && activeTermin.label.toLowerCase().includes('dp')) payTypeEl.value = 'Pembayaran DP (Uang Muka)';
-                    else payTypeEl.value = 'Pembayaran Termin / Tahap';
-
-                    document.getElementById('rec-desc').value = `${activeTermin ? activeTermin.label + ' (' + activeTermin.percent + '%)' : 'Pembayaran'} untuk proyek "${project}" (Ref: ${invNo}).`;
-
-                    this.setDocType('receipt');
-                    app.showToast('Kwitansi otomatis disiapkan dari data Invoice!');
+                openMultiProductModal: function() {
+                    this.mpSelection = {};
+                    const searchInput = document.getElementById('doc-mp-search');
+                    if (searchInput) searchInput.value = '';
+                    this.renderMultiProductList();
+                    document.getElementById('doc-multiproduct-modal').classList.remove('hidden');
                 },
 
-                // ---------- Editor Item Pekerjaan / Fitur ---------- //
+                renderMultiProductList: function() {
+                    const container = document.getElementById('doc-mp-list');
+                    if (!container) return;
+
+                    const query = (document.getElementById('doc-mp-search')?.value || '').toLowerCase().trim();
+                    const filtered = app.products.filter(p =>
+                        !query ||
+                        (p.title || '').toLowerCase().includes(query) ||
+                        (p.category || '').toLowerCase().includes(query)
+                    );
+
+                    if (filtered.length === 0) {
+                        container.innerHTML = `<div class="text-center py-10 text-gray-400 text-sm"><i class="fas fa-box-open text-3xl mb-2 block"></i>Tidak ada produk katalog yang cocok.</div>`;
+                        this.updateMpSummary();
+                        return;
+                    }
+
+                    container.innerHTML = filtered.map(p => {
+                        const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
+                        const isChecked = !!this.mpSelection[p.id];
+                        const qty = this.mpSelection[p.id] || 1;
+                        return `
+                            <div class="p-3 rounded-xl border ${isChecked ? 'border-primary bg-blue-50/60 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900'} flex items-center justify-between gap-3 transition">
+                                <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="app.docGen.toggleMpProduct('${this.escapeAttr(p.id)}', this.checked)" class="w-4 h-4 rounded text-primary focus:ring-primary shrink-0">
+                                    <img src="${this.escapeAttr(p.image)}" alt="Thumb" class="w-11 h-11 rounded-lg object-cover shrink-0 bg-gray-100" onerror="this.style.display='none'">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-xs sm:text-sm text-gray-900 dark:text-white truncate">${this.escapeHtml(p.title)}</p>
+                                        <p class="text-[11px] text-gray-500 dark:text-gray-400">${this.escapeHtml(p.category)} &bull; <span class="font-bold text-primary">${app.formatRupiah(activePrice)}</span></p>
+                                    </div>
+                                </label>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[11px] text-gray-500">Qty:</span>
+                                    <input type="number" min="1" value="${qty}" oninput="app.docGen.updateMpQty('${this.escapeAttr(p.id)}', this.value)" class="w-16 px-2 py-1 text-xs font-bold text-center border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                            </div>`;
+                    }).join('');
+
+                    this.updateMpSummary();
+                },
+
+                toggleMpProduct: function(id, checked) {
+                    if (checked) {
+                        this.mpSelection[id] = this.mpSelection[id] || 1;
+                    } else {
+                        delete this.mpSelection[id];
+                    }
+                    this.renderMultiProductList();
+                },
+
+                updateMpQty: function(id, qtyVal) {
+                    const qty = Math.max(1, parseInt(qtyVal) || 1);
+                    this.mpSelection[id] = qty;
+                    this.updateMpSummary();
+                },
+
+                selectAllMpProducts: function(selectAll) {
+                    if (selectAll) {
+                        app.products.forEach(p => {
+                            this.mpSelection[p.id] = this.mpSelection[p.id] || 1;
+                        });
+                    } else {
+                        this.mpSelection = {};
+                    }
+                    this.renderMultiProductList();
+                },
+
+                updateMpSummary: function() {
+                    const el = document.getElementById('doc-mp-summary');
+                    if (!el) return;
+                    const selectedIds = Object.keys(this.mpSelection);
+                    let totalUnits = 0;
+                    let estTotal = 0;
+                    selectedIds.forEach(id => {
+                        const p = app.products.find(x => x.id === id);
+                        if (!p) return;
+                        const qty = this.mpSelection[id] || 1;
+                        const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
+                        totalUnits += qty;
+                        estTotal += qty * activePrice;
+                    });
+                    el.innerHTML = selectedIds.length > 0
+                        ? `<span class="text-primary">${selectedIds.length} produk</span> (${totalUnits} unit) &bull; Estimasi: <strong>${app.formatRupiah(estTotal)}</strong>`
+                        : '0 produk dipilih';
+                },
+
+                confirmMultiProductImport: function(mode = 'append') {
+                    const selectedIds = Object.keys(this.mpSelection);
+                    if (selectedIds.length === 0) {
+                        app.showToast('Pilih minimal 1 produk terlebih dahulu.');
+                        return;
+                    }
+
+                    if (mode === 'replace' || this.isDefaultSampleItems) {
+                        this.items = [];
+                        this.isDefaultSampleItems = false;
+                    }
+
+                    selectedIds.forEach(id => {
+                        const p = app.products.find(x => x.id === id);
+                        if (!p) return;
+                        const qty = Math.max(1, parseInt(this.mpSelection[id]) || 1);
+                        const activePrice = (p.promoPrice && p.promoPrice < p.price) ? p.promoPrice : p.price;
+                        const descText = Array.isArray(p.features) && p.features.length > 0
+                            ? p.features.slice(0, 4).join(', ')
+                            : (p.desc || '');
+
+                        const existing = this.items.find(it => (it.productId && it.productId === p.id) || it.name === p.title);
+                        if (existing) {
+                            existing.qty = (parseInt(existing.qty) || 1) + qty;
+                        } else {
+                            this.items.push({
+                                productId: p.id,
+                                name: p.title,
+                                desc: descText,
+                                qty: qty,
+                                price: activePrice,
+                                demo: p.demo || ''
+                            });
+                        }
+                    });
+
+                    const projInput = document.getElementById('doc-project-title');
+                    if (projInput && this.items.length > 0) {
+                        projInput.value = this.items.length === 1
+                            ? this.items[0].name
+                            : `Paket ${this.items.length} Produk Digital (${this.items[0].name}, dll.)`;
+                    }
+
+                    app.closeModal('doc-multiproduct-modal');
+                    this.renderItemsEditor();
+                    this.renderPreview();
+                    app.showToast(`${selectedIds.length} produk berhasil dimasukkan ke dokumen!`);
+                },
+
+                // ---------- Editor Daftar Produk, Fitur & Biaya ---------- //
+                getTotals: function() {
+                    let subtotal = 0;
+                    let totalQty = 0;
+                    this.items.forEach(it => {
+                        const q = Math.max(0, parseInt(it.qty) || 0);
+                        const pr = Math.max(0, parseInt(it.price) || 0);
+                        subtotal += q * pr;
+                        totalQty += q;
+                    });
+                    const discount = Math.max(0, parseInt(document.getElementById('doc-discount')?.value) || 0);
+                    const totalNet = Math.max(0, subtotal - discount);
+                    return { subtotal, discount, totalNet, totalQty };
+                },
+
                 renderItemsEditor: function() {
                     const container = document.getElementById('doc-items-list');
                     if (!container) return;
-                    container.innerHTML = this.items.map((item, idx) => `
-                        <div class="p-3.5 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
-                            <div class="md:col-span-7 space-y-2">
-                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block">Item #${idx + 1} — Nama Fitur & Keterangan</label>
-                                <input type="text" value="${this.escapeAttr(item.name)}" placeholder="Nama Fitur / Pekerjaan" oninput="app.docGen.updateItem(${idx}, 'name', this.value)" class="w-full px-3 py-2 text-sm font-semibold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
-                                <input type="text" value="${this.escapeAttr(item.desc)}" placeholder="Keterangan singkat rincian fitur..." oninput="app.docGen.updateItem(${idx}, 'desc', this.value)" class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 outline-none focus:ring-2 focus:ring-primary">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-2">Qty</label>
-                                <input type="number" min="1" value="${item.qty}" oninput="app.docGen.updateItem(${idx}, 'qty', parseInt(this.value) || 1)" class="w-full px-3 py-2 text-sm text-center border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 block mb-2">Harga Satuan (Rp)</label>
-                                <input type="number" min="0" value="${item.price}" oninput="app.docGen.updateItem(${idx}, 'price', parseInt(this.value) || 0)" class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
-                            </div>
-                            <div class="md:col-span-1 flex md:flex-col justify-end md:items-center md:pt-7">
-                                <button type="button" onclick="app.docGen.removeItem(${idx})" class="px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/50 text-xs font-semibold transition" title="Hapus item"><i class="fas fa-trash"></i></button>
-                            </div>
-                        </div>
-                    `).join('');
-                    this.updateTotalDisplay();
+
+                    const { totalNet, totalQty } = this.getTotals();
+                    const badge = document.getElementById('doc-items-count-badge');
+                    const totalDisplay = document.getElementById('doc-items-total-display');
+                    if (badge) badge.innerText = `${this.items.length} Produk (${totalQty} Unit)`;
+                    if (totalDisplay) totalDisplay.innerText = app.formatRupiah(totalNet);
+
+                    if (this.items.length === 0) {
+                        container.innerHTML = `
+                            <div class="p-6 text-center rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-700 text-gray-400 text-xs sm:text-sm">
+                                Belum ada produk/fitur. Klik <strong>Pilih Produk Katalog</strong> atau <strong>Tambah Produk Manual</strong> di atas.
+                            </div>`;
+                        return;
+                    }
+
+                    container.innerHTML = this.items.map((it, idx) => {
+                        const rowSub = (parseInt(it.qty) || 0) * (parseInt(it.price) || 0);
+                        return `
+                            <div class="p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-slate-900/60 space-y-2.5">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-start">
+                                    <div class="md:col-span-5">
+                                        <label class="block text-[11px] font-semibold text-gray-500 mb-1">Nama Produk / Modul #${idx + 1}</label>
+                                        <input type="text" value="${this.escapeAttr(it.name)}" oninput="app.docGen.updateItem(${idx}, 'name', this.value)" placeholder="Nama produk atau fitur..." class="w-full px-3 py-2 text-xs sm:text-sm font-semibold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-[11px] font-semibold text-gray-500 mb-1">Qty</label>
+                                        <input type="number" min="1" value="${parseInt(it.qty) || 1}" oninput="app.docGen.updateItem(${idx}, 'qty', this.value)" class="w-full px-3 py-2 text-xs sm:text-sm text-center font-bold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="md:col-span-3">
+                                        <label class="block text-[11px] font-semibold text-gray-500 mb-1">Harga Satuan (Rp)</label>
+                                        <input type="number" min="0" value="${parseInt(it.price) || 0}" oninput="app.docGen.updateItem(${idx}, 'price', this.value)" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    </div>
+                                    <div class="md:col-span-2 flex md:flex-col justify-between items-end md:pt-5 gap-2">
+                                        <span id="doc-item-sub-${idx}" class="text-xs font-extrabold text-primary whitespace-nowrap">${app.formatRupiah(rowSub)}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="app.docGen.duplicateItem(${idx})" class="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900/40 rounded-md text-xs transition" title="Duplikat baris"><i class="far fa-copy"></i></button>
+                                            <button type="button" onclick="app.docGen.removeItem(${idx})" class="p-1.5 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-md text-xs transition" title="Hapus baris"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <input type="text" value="${this.escapeAttr(it.desc || '')}" oninput="app.docGen.updateItem(${idx}, 'desc', this.value)" placeholder="Rincian fitur / keterangan singkat (opsional)..." class="w-full px-3 py-1.5 text-xs border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300 outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                            </div>`;
+                    }).join('');
                 },
 
                 addItemRow: function() {
-                    this.items.push({ name: 'Modul Tambahan', desc: 'Deskripsi rincian pekerjaan', qty: 1, price: 500000 });
+                    this.isDefaultSampleItems = false;
+                    this.items.push({ name: `Produk / Fitur Tambahan ${this.items.length + 1}`, desc: '', qty: 1, price: 0 });
+                    this.renderItemsEditor();
+                    this.renderPreview();
+                },
+
+                duplicateItem: function(idx) {
+                    if (!this.items[idx]) return;
+                    this.isDefaultSampleItems = false;
+                    this.items.splice(idx + 1, 0, { ...this.items[idx] });
                     this.renderItemsEditor();
                     this.renderPreview();
                 },
 
                 updateItem: function(idx, field, val) {
                     if (!this.items[idx]) return;
-                    this.items[idx][field] = val;
-                    this.updateTotalDisplay();
+                    this.isDefaultSampleItems = false;
+                    if (field === 'qty') this.items[idx].qty = Math.max(1, parseInt(val) || 1);
+                    else if (field === 'price') this.items[idx].price = Math.max(0, parseInt(val) || 0);
+                    else this.items[idx][field] = val;
+
+                    const subEl = document.getElementById(`doc-item-sub-${idx}`);
+                    if (subEl) {
+                        subEl.innerText = app.formatRupiah((parseInt(this.items[idx].qty) || 0) * (parseInt(this.items[idx].price) || 0));
+                    }
+                    const { totalNet, totalQty } = this.getTotals();
+                    const badge = document.getElementById('doc-items-count-badge');
+                    const totalDisplay = document.getElementById('doc-items-total-display');
+                    if (badge) badge.innerText = `${this.items.length} Produk (${totalQty} Unit)`;
+                    if (totalDisplay) totalDisplay.innerText = app.formatRupiah(totalNet);
+
+                    this.renderTerminsEditor();
                     this.renderPreview();
                 },
 
                 removeItem: function(idx) {
-                    if (this.items.length <= 1) {
-                        app.showToast('Minimal harus terdapat 1 item pekerjaan.');
-                        return;
-                    }
                     this.items.splice(idx, 1);
+                    this.isDefaultSampleItems = false;
                     this.renderItemsEditor();
+                    this.renderTerminsEditor();
                     this.renderPreview();
                 },
 
-                getTotals: function() {
-                    const subtotal = this.items.reduce((acc, it) => acc + ((parseInt(it.qty) || 1) * (parseInt(it.price) || 0)), 0);
-                    const discount = parseInt(document.getElementById('doc-discount')?.value) || 0;
-                    const totalNet = Math.max(0, subtotal - discount);
-                    return { subtotal, discount, totalNet };
+                clearItems: function() {
+                    this.items = [];
+                    this.isDefaultSampleItems = false;
+                    this.renderItemsEditor();
+                    this.renderTerminsEditor();
+                    this.renderPreview();
+                    app.showToast('Daftar produk telah dikosongkan.');
                 },
 
-                updateTotalDisplay: function() {
+                // ---------- Sinkronisasi Daftar Produk ke Kwitansi, Invoice & BAST ---------- //
+                syncItemsToReceipt: function() {
                     const { totalNet } = this.getTotals();
-                    const el = document.getElementById('doc-items-total-display');
-                    if (el) el.innerText = app.formatRupiah(totalNet);
+                    const amtEl = document.getElementById('rec-amount');
+                    const remEl = document.getElementById('rec-remaining');
+                    const descEl = document.getElementById('rec-desc');
+                    if (amtEl) amtEl.value = totalNet;
+                    if (remEl) remEl.value = 0;
+                    if (descEl && this.items.length > 0) {
+                        const names = this.items.map(it => `${it.name} (x${it.qty})`).join(', ');
+                        descEl.value = `Pembayaran untuk ${names}.`;
+                    }
+                    this.renderPreview();
+                    app.showToast(`Nominal kwitansi disinkronkan (${app.formatRupiah(totalNet)}).`);
                 },
 
-                // ---------- Editor Skema Termin Invoice ---------- //
+                syncItemsToBast: function() {
+                    const delivEl = document.getElementById('bast-deliverables');
+                    if (delivEl && this.items.length > 0) {
+                        const lines = this.items.map(it => `${it.name}${it.qty > 1 ? ` (${it.qty} unit)` : ''}${it.desc ? ` — ${it.desc}` : ''}`);
+                        lines.push('Full Source Code & Dokumentasi Penggunaan Administrator');
+                        delivEl.value = lines.join('\n');
+                    }
+                    const firstDemo = this.items.find(it => it.demo && it.demo.trim());
+                    if (firstDemo && this.accessRows.length > 0) {
+                        this.accessRows[0].value = firstDemo.demo;
+                        this.renderAccessEditor();
+                    }
+                    this.renderPreview();
+                    app.showToast('Daftar produk berhasil disinkronkan ke BAST!');
+                },
+
+                convertInvoiceToReceipt: function() {
+                    const calc = this.calculateInvoiceSummary();
+                    const invNo = document.getElementById('doc-number')?.value || '-';
+                    const payAmount = calc.currentDue > 0 ? calc.currentDue : calc.totalNet;
+                    const nextRemaining = Math.max(0, calc.totalNet - (calc.paidAmount + payAmount));
+
+                    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+                    setV('rec-inv-ref', invNo);
+                    setV('rec-amount', payAmount);
+                    setV('rec-remaining', nextRemaining);
+                    setV('rec-pay-type', nextRemaining === 0 ? 'Pelunasan Pembayaran (Lunas)' : (calc.paidAmount === 0 ? 'Pembayaran DP (Uang Muka)' : 'Pembayaran Termin / Tahap'));
+                    setV('rec-desc', `Pembayaran sesuai Invoice ${invNo} untuk proyek ${document.getElementById('doc-project-title')?.value || ''}.`);
+
+                    this.setDocType('receipt');
+                    app.showToast('Data Invoice berhasil disalin ke Kwitansi!');
+                },
+
+                // ---------- Editor Skema Pembayaran Termin ---------- //
+                renderTerminsEditor: function() {
+                    const container = document.getElementById('inv-termins-list');
+                    const noteEl = document.getElementById('inv-termin-percent-note');
+                    if (!container) return;
+
+                    const { totalNet } = this.getTotals();
+                    let totalPct = 0;
+
+                    container.innerHTML = this.termins.map((t, idx) => {
+                        const pct = parseFloat(t.percent) || 0;
+                        totalPct += pct;
+                        const nominal = Math.round(totalNet * (pct / 100));
+                        return `
+                            <div class="grid grid-cols-12 gap-2 items-center bg-gray-50 dark:bg-slate-900 p-2 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none" placeholder="Nama Termin">
+                                <div class="col-span-2 relative">
+                                    <input type="number" min="0" max="100" value="${pct}" oninput="app.docGen.updateTermin(${idx}, 'percent', this.value)" class="w-full px-2 py-1.5 pr-5 text-xs font-bold text-center border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none">
+                                    <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-400">%</span>
+                                </div>
+                                <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-4 px-2 py-1.5 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none">
+                                    <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Saat Ini</option>
+                                    <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                                    <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Belum Jatuh Tempo</option>
+                                </select>
+                                <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-xs text-center" title="Hapus termin"><i class="fas fa-trash"></i></button>
+                                <div class="col-span-12 text-right text-[11px] text-gray-500 dark:text-gray-400 -mt-1">Nominal: <strong class="text-primary">${app.formatRupiah(nominal)}</strong></div>
+                            </div>`;
+                    }).join('');
+
+                    if (noteEl) {
+                        if (Math.round(totalPct) === 100) {
+                            noteEl.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-semibold mt-2';
+                            noteEl.innerHTML = `<i class="fas fa-check-circle mr-1"></i> Total porsi termin: 100% (${app.formatRupiah(totalNet)})`;
+                        } else {
+                            noteEl.className = 'text-xs text-amber-600 dark:text-amber-400 font-semibold mt-2';
+                            noteEl.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> Total porsi termin saat ini ${totalPct}% (disarankan tepat 100%).`;
+                        }
+                    }
+                },
+
                 applyTerminPreset: function(preset) {
                     if (preset === '50-30-20') {
                         this.termins = [
@@ -2699,41 +3499,15 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     } else if (preset === '50-50') {
                         this.termins = [
                             { label: 'DP (Uang Muka)', percent: 50, status: 'Tagihan Saat Ini' },
-                            { label: 'Pelunasan Akhir', percent: 50, status: 'Belum Jatuh Tempo' }
+                            { label: 'Pelunasan (Final & Serah Terima)', percent: 50, status: 'Belum Jatuh Tempo' }
                         ];
-                    } else {
+                    } else if (preset === '100') {
                         this.termins = [
-                            { label: 'Pembayaran Penuh (Lunas 100%)', percent: 100, status: 'Tagihan Saat Ini' }
+                            { label: 'Pembayaran Penuh (Full Payment)', percent: 100, status: 'Tagihan Saat Ini' }
                         ];
                     }
                     this.renderTerminsEditor();
                     this.renderPreview();
-                },
-
-                renderTerminsEditor: function() {
-                    const container = document.getElementById('inv-termins-list');
-                    if (!container) return;
-                    container.innerHTML = this.termins.map((t, idx) => `
-                        <div class="grid grid-cols-12 gap-2 items-center bg-gray-50 dark:bg-slate-900 p-2.5 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <input type="text" value="${this.escapeAttr(t.label)}" oninput="app.docGen.updateTermin(${idx}, 'label', this.value)" class="col-span-5 px-2.5 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary" placeholder="Nama Tahap">
-                            <div class="col-span-2 relative">
-                                <input type="number" min="0" max="100" value="${t.percent}" oninput="app.docGen.updateTermin(${idx}, 'percent', parseFloat(this.value) || 0)" class="w-full px-2 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none text-center focus:ring-2 focus:ring-primary">
-                            </div>
-                            <select onchange="app.docGen.updateTermin(${idx}, 'status', this.value)" class="col-span-4 px-2 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
-                                <option value="Tagihan Saat Ini" ${t.status === 'Tagihan Saat Ini' ? 'selected' : ''}>Tagihan Ini</option>
-                                <option value="Lunas" ${t.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
-                                <option value="Belum Jatuh Tempo" ${t.status === 'Belum Jatuh Tempo' ? 'selected' : ''}>Berikutnya</option>
-                            </select>
-                            <button type="button" onclick="app.docGen.removeTermin(${idx})" class="col-span-1 text-red-500 hover:text-red-700 text-sm text-center"><i class="fas fa-times"></i></button>
-                        </div>
-                    `).join('');
-                    const totalPct = this.termins.reduce((s, t) => s + (parseFloat(t.percent) || 0), 0);
-                    const note = document.getElementById('inv-termin-percent-note');
-                    if (note) {
-                        note.innerHTML = totalPct === 100
-                            ? `<span class="text-green-600 dark:text-green-400 font-semibold"><i class="fas fa-check-circle mr-1"></i>Total persentase termin pas 100%</span>`
-                            : `<span class="text-amber-600 dark:text-amber-400 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i>Total persentase saat ini ${totalPct}% (disarankan 100%)</span>`;
-                    }
                 },
 
                 addTerminRow: function() {
@@ -3324,7 +4098,32 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         const remaining = parseInt(document.getElementById('rec-remaining')?.value) || 0;
                         const invRef = document.getElementById('rec-inv-ref')?.value || '-';
                         const recDesc = document.getElementById('rec-desc')?.value || '';
+                        const showRecItems = document.getElementById('rec-show-items')?.checked;
+                        const validRecItems = this.items.filter(it => (it.name || '').trim() !== '');
                         const isFullyPaid = remaining === 0 || payType.toLowerCase().includes('lunas');
+
+                        const recItemsTableHtml = (showRecItems && validRecItems.length > 0) ? `
+                            <div class="mt-2.5 border border-slate-200 rounded-lg overflow-hidden">
+                                <table class="w-full text-[10.5px]">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-700 uppercase">
+                                            <th class="py-1.5 px-2 text-center w-8">No</th>
+                                            <th class="py-1.5 px-2 text-left">Produk / Item</th>
+                                            <th class="py-1.5 px-2 text-center w-10">Qty</th>
+                                            <th class="py-1.5 px-2 text-right w-28">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${validRecItems.map((it, i) => `
+                                            <tr class="border-t border-slate-200">
+                                                <td class="py-1.5 px-2 text-center text-slate-500">${i + 1}</td>
+                                                <td class="py-1.5 px-2 font-semibold text-slate-800">${this.escapeHtml(it.name)}</td>
+                                                <td class="py-1.5 px-2 text-center text-slate-700">${it.qty}</td>
+                                                <td class="py-1.5 px-2 text-right font-semibold text-slate-900 whitespace-nowrap">${app.formatRupiah((parseInt(it.qty) || 1) * (parseInt(it.price) || 0))}</td>
+                                            </tr>`).join('')}
+                                    </tbody>
+                                </table>
+                            </div>` : '';
 
                         bodyHtml = `
                             ${this.renderLetterhead('KWITANSI PEMBAYARAN', 'Official Payment Receipt', docNo, docDate)}
@@ -3361,6 +4160,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         <div class="col-span-8 text-slate-800 leading-relaxed">
                                             <p class="font-bold text-slate-900 mb-1">${this.escapeHtml(project)}</p>
                                             <p>${this.escapeHtml(recDesc)}</p>
+                                            ${recItemsTableHtml}
                                         </div>
                                     </div>
 
@@ -3592,14 +4392,15 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         app.showToast(`PDF "${filename}" berhasil diunduh!`);
                     } catch (err) {
                         console.error('PDF Export Error:', err);
-                        app.showToast('Ekspor langsung terkendala, silakan gunakan tombol Cetak A4 -> Simpan sebagai PDF.');
+                        app.showToast('Ekspor PDF gagal, membuka dialog Cetak A4...');
+                        this.printA4();
                     } finally {
                         btn.innerHTML = oriHtml;
                         btn.disabled = false;
                     }
                 },
 
-                // ---------- Arsip Dokumen (LocalStorage) ---------- //
+                // ---------- Arsip Dokumen (Google Drive + Cadangan Lokal) ---------- //
                 getArchives: function() {
                     try {
                         return JSON.parse(localStorage.getItem('zazn_doc_archives') || '[]');
@@ -3611,6 +4412,23 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 updateArchiveBadge: function() {
                     const el = document.getElementById('doc-archive-count');
                     if (el) el.innerText = this.getArchives().length;
+                },
+
+                upsertLocalArchive: function(snap) {
+                    const archives = this.getArchives();
+                    const existingIdx = archives.findIndex(a => a.docNumber === snap.docNumber && a.type === snap.type);
+                    if (existingIdx >= 0) {
+                        snap.id = archives[existingIdx].id;
+                        archives[existingIdx] = { ...archives[existingIdx], ...snap };
+                    } else {
+                        archives.unshift(snap);
+                        const counters = this.getCounters();
+                        counters[this.currentType] = (counters[this.currentType] || 1) + 1;
+                        this.saveCounters(counters);
+                    }
+                    localStorage.setItem('zazn_doc_archives', JSON.stringify(archives));
+                    this.updateArchiveBadge();
+                    return snap;
                 },
 
                 collectState: function() {
@@ -3649,6 +4467,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         recRemaining: val('rec-remaining'),
                         recInvRef: val('rec-inv-ref'),
                         recDesc: val('rec-desc'),
+                        recShowItems: chk('rec-show-items'),
                         spkStartDate: val('spk-start-date'),
                         spkDuration: val('spk-duration'),
                         spkMaxRevisions: val('spk-max-revisions'),
@@ -3664,30 +4483,136 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         signerRole: val('doc-signer-role'),
                         showStamp: chk('doc-show-stamp'),
                         signatureMode: this.signatureMode,
-                        signatureDataUrl: this.signatureDataUrl
+                        signatureDataUrl: this.signatureDataUrl,
+                        driveTargetId: this.getDriveId(),
+                        syncedToDrive: false
                     };
                 },
 
-                saveToArchive: function() {
-                    const archives = this.getArchives();
-                    const snap = this.collectState();
-                    const existingIdx = archives.findIndex(a => a.docNumber === snap.docNumber && a.type === snap.type);
-                    if (existingIdx >= 0) {
-                        archives[existingIdx] = snap;
-                    } else {
-                        archives.unshift(snap);
-                        // Otomatis naikkan counter untuk nomor dokumen berikutnya
-                        const counters = this.getCounters();
-                        counters[this.currentType] = (counters[this.currentType] || 1) + 1;
-                        this.saveCounters(counters);
+                saveToArchive: async function(includePdf = false) {
+                    const driveId = this.getDriveId();
+                    const scriptUrl = this.getScriptUrl();
+                    const btn = document.getElementById(includePdf ? 'btn-save-drive' : 'btn-save-archive');
+                    const oriHtml = btn ? btn.innerHTML : '';
+
+                    if (btn) {
+                        btn.innerHTML = includePdf
+                            ? '<i class="fas fa-spinner fa-spin"></i> Upload ke Drive...'
+                            : '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+                        btn.disabled = true;
                     }
-                    localStorage.setItem('zazn_doc_archives', JSON.stringify(archives));
-                    this.updateArchiveBadge();
-                    app.showToast(`Dokumen ${snap.docNumber} tersimpan ke arsip!`);
+                    this.setDriveStatus('loading', includePdf ? 'Mengunggah PDF & Arsip ke Drive...' : 'Menyimpan Arsip ke Drive...');
+
+                    // Simpan segera ke cache lokal sebagai cadangan aman
+                    const snap = this.upsertLocalArchive(this.collectState());
+
+                    try {
+                        let pdfPayload = null;
+                        if (includePdf) {
+                            try {
+                                pdfPayload = await this.generatePdfBase64();
+                            } catch (pdfErr) {
+                                console.error('PDF Base64 Generation Error:', pdfErr);
+                            }
+                        }
+
+                        const payload = {
+                            action: 'save_doc_archive',
+                            driveId: driveId,
+                            archive: snap,
+                            pdfFilename: pdfPayload ? pdfPayload.filename : '',
+                            pdfBase64: pdfPayload ? pdfPayload.base64 : ''
+                        };
+
+                        const response = await fetch(scriptUrl, {
+                            method: 'POST',
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await response.json();
+
+                        if (result && result.status === 'success' && (result.archive || result.driveId || result.driveFileUrl)) {
+                            const updatedSnap = {
+                                ...snap,
+                                ...(result.archive || {}),
+                                driveTargetId: driveId,
+                                driveFileId: result.driveFileId || snap.driveFileId || '',
+                                driveFileUrl: result.driveFileUrl || snap.driveFileUrl || '',
+                                syncedToDrive: true,
+                                syncedAt: new Date().toISOString()
+                            };
+                            this.upsertLocalArchive(updatedSnap);
+                            this.renderArchiveList();
+                            this.setDriveStatus('synced', 'Tersimpan di Google Drive');
+                            app.showToast(
+                                updatedSnap.driveFileUrl
+                                    ? `Dokumen ${snap.docNumber} & PDF berhasil disimpan ke Google Drive!`
+                                    : `Arsip ${snap.docNumber} berhasil disimpan ke Google Drive!`
+                            );
+                        } else {
+                            this.setDriveStatus('warn', 'Tersimpan Lokal (Setup Script)');
+                            app.showToast(`Arsip ${snap.docNumber} disimpan lokal. Pasang "Kode Apps Script" untuk sinkron ke Drive.`);
+                        }
+                    } catch (err) {
+                        console.error('Save Drive Error:', err);
+                        this.setDriveStatus('warn', 'Tersimpan Lokal (Gagal Drive)');
+                        app.showToast(`Arsip ${snap.docNumber} tersimpan lokal. Gagal mengunggah ke Google Drive.`);
+                    } finally {
+                        if (btn) {
+                            btn.innerHTML = oriHtml;
+                            btn.disabled = false;
+                        }
+                    }
+                },
+
+                uploadArchiveItemToDrive: async function(id) {
+                    const snap = this.getArchives().find(a => a.id === id);
+                    if (!snap) return;
+
+                    const driveId = this.getDriveId();
+                    const scriptUrl = this.getScriptUrl();
+                    this.setDriveStatus('loading', `Mengunggah ${snap.docNumber} ke Drive...`);
+                    app.showToast(`Mengunggah arsip ${snap.docNumber} ke Google Drive...`);
+
+                    try {
+                        const response = await fetch(scriptUrl, {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                action: 'save_doc_archive',
+                                driveId: driveId,
+                                archive: snap
+                            })
+                        });
+                        const result = await response.json();
+                        if (result && result.status === 'success' && (result.archive || result.driveId)) {
+                            const archives = this.getArchives().map(a =>
+                                a.id === id
+                                    ? {
+                                        ...a,
+                                        ...(result.archive || {}),
+                                        driveTargetId: driveId,
+                                        syncedToDrive: true,
+                                        syncedAt: new Date().toISOString()
+                                    }
+                                    : a
+                            );
+                            localStorage.setItem('zazn_doc_archives', JSON.stringify(archives));
+                            this.renderArchiveList();
+                            this.setDriveStatus('synced', 'Tersimpan di Google Drive');
+                            app.showToast(`Arsip ${snap.docNumber} berhasil disinkronkan ke Google Drive!`);
+                        } else {
+                            this.setDriveStatus('warn', 'Perlu Setup Apps Script');
+                            app.showToast('Handler Drive belum aktif di Apps Script. Klik "Kode Apps Script".');
+                        }
+                    } catch (err) {
+                        console.error('Upload Archive Item Error:', err);
+                        this.setDriveStatus('warn', 'Gagal Upload ke Drive');
+                        app.showToast('Gagal mengunggah arsip ke Google Drive.');
+                    }
                 },
 
                 openArchiveModal: function() {
                     this.pendingDeleteArchiveId = null;
+                    this.updateDriveUI();
                     this.renderArchiveList();
                     document.getElementById('doc-archive-modal').classList.remove('hidden');
                 },
@@ -3703,16 +4628,28 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     }
                     list.innerHTML = archives.map(a => `
                         <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300 text-[10px] font-bold uppercase">${labels[a.type] || a.type}</span>
                                     <span class="font-mono font-bold text-xs text-gray-900 dark:text-white">${this.escapeHtml(a.docNumber)}</span>
                                     <span class="text-[11px] text-gray-400">&bull; ${this.formatDateID(a.docDate)}</span>
+                                    ${a.syncedToDrive
+                                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold"><i class="fab fa-google-drive"></i> Drive</span>`
+                                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold"><i class="fas fa-hdd"></i> Lokal</span>`
+                                    }
                                 </div>
-                                <p class="font-bold text-sm text-gray-900 dark:text-white mt-1">${this.escapeHtml(a.projectTitle)}</p>
+                                <p class="font-bold text-sm text-gray-900 dark:text-white mt-1 truncate">${this.escapeHtml(a.projectTitle)}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400">Klien: ${this.escapeHtml(a.clientName)} ${a.clientCompany ? '(' + this.escapeHtml(a.clientCompany) + ')' : ''}</p>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                ${a.driveFileUrl
+                                    ? `<a href="${this.escapeAttr(a.driveFileUrl)}" target="_blank" class="px-2.5 py-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Buka file PDF di Google Drive"><i class="fas fa-file-pdf"></i> PDF Drive</a>`
+                                    : ''
+                                }
+                                ${!a.syncedToDrive
+                                    ? `<button type="button" onclick="app.docGen.uploadArchiveItemToDrive('${a.id}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1" title="Sinkronkan arsip ini ke Google Drive"><i class="fab fa-google-drive"></i> Upload</button>`
+                                    : ''
+                                }
                                 <button type="button" onclick="app.docGen.loadFromArchive('${a.id}')" class="px-3 py-1.5 bg-primary hover:bg-secondary text-white rounded-lg text-xs font-semibold transition"><i class="fas fa-edit mr-1"></i>Muat</button>
                                 ${this.pendingDeleteArchiveId === a.id
                                     ? `<button type="button" onclick="app.docGen.confirmDeleteArchive('${a.id}')" class="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-bold">Yakin Hapus?</button>`
@@ -3731,6 +4668,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const setC = (elId, v) => { const el = document.getElementById(elId); if (el && v !== undefined) el.checked = !!v; };
 
                     this.items = snap.items || this.items;
+                    this.isDefaultSampleItems = false;
                     this.termins = snap.termins || this.termins;
                     this.accessRows = snap.accessRows || this.accessRows;
                     this.signatureMode = snap.signatureMode || 'default';
@@ -3763,6 +4701,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     setV('rec-remaining', snap.recRemaining);
                     setV('rec-inv-ref', snap.recInvRef);
                     setV('rec-desc', snap.recDesc);
+                    if (snap.recShowItems !== undefined) setC('rec-show-items', snap.recShowItems);
                     setV('spk-start-date', snap.spkStartDate);
                     setV('spk-duration', snap.spkDuration);
                     setV('spk-max-revisions', snap.spkMaxRevisions);
@@ -3792,12 +4731,33 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     this.renderArchiveList();
                 },
 
-                confirmDeleteArchive: function(id) {
+                confirmDeleteArchive: async function(id) {
+                    const targetItem = this.getArchives().find(a => a.id === id);
                     const updated = this.getArchives().filter(a => a.id !== id);
                     localStorage.setItem('zazn_doc_archives', JSON.stringify(updated));
                     this.pendingDeleteArchiveId = null;
                     this.updateArchiveBadge();
                     this.renderArchiveList();
+
+                    if (targetItem && targetItem.syncedToDrive) {
+                        try {
+                            await fetch(this.getScriptUrl(), {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    action: 'delete_doc_archive',
+                                    driveId: this.getDriveId(),
+                                    id: targetItem.id,
+                                    docNumber: targetItem.docNumber,
+                                    type: targetItem.type,
+                                    driveFileId: targetItem.driveFileId || ''
+                                })
+                            });
+                            app.showToast('Dokumen dihapus dari arsip & Google Drive!');
+                            return;
+                        } catch (err) {
+                            console.error('Delete Drive Error:', err);
+                        }
+                    }
                     app.showToast('Dokumen dihapus dari arsip.');
                 }
             }
