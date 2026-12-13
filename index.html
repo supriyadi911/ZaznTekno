@@ -553,6 +553,7 @@
                     <button onclick="app.switchAdminTab('products')" id="tab-products" class="pb-3 border-b-2 border-primary font-bold text-primary transition whitespace-nowrap"><i class="fas fa-box mr-1.5"></i>Kelola Produk</button>
                     <button onclick="app.switchAdminTab('documents')" id="tab-documents" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap"><i class="fas fa-file-pdf mr-1.5"></i>Generator Dokumen PDF</button>
                     <button onclick="app.switchAdminTab('settings')" id="tab-settings" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap"><i class="fas fa-cog mr-1.5"></i>Pengaturan Situs</button>
+                    <button onclick="app.switchAdminTab('logs')" id="tab-logs" class="pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition whitespace-nowrap inline-flex items-center gap-1.5"><i class="fas fa-shield-alt"></i>Log Aktivitas <span id="tab-logs-alert-badge" class="hidden bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span></button>
                 </div>
 
                 <!-- ADMIN SECTION: PRODUCTS -->
@@ -831,7 +832,7 @@
                                         <input type="number" id="quo-validity" value="14" min="1" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     </div>
                                     <div class="md:col-span-2">
-                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Catatan & Ketentuan Penawaran</label>
+                                        <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Catatan &amp; Ketentuan Penawaran</label>
                                         <textarea id="quo-notes" rows="3" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">1. Harga sudah termasuk instalasi, deployment awal, dan panduan penggunaan.
 2. Pembayaran dilakukan dengan skema termin sesuai kesepakatan SPK.
 3. Penambahan fitur di luar rincian di atas akan dikenakan penawaran terpisah.</textarea>
@@ -844,7 +845,7 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-700 pb-3">
                                     <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white flex items-center gap-2">
                                         <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold">4</span>
-                                        Skema Termin, Status & Instruksi Pembayaran
+                                        Skema Termin, Status &amp; Instruksi Pembayaran
                                     </h4>
                                     <button type="button" onclick="app.docGen.convertInvoiceToReceipt()" class="text-xs sm:text-sm bg-green-600 hover:bg-green-700 text-white px-3.5 py-1.5 rounded-lg font-semibold transition flex items-center gap-1.5"><i class="fas fa-receipt"></i> Buat Kwitansi dari Invoice Ini</button>
                                 </div>
@@ -884,7 +885,7 @@
 
                                     <!-- Kolom Kanan: Instruksi Pembayaran & QRIS -->
                                     <div class="space-y-4 lg:border-l lg:border-gray-100 dark:lg:border-gray-700 lg:pl-6">
-                                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 block">Instruksi Transfer Bank & QRIS</span>
+                                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 block">Instruksi Transfer Bank &amp; QRIS</span>
                                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             <div>
                                                 <label class="block text-[11px] text-gray-500 mb-1">Nama Bank</label>
@@ -1026,8 +1027,8 @@
                                         <div>
                                             <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Daftar Hasil Pekerjaan Diserahkan (1 item per baris)</label>
                                             <textarea id="bast-deliverables" rows="5" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">Aplikasi Web siap pakai sesuai seluruh ruang lingkup fitur pada SPK
-Full Source Code (Frontend & Backend) dalam bentuk arsip / Git Repository
-Skema Database & File Backup Awal
+Full Source Code (Frontend &amp; Backend) dalam bentuk arsip / Git Repository
+Skema Database &amp; File Backup Awal
 Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         </div>
                                     </div>
@@ -1035,7 +1036,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                     <!-- Tabel Akses Login / Source Code -->
                                     <div class="space-y-3 lg:border-l lg:border-gray-100 dark:lg:border-gray-700 lg:pl-6">
                                         <div class="flex items-center justify-between">
-                                            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Rincian Akses Login & Source Code</span>
+                                            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Rincian Akses Login &amp; Source Code</span>
                                             <button type="button" onclick="app.docGen.addAccessRow()" class="text-xs bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 px-2.5 py-1 rounded-lg font-semibold hover:bg-blue-100 transition">+ Baris Akses</button>
                                         </div>
                                         <div id="bast-access-list" class="space-y-2.5"></div>
@@ -1047,7 +1048,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5 sm:p-6 space-y-4">
                                 <h4 class="font-bold text-sm sm:text-base text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-3 flex items-center gap-2">
                                     <span class="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 text-xs flex items-center justify-center font-extrabold"><i class="fas fa-stamp text-[10px]"></i></span>
-                                    Kop Usaha, Tanda Tangan & Stempel Digital
+                                    Kop Usaha, Tanda Tangan &amp; Stempel Digital
                                 </h4>
                                 
                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -1058,7 +1059,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Tagline Usaha</label>
-                                            <input type="text" id="doc-biz-tagline" value="Digital Product & Software Development Solutions" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                            <input type="text" id="doc-biz-tagline" value="Digital Product &amp; Software Development Solutions" oninput="app.docGen.renderPreview()" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1.5">Nama Penandatangan</label>
@@ -1141,7 +1142,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 <!-- Info & Kontak -->
                                 <div class="space-y-6">
-                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white border-b pb-2 dark:border-gray-700"><i class="fas fa-info-circle text-primary mr-2"></i> Info Umum & Kontak</h3>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white border-b pb-2 dark:border-gray-700"><i class="fas fa-info-circle text-primary mr-2"></i> Info Umum &amp; Kontak</h3>
 
                                     <!-- Pengaturan Logo Situs (URL / Base64) -->
                                     <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-slate-900/60 space-y-3">
@@ -1248,29 +1249,6 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         <input type="text" id="set-wa" placeholder="Contoh: 6281234567890" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none" required>
                                     </div>
 
-                                    <!-- Pengaturan Google Drive Penyimpanan Dokumen & Arsip -->
-                                    <div class="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-900/10 space-y-3">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <label class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                                                <i class="fab fa-google-drive text-emerald-600 mr-1.5"></i>Penyimpanan Google Drive (Dokumen &amp; Arsip)
-                                            </label>
-                                            <button type="button" onclick="app.docGen.openDriveTarget()" class="text-xs text-emerald-700 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1">
-                                                <i class="fas fa-external-link-alt"></i> Buka Drive
-                                            </button>
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">ID Dokumen / Folder Google Drive</label>
-                                            <input type="text" id="set-drive-id" placeholder="18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g" class="w-full px-3 py-2 text-sm font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">URL Web App Google Apps Script (Backend Drive &amp; Sheets)</label>
-                                            <input type="url" id="set-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs font-mono border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary outline-none">
-                                        </div>
-                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
-                                            Seluruh arsip dan file PDF dari Generator Dokumen akan disinkronkan ke Google Drive ID di atas melalui Google Apps Script.
-                                        </p>
-                                    </div>
-
                                     <div class="mt-8">
                                         <div class="flex justify-between items-center border-b pb-2 mb-4 dark:border-gray-700">
                                             <h3 class="text-xl font-bold text-gray-900 dark:text-white"><i class="fas fa-share-alt text-primary mr-2"></i> Sosial Media</h3>
@@ -1301,6 +1279,124 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+
+                <!-- ADMIN SECTION: ACTIVITY & SECURITY LOGS -->
+                <div id="admin-logs-section" class="hidden space-y-6">
+                    <!-- Banner Peringatan Aktivitas Mencurigakan -->
+                    <div id="logs-suspicious-banner" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fas fa-exclamation-triangle text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-800 dark:text-red-300 text-sm sm:text-base">Terdeteksi Aktivitas Mencurigakan!</h4>
+                                <p id="logs-suspicious-msg" class="text-xs sm:text-sm text-red-700 dark:text-red-300/90 mt-0.5">Ada percobaan login gagal berulang atau akses tanpa token sah. Segera tinjau riwayat di bawah ini.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="document.getElementById('logs-severity-filter').value='HIGH'; app.filterActivityLogs();" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition shrink-0">
+                            Tampilkan Hanya Mencurigakan
+                        </button>
+                    </div>
+
+                    <!-- Ringkasan Statistik Keamanan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-primary rounded-full flex justify-center items-center text-xl shrink-0"><i class="fas fa-history"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Total Aktivitas</p>
+                                <h4 class="text-2xl font-bold text-gray-900 dark:text-white" id="log-stat-total">0</h4>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-red-200 dark:border-red-900/60 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full flex justify-center items-center text-xl shrink-0"><i class="fas fa-user-secret"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Mencurigakan (HIGH)</p>
+                                <h4 class="text-2xl font-bold text-red-600 dark:text-red-400" id="log-stat-suspicious">0</h4>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-amber-200 dark:border-amber-900/60 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-full flex justify-center items-center text-xl shrink-0"><i class="fas fa-key"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Login Gagal / Diblokir</p>
+                                <h4 class="text-2xl font-bold text-amber-600 dark:text-amber-400" id="log-stat-failed">0</h4>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full flex justify-center items-center text-xl shrink-0"><i class="fas fa-calendar-day"></i></div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Aktivitas Hari Ini</p>
+                                <h4 class="text-2xl font-bold text-gray-900 dark:text-white" id="log-stat-today">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Filter & Tabel Log -->
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-5 border-b border-gray-200 dark:border-gray-700 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
+                                        <i class="fas fa-shield-alt text-primary"></i> Riwayat Log Aktivitas &amp; Keamanan
+                                    </h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Memantau login berhasil/gagal, percobaan brute-force, akses tanpa token, serta perubahan data admin.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" id="btn-refresh-logs" onclick="app.loadActivityLogs(false)" class="px-3.5 py-2 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 text-primary dark:text-blue-300 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-sync-alt"></i> Muat Ulang
+                                    </button>
+                                    <button type="button" onclick="app.exportActivityLogsCSV()" class="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-file-csv"></i> Ekspor CSV
+                                    </button>
+                                    <button type="button" id="btn-clear-logs" onclick="app.clearActivityLogs()" class="px-3.5 py-2 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                                        <i class="fas fa-trash-alt"></i> Bersihkan Log
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Pencarian & Filter -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="relative">
+                                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                                    <input type="text" id="logs-search-input" oninput="app.filterActivityLogs()" placeholder="Cari username, aksi, keterangan..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                </div>
+                                <select id="logs-severity-filter" onchange="app.filterActivityLogs()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="all">Semua Tingkat Risiko</option>
+                                    <option value="HIGH">Mencurigakan (HIGH)</option>
+                                    <option value="WARNING">Peringatan (WARNING)</option>
+                                    <option value="INFO">Normal (INFO)</option>
+                                </select>
+                                <select id="logs-action-filter" onchange="app.filterActivityLogs()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    <option value="all">Semua Kategori Aksi</option>
+                                    <option value="AUTH">Autentikasi (Login / Logout / Blokir)</option>
+                                    <option value="UNAUTHORIZED">Akses Ditolak (Tanpa Token)</option>
+                                    <option value="PRODUCT">Produk (Simpan / Hapus)</option>
+                                    <option value="SETTINGS">Pengaturan Situs</option>
+                                    <option value="DRIVE">Arsip Dokumen Drive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 dark:bg-slate-700/50 text-gray-600 dark:text-gray-300 text-xs uppercase tracking-wider">
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Waktu (WIB)</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Tingkat</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Pengguna</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Aksi</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Status</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-logs-table-body">
+                                    <tr>
+                                        <td colspan="6" class="p-8 text-center text-sm text-gray-400">Klik tab Log Aktivitas atau Muat Ulang untuk menampilkan riwayat keamanan.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1613,10 +1709,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
         const app = {
             config: {
                 waNumber: '6281234567890', 
-                adminUser: 'supriyadi',
-                adminPass: '291188',
                 driveDocId: '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g',
-                scriptUrl: 'https://script.google.com/macros/s/AKfycbzQAIWn3ftixqnZOiqlhytZD12vZff83HT_zUb6-EhLrcAbxezq67hjyHAqVU-fDs00gw/exec'
+                scriptUrl: 'https://script.google.com/macros/s/AKfycbymP2dzdOPoX1vyCZg2txG_C3SVxXcSJL-54P7uVn_ZcG81AMTdgUJmjJpCpVmCjXjAaA/exec'
             },
             
             defaultSettings: {
@@ -1624,7 +1718,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 splashUrl: 'Gemini_Generated_Gif_23oqku23oqku23oq.gif',
                 splashDuration: 2500,
                 driveDocId: '18c8X9WIQY0Y2wiCcNcLv6d2CTgqHuA9g',
-                scriptUrl: 'https://script.google.com/macros/s/AKfycbzQAIWn3ftixqnZOiqlhytZD12vZff83HT_zUb6-EhLrcAbxezq67hjyHAqVU-fDs00gw/exec',
+                scriptUrl: 'https://script.google.com/macros/s/AKfycbymP2dzdOPoX1vyCZg2txG_C3SVxXcSJL-54P7uVn_ZcG81AMTdgUJmjJpCpVmCjXjAaA/exec',
                 desc: 'Penyedia source code aplikasi, website, dan sistem manajemen terbaik untuk mendukung digitalisasi bisnis Anda.',
                 address: 'Jl. Teknologi No. 123, Jakarta Selatan, 12345',
                 email: 'support@zazntekno.id',
@@ -1641,6 +1735,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
             defaultProducts: [], 
             products: [],
+            activityLogs: [],
+            activityLogStats: { total: 0, suspicious: 0, failedLogins: 0, today: 0 },
+            pendingClearLogs: false,
 
             currentSlide: 0,
             slideInterval: null,
@@ -2184,10 +2281,6 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 document.getElementById('set-address').value = this.settings.address || '';
                 document.getElementById('set-email').value = this.settings.email || '';
                 document.getElementById('set-wa').value = this.settings.wa || '';
-                const driveInput = document.getElementById('set-drive-id');
-                const scriptInput = document.getElementById('set-script-url');
-                if (driveInput) driveInput.value = this.config.driveDocId;
-                if (scriptInput) scriptInput.value = this.config.scriptUrl;
                 document.getElementById('set-howto').value = this.settings.howto || '';
                 document.getElementById('set-terms').value = this.settings.terms || '';
 
@@ -2478,8 +2571,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     logo: (document.getElementById('set-logo')?.value || '').trim(),
                     splashUrl: (document.getElementById('set-splash-url')?.value || this.defaultSettings.splashUrl).trim(),
                     splashDuration: parseInt(document.getElementById('set-splash-duration')?.value) || this.defaultSettings.splashDuration,
-                    driveDocId: (document.getElementById('set-drive-id')?.value || this.defaultSettings.driveDocId).trim(),
-                    scriptUrl: (document.getElementById('set-script-url')?.value || this.config.scriptUrl).trim(),
+                    driveDocId: (this.settings.driveDocId || this.config.driveDocId || this.defaultSettings.driveDocId).trim(),
+                    scriptUrl: (this.config.scriptUrl || this.defaultSettings.scriptUrl).trim(),
                     desc: document.getElementById('set-desc').value,
                     address: document.getElementById('set-address').value,
                     email: document.getElementById('set-email').value,
@@ -2492,8 +2585,16 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...'; btn.disabled = true;
 
                 try {
-                    const response = await fetch(this.config.scriptUrl, { method: 'POST', body: JSON.stringify({ action: 'save_settings', settings: this.settings }) });
+                    const response = await fetch(this.config.scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'save_settings', token: this.getAdminToken(), settings: this.settings })
+                    });
                     const result = await response.json();
+                    if (result.code === 'UNAUTHORIZED') {
+                        this.handleUnauthorized(result.message);
+                        return;
+                    }
                     if(result.status === 'success') {
                         localStorage.setItem('zazn_site_settings', JSON.stringify(this.settings));
                         this.applySiteSettings();
@@ -2547,8 +2648,16 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 btn.innerText = 'Menyimpan...'; btn.disabled = true;
 
                 try {
-                    const response = await fetch(this.config.scriptUrl, { method: 'POST', body: JSON.stringify({ action: 'save', product: newProduct }) });
+                    const response = await fetch(this.config.scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'save', token: this.getAdminToken(), product: newProduct })
+                    });
                     const result = await response.json();
+                    if (result.code === 'UNAUTHORIZED') {
+                        this.handleUnauthorized(result.message);
+                        return;
+                    }
                     if(result.status === 'success') {
                         if (id) this.products[this.products.findIndex(p => p.id === id)] = newProduct;
                         else this.products.unshift(newProduct);
@@ -2556,49 +2665,183 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         this.showToast('Produk tersimpan di Spreadsheet!');
                     } else throw new Error(result.message);
                 } catch (error) {
-                    alert('Gagal menyimpan produk ke Spreadsheet.');
+                    this.showToast('Gagal menyimpan produk ke Spreadsheet.');
                 } finally {
                     btn.innerText = oriBtnText; btn.disabled = false;
                 }
             },
 
             deleteProduct: async function(id) {
-                if (confirm('Yakin ingin menghapus produk ini?')) {
-                    const prev = [...this.products];
-                    this.products = this.products.filter(p => p.id !== id);
-                    this.renderAdminTable(); this.initCarousel(); this.showToast('Menghapus...');
-                    try {
-                        const response = await fetch(this.config.scriptUrl, { method: 'POST', body: JSON.stringify({ action: 'delete', id: id }) });
-                        const result = await response.json();
-                        if(result.status === 'success') this.showToast('Produk dihapus!');
-                        else throw new Error(result.message);
-                    } catch (error) {
-                        this.products = prev; this.renderAdminTable(); this.initCarousel(); alert('Gagal menghapus.');
+                if (this._pendingDeleteProductId !== id) {
+                    this._pendingDeleteProductId = id;
+                    this.showToast('Klik hapus sekali lagi untuk mengonfirmasi.');
+                    clearTimeout(this._pendingDeleteTimer);
+                    this._pendingDeleteTimer = setTimeout(() => { this._pendingDeleteProductId = null; }, 4000);
+                    return;
+                }
+                this._pendingDeleteProductId = null;
+                const prev = [...this.products];
+                this.products = this.products.filter(p => p.id !== id);
+                this.renderAdminTable(); this.initCarousel(); this.showToast('Menghapus...');
+                try {
+                    const response = await fetch(this.config.scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'delete', token: this.getAdminToken(), id: id })
+                    });
+                    const result = await response.json();
+                    if (result.code === 'UNAUTHORIZED') {
+                        this.products = prev; this.renderAdminTable(); this.initCarousel();
+                        this.handleUnauthorized(result.message);
+                        return;
                     }
+                    if(result.status === 'success') this.showToast('Produk dihapus!');
+                    else throw new Error(result.message);
+                } catch (error) {
+                    this.products = prev; this.renderAdminTable(); this.initCarousel(); this.showToast('Gagal menghapus produk.');
                 }
             },
 
             // ================= GENERAL UI UTILS ================= //
+            getActiveScriptUrl: function() {
+                return (this.config.scriptUrl || this.defaultSettings.scriptUrl || this.settings.scriptUrl || '').trim();
+            },
+
+            getAdminToken: function() {
+                return sessionStorage.getItem('admin_token') || '';
+            },
+
+            isAdminAuthenticated: function() {
+                return sessionStorage.getItem('admin_logged') === 'true' && this.getAdminToken().length >= 32;
+            },
+
+            handleUnauthorized: function(message) {
+                sessionStorage.removeItem('admin_logged');
+                sessionStorage.removeItem('admin_token');
+                this.navigate('admin-login');
+                const errorEl = document.getElementById('login-error');
+                if (errorEl) {
+                    errorEl.innerText = message || 'Sesi admin telah berakhir. Silakan login kembali.';
+                    errorEl.classList.remove('hidden');
+                }
+                this.showToast('Sesi berakhir, silakan login ulang.');
+            },
+
             navigate: function(viewId) {
                 document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
                 window.scrollTo(0, 0);
                 if (viewId === 'home') { document.getElementById('view-home').classList.remove('hidden'); this.renderFeatured(); }
                 else if (viewId === 'catalog') { document.getElementById('view-catalog').classList.remove('hidden'); this.renderCatalog(); }
-                else if (viewId === 'admin-login') { sessionStorage.getItem('admin_logged') === 'true' ? this.navigate('admin-dashboard') : document.getElementById('view-admin-login').classList.remove('hidden'); }
-                else if (viewId === 'admin-dashboard') { if (sessionStorage.getItem('admin_logged') !== 'true') return this.navigate('admin-login'); document.getElementById('view-admin-dashboard').classList.remove('hidden'); this.switchAdminTab('products'); this.renderAdminTable(); }
+                else if (viewId === 'admin-login') { this.isAdminAuthenticated() ? this.navigate('admin-dashboard') : document.getElementById('view-admin-login').classList.remove('hidden'); }
+                else if (viewId === 'admin-dashboard') { if (!this.isAdminAuthenticated()) return this.navigate('admin-login'); document.getElementById('view-admin-dashboard').classList.remove('hidden'); this.switchAdminTab('products'); this.renderAdminTable(); this.loadActivityLogs(true); }
                 else { document.getElementById('view-' + viewId).classList.remove('hidden'); }
             },
 
-            handleLogin: function(e) {
-                e.preventDefault();
-                if (document.getElementById('admin-username').value === this.config.adminUser && document.getElementById('admin-password').value === this.config.adminPass) {
-                    sessionStorage.setItem('admin_logged', 'true');
-                    document.getElementById('admin-username').value = ''; document.getElementById('admin-password').value = ''; document.getElementById('login-error').classList.add('hidden');
-                    this.navigate('admin-dashboard');
-                } else document.getElementById('login-error').classList.remove('hidden');
+            verifyLoginOnUrl_: async function(url, username, password) {
+                // Login eksklusif via POST (Content-Type text/plain bebas CORS preflight & tidak mengekspos password di URL)
+                const resPost = await fetch(url, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'login',
+                        username: username,
+                        password: password
+                    })
+                });
+                const rawPost = await resPost.text();
+                const parsedPost = JSON.parse(rawPost);
+                if (parsedPost && typeof parsedPost.authenticated === 'boolean') {
+                    return parsedPost;
+                }
+                throw new Error('INVALID_RESPONSE');
             },
 
-            logoutAdmin: function() { sessionStorage.removeItem('admin_logged'); this.navigate('home'); this.showToast('Logout Berhasil'); },
+            handleLogin: async function(e) {
+                e.preventDefault();
+                const usernameInput = document.getElementById('admin-username');
+                const passwordInput = document.getElementById('admin-password');
+                const errorEl = document.getElementById('login-error');
+                const btn = e.target.querySelector('button[type="submit"]');
+                const oriBtnText = btn.innerHTML;
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                // Prioritaskan URL Web App terbaru agar tidak terhalang URL lama di localStorage
+                const candidateUrls = [];
+                [this.defaultSettings.scriptUrl, this.config.scriptUrl, this.settings.scriptUrl].forEach(u => {
+                    const cleanUrl = (u || '').trim();
+                    if (cleanUrl && !candidateUrls.includes(cleanUrl)) {
+                        candidateUrls.push(cleanUrl);
+                    }
+                });
+
+                errorEl.classList.add('hidden');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memverifikasi...';
+                btn.disabled = true;
+
+                try {
+                    let result = null;
+                    let lastError = null;
+
+                    for (let i = 0; i < candidateUrls.length; i++) {
+                        try {
+                            result = await this.verifyLoginOnUrl_(candidateUrls[i], username, password);
+                            if (result) {
+                                // Pastikan URL yang berhasil dipakai untuk login langsung digunakan di seluruh fitur admin
+                                this.config.scriptUrl = candidateUrls[i];
+                                this.settings.scriptUrl = candidateUrls[i];
+                                localStorage.setItem('zazn_site_settings', JSON.stringify(this.settings));
+                                break;
+                            }
+                        } catch (urlErr) {
+                            lastError = urlErr;
+                        }
+                    }
+
+                    if (!result) {
+                        throw lastError || new Error('FETCH_FAILED');
+                    }
+
+                    if (result.status === 'success' && result.authenticated === true && result.token) {
+                        sessionStorage.setItem('admin_logged', 'true');
+                        sessionStorage.setItem('admin_token', result.token);
+                        usernameInput.value = '';
+                        passwordInput.value = '';
+                        errorEl.classList.add('hidden');
+                        this.navigate('admin-dashboard');
+                    } else {
+                        errorEl.innerText = result.message || 'Username atau Password salah!';
+                        errorEl.classList.remove('hidden');
+                    }
+                } catch (err) {
+                    console.warn('Login request gagal:', err && err.message ? err.message : err);
+                    if (err && err.message === 'INVALID_RESPONSE') {
+                        errorEl.innerText = 'Respon server tidak sesuai. Pastikan Code.gs terbaru sudah disimpan lalu di-deploy (Manage Deployments → New version).';
+                    } else {
+                        errorEl.innerText = 'Gagal terhubung ke Google Apps Script. Pastikan "Execute as: Me" dan "Who has access: Anyone" pada deployment Web App.';
+                    }
+                    errorEl.classList.remove('hidden');
+                } finally {
+                    btn.innerHTML = oriBtnText;
+                    btn.disabled = false;
+                }
+            },
+
+            logoutAdmin: function() {
+                const token = this.getAdminToken();
+                if (token && this.config.scriptUrl) {
+                    fetch(this.config.scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'logout', token: token })
+                    }).catch(() => {});
+                }
+                sessionStorage.removeItem('admin_logged');
+                sessionStorage.removeItem('admin_token');
+                this.navigate('home');
+                this.showToast('Logout Berhasil');
+            },
             togglePassword: function() { const i=document.getElementById('admin-password'), c=document.getElementById('eye-icon'); i.type = i.type==='password'?'text':'password'; c.className = i.type==='password'?'fas fa-eye absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer':'fas fa-eye-slash absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer'; },
             
             openAdminModal: function(id = null) {
@@ -2618,14 +2861,16 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 const tabs = {
                     products: { btn: document.getElementById('tab-products'), sec: document.getElementById('admin-products-section') },
                     documents: { btn: document.getElementById('tab-documents'), sec: document.getElementById('admin-documents-section') },
-                    settings: { btn: document.getElementById('tab-settings'), sec: document.getElementById('admin-settings-section') }
+                    settings: { btn: document.getElementById('tab-settings'), sec: document.getElementById('admin-settings-section') },
+                    logs: { btn: document.getElementById('tab-logs'), sec: document.getElementById('admin-logs-section') }
                 };
                 Object.keys(tabs).forEach(key => {
                     const isActive = key === tab;
                     if (tabs[key].btn) {
+                        const extraFlex = key === 'logs' ? ' inline-flex items-center gap-1.5' : '';
                         tabs[key].btn.className = isActive
-                            ? "pb-3 border-b-2 border-primary font-bold text-primary whitespace-nowrap transition"
-                            : "pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 whitespace-nowrap transition";
+                            ? "pb-3 border-b-2 border-primary font-bold text-primary whitespace-nowrap transition" + extraFlex
+                            : "pb-3 border-b-2 border-transparent font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 whitespace-nowrap transition" + extraFlex;
                     }
                     if (tabs[key].sec) {
                         if (isActive) tabs[key].sec.classList.remove('hidden');
@@ -2639,6 +2884,273 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     this.docGen.renderPreview();
                     if (!this.docGen.hasSyncedDrive) {
                         this.docGen.syncFromDrive(true);
+                    }
+                } else if (tab === 'logs') {
+                    this.loadActivityLogs(false);
+                }
+            },
+
+            // ================= LOG AKTIVITAS & KEAMANAN ADMIN ================= //
+            loadActivityLogs: async function(silent = false) {
+                if (!this.isAdminAuthenticated()) return;
+                const scriptUrl = this.getActiveScriptUrl();
+                if (!scriptUrl) return;
+
+                const btn = document.getElementById('btn-refresh-logs');
+                const tbody = document.getElementById('admin-logs-table-body');
+                const oriBtnHtml = btn ? btn.innerHTML : '';
+
+                if (!silent) {
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+                        btn.disabled = true;
+                    }
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-spinner fa-spin mr-2 text-primary"></i>Mengambil log aktivitas dari server...</td></tr>`;
+                    }
+                }
+
+                try {
+                    const token = this.getAdminToken();
+                    let result = null;
+
+                    // 1. Utamakan metode POST (bebas cache & token tidak tampil di URL)
+                    try {
+                        const resPost = await fetch(scriptUrl, {
+                            method: 'POST',
+                            redirect: 'follow',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'get_activity_logs', token: token })
+                        });
+                        result = JSON.parse(await resPost.text());
+                    } catch (postErr) {
+                        result = null;
+                    }
+
+                    // 2. Fallback ke GET (+ cache-buster) jika backend masih memakai versi GET-only
+                    if (!result || (result.code !== 'UNAUTHORIZED' && !(result.status === 'success' && Array.isArray(result.logs)))) {
+                        try {
+                            const sep = scriptUrl.includes('?') ? '&' : '?';
+                            const url = `${scriptUrl}${sep}action=get_activity_logs&token=${encodeURIComponent(token)}&_t=${Date.now()}`;
+                            const resGet = await fetch(url, { redirect: 'follow' });
+                            const parsedGet = JSON.parse(await resGet.text());
+                            if (parsedGet && (parsedGet.code === 'UNAUTHORIZED' || (parsedGet.status === 'success' && Array.isArray(parsedGet.logs)) || !result)) {
+                                result = parsedGet;
+                            }
+                        } catch (getErr) {
+                            // Pertahankan result sebelumnya jika ada
+                        }
+                    }
+
+                    if (result && result.code === 'UNAUTHORIZED') {
+                        this.handleUnauthorized(result.message);
+                        return;
+                    }
+
+                    if (result && result.status === 'success' && Array.isArray(result.logs)) {
+                        this.activityLogs = result.logs;
+                        this.activityLogStats = result.stats || {
+                            total: result.logs.length,
+                            suspicious: result.logs.filter(l => l.severity === 'HIGH' || l.status === 'MENCURIGAKAN').length,
+                            failedLogins: result.logs.filter(l => l.action === 'LOGIN_BLOCKED' || (l.action === 'LOGIN' && l.status !== 'SUKSES')).length,
+                            today: 0
+                        };
+                        this.updateActivityLogsSummary();
+                        this.filterActivityLogs();
+                        if (!silent) this.showToast(`Log aktivitas diperbarui (${this.activityLogs.length} catatan terbaru).`);
+                    } else if (!silent && tbody) {
+                        const esc = (s) => this.docGen.escapeHtml(s);
+                        let diagMsg = 'Endpoint Log Aktivitas belum aktif pada URL Web App ini. Pastikan Anda mengedit deployment yang sama (<strong>Deploy → Manage deployments → Edit → New version → Deploy</strong>), bukan membuat URL baru.';
+                        if (result && result.status === 'error' && result.message && !String(result.message).includes('Action tidak dikenali')) {
+                            diagMsg = `Error dari Apps Script: ${esc(result.message)}`;
+                        }
+                        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs sm:text-sm text-amber-700 dark:text-amber-400 space-y-1">
+                            <div>${diagMsg}</div>
+                            <div class="text-[11px] text-gray-500 dark:text-gray-400 font-mono break-all">URL aktif: ${esc(scriptUrl)}</div>
+                        </td></tr>`;
+                    }
+                } catch (err) {
+                    console.error('Load Activity Logs Error:', err);
+                    if (!silent && tbody) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-red-500">Gagal memuat log aktivitas. Periksa koneksi atau deployment Google Apps Script.</td></tr>`;
+                    }
+                } finally {
+                    if (!silent && btn) {
+                        btn.innerHTML = oriBtnHtml;
+                        btn.disabled = false;
+                    }
+                }
+            },
+
+            updateActivityLogsSummary: function() {
+                const s = this.activityLogStats || { total: 0, suspicious: 0, failedLogins: 0, today: 0 };
+                const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+                setTxt('log-stat-total', s.total || 0);
+                setTxt('log-stat-suspicious', s.suspicious || 0);
+                setTxt('log-stat-failed', s.failedLogins || 0);
+                setTxt('log-stat-today', s.today || 0);
+
+                // Tampilkan lencana merah di tab Log Aktivitas jika ada aktivitas mencurigakan
+                const badge = document.getElementById('tab-logs-alert-badge');
+                const banner = document.getElementById('logs-suspicious-banner');
+                const bannerMsg = document.getElementById('logs-suspicious-msg');
+
+                if (s.suspicious > 0) {
+                    if (badge) {
+                        badge.innerText = s.suspicious > 99 ? '99+' : String(s.suspicious);
+                        badge.classList.remove('hidden');
+                    }
+                    if (banner) banner.classList.remove('hidden');
+                    const latestSuspicious = this.activityLogs.find(l => l.severity === 'HIGH' || l.status === 'MENCURIGAKAN');
+                    if (bannerMsg && latestSuspicious) {
+                        bannerMsg.innerText = `Tercatat ${s.suspicious} kejadian mencurigakan. Terakhir pada ${latestSuspicious.timestamp} (${latestSuspicious.username}): ${latestSuspicious.detail}`;
+                    }
+                } else {
+                    if (badge) badge.classList.add('hidden');
+                    if (banner) banner.classList.add('hidden');
+                }
+            },
+
+            filterActivityLogs: function() {
+                const query = (document.getElementById('logs-search-input')?.value || '').toLowerCase().trim();
+                const sevFilter = document.getElementById('logs-severity-filter')?.value || 'all';
+                const actFilter = document.getElementById('logs-action-filter')?.value || 'all';
+
+                const filtered = this.activityLogs.filter(item => {
+                    const matchQuery = !query ||
+                        String(item.username || '').toLowerCase().includes(query) ||
+                        String(item.action || '').toLowerCase().includes(query) ||
+                        String(item.status || '').toLowerCase().includes(query) ||
+                        String(item.detail || '').toLowerCase().includes(query) ||
+                        String(item.timestamp || '').toLowerCase().includes(query);
+
+                    const matchSev = sevFilter === 'all' || String(item.severity || 'INFO').toUpperCase() === sevFilter;
+
+                    let matchAct = true;
+                    const act = String(item.action || '').toUpperCase();
+                    if (actFilter === 'AUTH') matchAct = act === 'LOGIN' || act === 'LOGOUT' || act === 'LOGIN_BLOCKED';
+                    else if (actFilter === 'UNAUTHORIZED') matchAct = act === 'UNAUTHORIZED_ACCESS';
+                    else if (actFilter === 'PRODUCT') matchAct = act === 'SAVE_PRODUCT' || act === 'DELETE_PRODUCT';
+                    else if (actFilter === 'SETTINGS') matchAct = act === 'SAVE_SETTINGS';
+                    else if (actFilter === 'DRIVE') matchAct = act === 'SAVE_DOC_ARCHIVE' || act === 'DELETE_DOC_ARCHIVE';
+
+                    return matchQuery && matchSev && matchAct;
+                });
+
+                this.renderActivityLogs(filtered);
+            },
+
+            renderActivityLogs: function(list) {
+                const tbody = document.getElementById('admin-logs-table-body');
+                if (!tbody) return;
+
+                if (!list || list.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-check-circle text-emerald-500 mr-1.5"></i>Tidak ada catatan log yang sesuai dengan filter.</td></tr>`;
+                    return;
+                }
+
+                const esc = (str) => this.docGen.escapeHtml(str);
+
+                tbody.innerHTML = list.map(log => {
+                    const sev = String(log.severity || 'INFO').toUpperCase();
+                    let rowBg = 'hover:bg-gray-50 dark:hover:bg-slate-700/40';
+                    let sevBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"><i class="fas fa-info-circle"></i> INFO</span>';
+
+                    if (sev === 'HIGH') {
+                        rowBg = 'bg-red-50/70 dark:bg-red-950/30 hover:bg-red-100/70 dark:hover:bg-red-900/30';
+                        sevBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white"><i class="fas fa-exclamation-triangle"></i> HIGH</span>';
+                    } else if (sev === 'WARNING') {
+                        rowBg = 'bg-amber-50/50 dark:bg-amber-950/20 hover:bg-amber-100/50 dark:hover:bg-amber-900/20';
+                        sevBadge = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"><i class="fas fa-exclamation-circle"></i> WARNING</span>';
+                    }
+
+                    const statusUpper = String(log.status || '').toUpperCase();
+                    let statusClass = 'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-gray-300';
+                    if (statusUpper === 'SUKSES') statusClass = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
+                    else if (statusUpper === 'MENCURIGAKAN' || statusUpper === 'DITOLAK') statusClass = 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
+                    else if (statusUpper === 'GAGAL') statusClass = 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
+
+                    return `
+                        <tr class="border-b dark:border-gray-700 transition ${rowBg}">
+                            <td class="p-3.5 text-xs font-mono text-gray-600 dark:text-gray-300 whitespace-nowrap">${esc(log.timestamp)}</td>
+                            <td class="p-3.5 whitespace-nowrap">${sevBadge}</td>
+                            <td class="p-3.5 text-xs sm:text-sm font-semibold text-gray-900 dark:text-white whitespace-nowrap">${esc(log.username)}</td>
+                            <td class="p-3.5 text-xs font-mono font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">${esc(log.action)}</td>
+                            <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${statusClass}">${esc(log.status)}</span></td>
+                            <td class="p-3.5 text-xs text-gray-700 dark:text-gray-300 min-w-[240px]">${esc(log.detail)}</td>
+                        </tr>`;
+                }).join('');
+            },
+
+            exportActivityLogsCSV: function() {
+                if (!this.activityLogs || this.activityLogs.length === 0) {
+                    this.showToast('Belum ada data log untuk diekspor.');
+                    return;
+                }
+                const csvEsc = (val) => '"' + String(val || '').replace(/"/g, '""') + '"';
+                const rows = [['Timestamp (WIB)', 'Tingkat', 'Pengguna', 'Aksi', 'Status', 'Keterangan']];
+                this.activityLogs.forEach(l => {
+                    rows.push([l.timestamp, l.severity, l.username, l.action, l.status, l.detail]);
+                });
+                const csvContent = '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `LogAktivitas_ZaznTekno_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Log aktivitas berhasil diunduh (CSV)!');
+            },
+
+            clearActivityLogs: async function() {
+                const btn = document.getElementById('btn-clear-logs');
+                if (!this.pendingClearLogs) {
+                    this.pendingClearLogs = true;
+                    if (btn) btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Klik Lagi untuk Hapus';
+                    this.showToast('Klik "Bersihkan Log" sekali lagi dalam 4 detik untuk mengonfirmasi.');
+                    clearTimeout(this._clearLogsTimer);
+                    this._clearLogsTimer = setTimeout(() => {
+                        this.pendingClearLogs = false;
+                        if (btn) btn.innerHTML = '<i class="fas fa-trash-alt"></i> Bersihkan Log';
+                    }, 4000);
+                    return;
+                }
+
+                this.pendingClearLogs = false;
+                clearTimeout(this._clearLogsTimer);
+                if (btn) {
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Membersihkan...';
+                    btn.disabled = true;
+                }
+
+                try {
+                    const scriptUrl = this.getActiveScriptUrl();
+                    const response = await fetch(scriptUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'clear_activity_logs', token: this.getAdminToken() })
+                    });
+                    const result = await response.json();
+                    if (result && result.code === 'UNAUTHORIZED') {
+                        this.handleUnauthorized(result.message);
+                        return;
+                    }
+                    if (result && result.status === 'success') {
+                        this.showToast('Log aktivitas berhasil dibersihkan.');
+                        await this.loadActivityLogs(false);
+                    } else {
+                        this.showToast(result.message || 'Gagal membersihkan log.');
+                    }
+                } catch (err) {
+                    console.error('Clear Logs Error:', err);
+                    this.showToast('Gagal menghubungi server saat membersihkan log.');
+                } finally {
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-trash-alt"></i> Bersihkan Log';
+                        btn.disabled = false;
                     }
                 }
             },
@@ -2715,7 +3227,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 },
 
                 getScriptUrl: function() {
-                    return (app.settings.scriptUrl || app.config.scriptUrl || '').trim();
+                    return app.getActiveScriptUrl();
                 },
 
                 updateDriveUI: function() {
@@ -2970,9 +3482,14 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                     try {
                         const sep = scriptUrl.includes('?') ? '&' : '?';
-                        const url = `${scriptUrl}${sep}action=get_doc_archives&driveId=${encodeURIComponent(driveId)}`;
+                        const url = `${scriptUrl}${sep}action=get_doc_archives&token=${encodeURIComponent(app.getAdminToken())}`;
                         const res = await fetch(url);
                         const result = await res.json();
+
+                        if (result && result.code === 'UNAUTHORIZED') {
+                            app.handleUnauthorized(result.message);
+                            return;
+                        }
 
                         if (result && result.status === 'success' && Array.isArray(result.archives)) {
                             const localArchives = this.getArchives();
@@ -4518,7 +5035,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                         const payload = {
                             action: 'save_doc_archive',
-                            driveId: driveId,
+                            token: app.getAdminToken(),
                             archive: snap,
                             pdfFilename: pdfPayload ? pdfPayload.filename : '',
                             pdfBase64: pdfPayload ? pdfPayload.base64 : ''
@@ -4526,9 +5043,15 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                         const response = await fetch(scriptUrl, {
                             method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify(payload)
                         });
                         const result = await response.json();
+
+                        if (result && result.code === 'UNAUTHORIZED') {
+                            app.handleUnauthorized(result.message);
+                            return;
+                        }
 
                         if (result && result.status === 'success' && (result.archive || result.driveId || result.driveFileUrl)) {
                             const updatedSnap = {
@@ -4576,13 +5099,18 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     try {
                         const response = await fetch(scriptUrl, {
                             method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify({
                                 action: 'save_doc_archive',
-                                driveId: driveId,
+                                token: app.getAdminToken(),
                                 archive: snap
                             })
                         });
                         const result = await response.json();
+                        if (result && result.code === 'UNAUTHORIZED') {
+                            app.handleUnauthorized(result.message);
+                            return;
+                        }
                         if (result && result.status === 'success' && (result.archive || result.driveId)) {
                             const archives = this.getArchives().map(a =>
                                 a.id === id
@@ -4741,17 +5269,22 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
                     if (targetItem && targetItem.syncedToDrive) {
                         try {
-                            await fetch(this.getScriptUrl(), {
+                            const delRes = await fetch(this.getScriptUrl(), {
                                 method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                                 body: JSON.stringify({
                                     action: 'delete_doc_archive',
-                                    driveId: this.getDriveId(),
+                                    token: app.getAdminToken(),
                                     id: targetItem.id,
                                     docNumber: targetItem.docNumber,
-                                    type: targetItem.type,
-                                    driveFileId: targetItem.driveFileId || ''
+                                    type: targetItem.type
                                 })
                             });
+                            const delJson = await delRes.json();
+                            if (delJson && delJson.code === 'UNAUTHORIZED') {
+                                app.handleUnauthorized(delJson.message);
+                                return;
+                            }
                             app.showToast('Dokumen dihapus dari arsip & Google Drive!');
                             return;
                         } catch (err) {
