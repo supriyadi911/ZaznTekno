@@ -1523,7 +1523,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div class="relative">
                                     <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                                    <input type="text" id="logs-search-input" oninput="app.filterActivityLogs()" placeholder="Cari username, aksi, keterangan..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
+                                    <input type="text" id="logs-search-input" oninput="app.filterActivityLogs()" placeholder="Cari username, perangkat, lokasi, aksi..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                 </div>
                                 <select id="logs-severity-filter" onchange="app.filterActivityLogs()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary">
                                     <option value="all">Semua Tingkat Risiko</option>
@@ -1549,6 +1549,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                         <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Waktu (WIB)</th>
                                         <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Tingkat</th>
                                         <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Pengguna</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Perangkat</th>
+                                        <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Lokasi Device</th>
                                         <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Aksi</th>
                                         <th class="p-3.5 border-b dark:border-gray-700 whitespace-nowrap">Status</th>
                                         <th class="p-3.5 border-b dark:border-gray-700">Keterangan</th>
@@ -1556,7 +1558,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                 </thead>
                                 <tbody id="admin-logs-table-body">
                                     <tr>
-                                        <td colspan="6" class="p-8 text-center text-sm text-gray-400">Klik tab Log Aktivitas atau Muat Ulang untuk menampilkan riwayat keamanan.</td>
+                                        <td colspan="8" class="p-8 text-center text-sm text-gray-400">Klik tab Log Aktivitas atau Muat Ulang untuk menampilkan riwayat keamanan.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -1932,6 +1934,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             activityLogs: [],
             activityLogStats: { total: 0, suspicious: 0, failedLogins: 0, today: 0 },
             pendingClearLogs: false,
+            clientLocation: '',
+            _locationPromise: null,
 
             currentSlide: 0,
             slideInterval: null,
@@ -2001,6 +2005,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
             init: async function() {
                 this.loadSiteSettings();
+                this.resolveDeviceLocation();
                 this.splashUploadedDataUrl = await this.splashDB.get('splash_gif');
                 this.applySplashMedia();
                 this.applySiteSettings();
@@ -2917,7 +2922,12 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const response = await fetch(this.config.scriptUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'save_settings', token: this.getAdminToken(), settings: this.settings })
+                        body: JSON.stringify({
+                            action: 'save_settings',
+                            token: this.getAdminToken(),
+                            settings: this.settings,
+                            clientMeta: this.getClientMeta()
+                        })
                     });
                     const result = await response.json();
                     if (result.code === 'UNAUTHORIZED') {
@@ -2980,7 +2990,12 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const response = await fetch(this.config.scriptUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'save', token: this.getAdminToken(), product: newProduct })
+                        body: JSON.stringify({
+                            action: 'save',
+                            token: this.getAdminToken(),
+                            product: newProduct,
+                            clientMeta: this.getClientMeta()
+                        })
                     });
                     const result = await response.json();
                     if (result.code === 'UNAUTHORIZED') {
@@ -3016,7 +3031,12 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const response = await fetch(this.config.scriptUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'delete', token: this.getAdminToken(), id: id })
+                        body: JSON.stringify({
+                            action: 'delete',
+                            token: this.getAdminToken(),
+                            id: id,
+                            clientMeta: this.getClientMeta()
+                        })
                     });
                     const result = await response.json();
                     if (result.code === 'UNAUTHORIZED') {
@@ -3032,6 +3052,130 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             },
 
             // ================= GENERAL UI UTILS ================= //
+            getDeviceInfo: function() {
+                const ua = navigator.userAgent || '';
+                let deviceType = 'Desktop';
+                if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) {
+                    deviceType = 'Tablet';
+                } else if (/Mobile|iPhone|iPod|Android.*Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+                    deviceType = 'Mobile';
+                }
+
+                let os = 'OS Lain';
+                if (/Windows NT 10\.0/i.test(ua)) os = 'Windows 10/11';
+                else if (/Windows/i.test(ua)) os = 'Windows';
+                else if (/Android/i.test(ua)) {
+                    const m = ua.match(/Android\s([\d.]+)/i);
+                    os = m ? `Android ${m[1]}` : 'Android';
+                } else if (/iPhone|iPad|iPod/i.test(ua)) {
+                    const m = ua.match(/OS\s([\d_]+)/i);
+                    os = m ? `iOS ${m[1].replace(/_/g, '.')}` : 'iOS';
+                } else if (/Mac OS X/i.test(ua)) os = 'macOS';
+                else if (/CrOS/i.test(ua)) os = 'ChromeOS';
+                else if (/Linux/i.test(ua)) os = 'Linux';
+
+                let browser = 'Browser';
+                if (/Edg\//i.test(ua)) browser = 'Edge';
+                else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+                else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Internet';
+                else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+                else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+                else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+
+                const res = (window.screen && window.screen.width && window.screen.height)
+                    ? ` (${window.screen.width}x${window.screen.height})`
+                    : '';
+
+                return `${deviceType} • ${os} • ${browser}${res}`;
+            },
+
+            getFallbackTimezoneLocation_: function() {
+                try {
+                    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                    const lang = navigator.language || '';
+                    if (tz) return `Zona: ${tz}${lang ? ' (' + lang + ')' : ''}`;
+                } catch (e) {}
+                return 'Tidak terdeteksi';
+            },
+
+            resolveDeviceLocation: function() {
+                if (this.clientLocation) return Promise.resolve(this.clientLocation);
+                try {
+                    const cached = sessionStorage.getItem('zazn_client_location');
+                    if (cached) {
+                        this.clientLocation = cached;
+                        return Promise.resolve(cached);
+                    }
+                } catch (e) {}
+
+                if (this._locationPromise) return this._locationPromise;
+
+                const fetchWithTimeout = async (url, ms = 2500) => {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), ms);
+                    try {
+                        const res = await fetch(url, { signal: ctrl.signal });
+                        if (!res.ok) throw new Error('HTTP_' + res.status);
+                        return await res.json();
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                };
+
+                const providers = [
+                    {
+                        url: 'https://ipwho.is/',
+                        parse: (d) => {
+                            if (!d || d.success === false) return '';
+                            const parts = [d.city, d.region, d.country_code || d.country].filter(Boolean);
+                            return parts.length ? `${parts.join(', ')}${d.ip ? ' (IP: ' + d.ip + ')' : ''}` : '';
+                        }
+                    },
+                    {
+                        url: 'https://get.geojs.io/v1/ip/geo.json',
+                        parse: (d) => {
+                            if (!d) return '';
+                            const parts = [d.city, d.region, d.country_code || d.country].filter(Boolean);
+                            return parts.length ? `${parts.join(', ')}${d.ip ? ' (IP: ' + d.ip + ')' : ''}` : '';
+                        }
+                    },
+                    {
+                        url: 'https://ipapi.co/json/',
+                        parse: (d) => {
+                            if (!d || d.error) return '';
+                            const parts = [d.city, d.region, d.country_code || d.country_name].filter(Boolean);
+                            return parts.length ? `${parts.join(', ')}${d.ip ? ' (IP: ' + d.ip + ')' : ''}` : '';
+                        }
+                    }
+                ];
+
+                this._locationPromise = (async () => {
+                    for (let i = 0; i < providers.length; i++) {
+                        try {
+                            const data = await fetchWithTimeout(providers[i].url, 2500);
+                            const loc = providers[i].parse(data);
+                            if (loc) {
+                                this.clientLocation = loc;
+                                try { sessionStorage.setItem('zazn_client_location', loc); } catch (e) {}
+                                return loc;
+                            }
+                        } catch (ignoreErr) {}
+                    }
+                    const fallback = this.getFallbackTimezoneLocation_();
+                    this.clientLocation = fallback;
+                    return fallback;
+                })();
+
+                return this._locationPromise;
+            },
+
+            getClientMeta: function() {
+                return {
+                    device: this.getDeviceInfo(),
+                    location: this.clientLocation || this.getFallbackTimezoneLocation_()
+                };
+            },
+
             getActiveScriptUrl: function() {
                 return (this.config.scriptUrl || this.defaultSettings.scriptUrl || this.settings.scriptUrl || '').trim();
             },
@@ -3075,7 +3219,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     body: JSON.stringify({
                         action: 'login',
                         username: username,
-                        password: password
+                        password: password,
+                        clientMeta: this.getClientMeta()
                     })
                 });
                 const rawPost = await resPost.text();
@@ -3108,6 +3253,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 errorEl.classList.add('hidden');
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memverifikasi...';
                 btn.disabled = true;
+
+                // Tunggu sejenak (maks 1,5 detik) agar lokasi device terisi sebelum log login dicatat
+                if (!this.clientLocation) {
+                    await Promise.race([this.resolveDeviceLocation(), new Promise(r => setTimeout(r, 1500))]);
+                }
 
                 try {
                     let result = null;
@@ -3163,7 +3313,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     fetch(this.config.scriptUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'logout', token: token })
+                        body: JSON.stringify({
+                            action: 'logout',
+                            token: token,
+                            clientMeta: this.getClientMeta()
+                        })
                     }).catch(() => {});
                 }
                 sessionStorage.removeItem('admin_logged');
@@ -3235,12 +3389,13 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         btn.disabled = true;
                     }
                     if (tbody) {
-                        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-spinner fa-spin mr-2 text-primary"></i>Mengambil log aktivitas dari server...</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-spinner fa-spin mr-2 text-primary"></i>Mengambil log aktivitas dari server...</td></tr>`;
                     }
                 }
 
                 try {
                     const token = this.getAdminToken();
+                    const clientMeta = this.getClientMeta();
                     let result = null;
 
                     // 1. Utamakan metode POST (bebas cache & token tidak tampil di URL)
@@ -3249,7 +3404,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             method: 'POST',
                             redirect: 'follow',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ action: 'get_activity_logs', token: token })
+                            body: JSON.stringify({ action: 'get_activity_logs', token: token, clientMeta: clientMeta })
                         });
                         result = JSON.parse(await resPost.text());
                     } catch (postErr) {
@@ -3260,7 +3415,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     if (!result || (result.code !== 'UNAUTHORIZED' && !(result.status === 'success' && Array.isArray(result.logs)))) {
                         try {
                             const sep = scriptUrl.includes('?') ? '&' : '?';
-                            const url = `${scriptUrl}${sep}action=get_activity_logs&token=${encodeURIComponent(token)}&_t=${Date.now()}`;
+                            const url = `${scriptUrl}${sep}action=get_activity_logs&token=${encodeURIComponent(token)}&device=${encodeURIComponent(clientMeta.device)}&location=${encodeURIComponent(clientMeta.location)}&_t=${Date.now()}`;
                             const resGet = await fetch(url, { redirect: 'follow' });
                             const parsedGet = JSON.parse(await resGet.text());
                             if (parsedGet && (parsedGet.code === 'UNAUTHORIZED' || (parsedGet.status === 'success' && Array.isArray(parsedGet.logs)) || !result)) {
@@ -3293,7 +3448,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         if (result && result.status === 'error' && result.message && !String(result.message).includes('Action tidak dikenali')) {
                             diagMsg = `Error dari Apps Script: ${esc(result.message)}`;
                         }
-                        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs sm:text-sm text-amber-700 dark:text-amber-400 space-y-1">
+                        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs sm:text-sm text-amber-700 dark:text-amber-400 space-y-1">
                             <div>${diagMsg}</div>
                             <div class="text-[11px] text-gray-500 dark:text-gray-400 font-mono break-all">URL aktif: ${esc(scriptUrl)}</div>
                         </td></tr>`;
@@ -3301,7 +3456,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 } catch (err) {
                     console.error('Load Activity Logs Error:', err);
                     if (!silent && tbody) {
-                        tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-red-500">Gagal memuat log aktivitas. Periksa koneksi atau deployment Google Apps Script.</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-sm text-red-500">Gagal memuat log aktivitas. Periksa koneksi atau deployment Google Apps Script.</td></tr>`;
                     }
                 } finally {
                     if (!silent && btn) {
@@ -3332,7 +3487,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     if (banner) banner.classList.remove('hidden');
                     const latestSuspicious = this.activityLogs.find(l => l.severity === 'HIGH' || l.status === 'MENCURIGAKAN');
                     if (bannerMsg && latestSuspicious) {
-                        bannerMsg.innerText = `Tercatat ${s.suspicious} kejadian mencurigakan. Terakhir pada ${latestSuspicious.timestamp} (${latestSuspicious.username}): ${latestSuspicious.detail}`;
+                        const locHint = (latestSuspicious.location && latestSuspicious.location !== '-') ? ` • Lokasi: ${latestSuspicious.location}` : '';
+                        const devHint = (latestSuspicious.device && latestSuspicious.device !== '-') ? ` • Perangkat: ${latestSuspicious.device}` : '';
+                        bannerMsg.innerText = `Tercatat ${s.suspicious} kejadian mencurigakan. Terakhir pada ${latestSuspicious.timestamp} (${latestSuspicious.username}${devHint}${locHint}): ${latestSuspicious.detail}`;
                     }
                 } else {
                     if (badge) badge.classList.add('hidden');
@@ -3348,6 +3505,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 const filtered = this.activityLogs.filter(item => {
                     const matchQuery = !query ||
                         String(item.username || '').toLowerCase().includes(query) ||
+                        String(item.device || '').toLowerCase().includes(query) ||
+                        String(item.location || '').toLowerCase().includes(query) ||
                         String(item.action || '').toLowerCase().includes(query) ||
                         String(item.status || '').toLowerCase().includes(query) ||
                         String(item.detail || '').toLowerCase().includes(query) ||
@@ -3374,7 +3533,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 if (!tbody) return;
 
                 if (!list || list.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-check-circle text-emerald-500 mr-1.5"></i>Tidak ada catatan log yang sesuai dengan filter.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-sm text-gray-400"><i class="fas fa-check-circle text-emerald-500 mr-1.5"></i>Tidak ada catatan log yang sesuai dengan filter.</td></tr>`;
                     return;
                 }
 
@@ -3399,14 +3558,38 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     else if (statusUpper === 'MENCURIGAKAN' || statusUpper === 'DITOLAK') statusClass = 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300';
                     else if (statusUpper === 'GAGAL') statusClass = 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
 
+                    const deviceText = String(log.device || '-').trim() || '-';
+                    const locationText = String(log.location || '-').trim() || '-';
+                    const deviceLower = deviceText.toLowerCase();
+                    let deviceIcon = 'fa-desktop';
+                    if (deviceLower.includes('mobile') || deviceLower.includes('iphone') || deviceLower.includes('android')) {
+                        deviceIcon = 'fa-mobile-alt';
+                    } else if (deviceLower.includes('tablet') || deviceLower.includes('ipad')) {
+                        deviceIcon = 'fa-tablet-alt';
+                    } else if (deviceLower.includes('apps script') || deviceLower.includes('server')) {
+                        deviceIcon = 'fa-server';
+                    }
+
                     return `
                         <tr class="border-b dark:border-gray-700 transition ${rowBg}">
                             <td class="p-3.5 text-xs font-mono text-gray-600 dark:text-gray-300 whitespace-nowrap">${esc(log.timestamp)}</td>
                             <td class="p-3.5 whitespace-nowrap">${sevBadge}</td>
                             <td class="p-3.5 text-xs sm:text-sm font-semibold text-gray-900 dark:text-white whitespace-nowrap">${esc(log.username)}</td>
+                            <td class="p-3.5 text-xs text-gray-700 dark:text-gray-300 min-w-[190px]">
+                                ${deviceText !== '-'
+                                    ? `<div class="flex items-start gap-1.5"><i class="fas ${deviceIcon} text-primary/80 mt-0.5 shrink-0"></i><span>${esc(deviceText)}</span></div>`
+                                    : `<span class="text-gray-400">-</span>`
+                                }
+                            </td>
+                            <td class="p-3.5 text-xs text-gray-700 dark:text-gray-300 min-w-[180px]">
+                                ${locationText !== '-'
+                                    ? `<div class="flex items-start gap-1.5"><i class="fas fa-map-marker-alt text-red-500/80 mt-0.5 shrink-0"></i><span>${esc(locationText)}</span></div>`
+                                    : `<span class="text-gray-400">-</span>`
+                                }
+                            </td>
                             <td class="p-3.5 text-xs font-mono font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap">${esc(log.action)}</td>
                             <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${statusClass}">${esc(log.status)}</span></td>
-                            <td class="p-3.5 text-xs text-gray-700 dark:text-gray-300 min-w-[240px]">${esc(log.detail)}</td>
+                            <td class="p-3.5 text-xs text-gray-700 dark:text-gray-300 min-w-[220px]">${esc(log.detail)}</td>
                         </tr>`;
                 }).join('');
             },
@@ -3417,9 +3600,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     return;
                 }
                 const csvEsc = (val) => '"' + String(val || '').replace(/"/g, '""') + '"';
-                const rows = [['Timestamp (WIB)', 'Tingkat', 'Pengguna', 'Aksi', 'Status', 'Keterangan']];
+                const rows = [['Timestamp (WIB)', 'Tingkat', 'Pengguna', 'Perangkat', 'Lokasi Device', 'Aksi', 'Status', 'Keterangan']];
                 this.activityLogs.forEach(l => {
-                    rows.push([l.timestamp, l.severity, l.username, l.action, l.status, l.detail]);
+                    rows.push([l.timestamp, l.severity, l.username, l.device || '-', l.location || '-', l.action, l.status, l.detail]);
                 });
                 const csvContent = '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\n');
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -3460,7 +3643,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const response = await fetch(scriptUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'clear_activity_logs', token: this.getAdminToken() })
+                        body: JSON.stringify({
+                            action: 'clear_activity_logs',
+                            token: this.getAdminToken(),
+                            clientMeta: this.getClientMeta()
+                        })
                     });
                     const result = await response.json();
                     if (result && result.code === 'UNAUTHORIZED') {
@@ -3884,8 +4071,9 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     this.setDriveStatus('loading', 'Menyinkronkan Drive...');
 
                     try {
+                        const clientMeta = app.getClientMeta();
                         const sep = scriptUrl.includes('?') ? '&' : '?';
-                        const url = `${scriptUrl}${sep}action=get_doc_archives&token=${encodeURIComponent(token)}&_t=${Date.now()}`;
+                        const url = `${scriptUrl}${sep}action=get_doc_archives&token=${encodeURIComponent(token)}&device=${encodeURIComponent(clientMeta.device)}&location=${encodeURIComponent(clientMeta.location)}&_t=${Date.now()}`;
                         const res = await fetch(url, { redirect: 'follow' });
                         const result = await res.json();
 
@@ -5993,7 +6181,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             token: app.getAdminToken(),
                             archive: snap,
                             pdfFilename: pdfPayload ? pdfPayload.filename : '',
-                            pdfBase64: pdfPayload ? pdfPayload.base64 : ''
+                            pdfBase64: pdfPayload ? pdfPayload.base64 : '',
+                            clientMeta: app.getClientMeta()
                         };
 
                         this.updateProcessOverlay_(
@@ -6133,7 +6322,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             body: JSON.stringify({
                                 action: 'save_doc_archive',
                                 token: app.getAdminToken(),
-                                archive: snap
+                                archive: snap,
+                                clientMeta: app.getClientMeta()
                             })
                         });
                         const result = await response.json();
@@ -6320,7 +6510,8 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                                     token: app.getAdminToken(),
                                     id: targetItem.id,
                                     docNumber: targetItem.docNumber,
-                                    type: targetItem.type
+                                    type: targetItem.type,
+                                    clientMeta: app.getClientMeta()
                                 })
                             });
                             const delJson = await delRes.json();
