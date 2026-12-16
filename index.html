@@ -107,10 +107,13 @@
 
         /* Floating WA */
         .float-wa {
-            position: fixed; bottom: 85px; right: 20px; z-index: 50;
+            position: fixed; bottom: 72px; right: 12px; z-index: 50;
             background-color: #25D366; color: white; border-radius: 50px;
-            padding: 12px 20px; display: flex; align-items: center; gap: 8px;
+            padding: 9px 12px; display: flex; align-items: center; gap: 6px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.3s;
+        }
+        @media (min-width: 640px) {
+            .float-wa { bottom: 85px; right: 20px; padding: 12px 20px; gap: 8px; }
         }
         @media (min-width: 768px) {
             .float-wa { bottom: 20px; }
@@ -404,203 +407,208 @@
             
             <!-- Hero Section -->
             <section class="relative bg-white dark:bg-dark overflow-hidden border-b border-gray-200 dark:border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-32">
-                    <div class="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-12 md:py-20 lg:py-32">
+                    <div class="grid lg:grid-cols-2 gap-5 sm:gap-8 md:gap-12 items-center">
                         <div class="text-center lg:text-left">
-                            <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-primary text-xs sm:text-sm font-semibold mb-4 dark:bg-blue-900/30 dark:text-blue-400">🔥 Solusi Digital Modern</span>
-                            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight mb-4 md:mb-6">
+                            <span class="inline-block py-0.5 px-2.5 sm:py-1 sm:px-3 rounded-full bg-blue-100 text-primary text-[11px] sm:text-sm font-semibold mb-2.5 sm:mb-4 dark:bg-blue-900/30 dark:text-blue-400">🔥 Solusi Digital Modern</span>
+                            <h1 class="text-xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white leading-tight mb-2.5 sm:mb-4 md:mb-6">
                                 Tingkatkan Bisnis Anda dengan <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">Produk Digital Premium</span>
                             </h1>
-                            <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto lg:mx-0">
+                            <p class="text-xs sm:text-base md:text-lg text-gray-600 dark:text-gray-400 mb-4 sm:mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                                 Dapatkan source code aplikasi web, sistem administrasi, template premium, dan sistem pembayaran otomatis untuk mempercepat pertumbuhan bisnis digital Anda.
                             </p>
-                            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                                <button onclick="app.navigate('catalog')" class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-8 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1">
-                                    Jelajahi Produk <i class="fas fa-arrow-right ml-2"></i>
+                            <div class="flex flex-row gap-2 sm:gap-4 justify-center lg:justify-start">
+                                <button onclick="app.navigate('catalog')" class="bg-primary hover:bg-secondary text-white font-semibold py-2 px-4 sm:py-3 sm:px-8 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-1 text-xs sm:text-base">
+                                    Jelajahi Produk <i class="fas fa-arrow-right ml-1 sm:ml-2"></i>
                                 </button>
-                                <a href="#features" class="bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 font-semibold py-3 px-8 rounded-lg transition duration-300">
+                                <a href="#features" class="bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-700 font-semibold py-2 px-4 sm:py-3 sm:px-8 rounded-lg transition duration-300 text-xs sm:text-base">
                                     Lihat Fitur
                                 </a>
                             </div>
                         </div>
-                        <div class="flex relative justify-center items-center mt-12 lg:mt-0 px-4 sm:px-0">
+                        <div class="flex relative justify-center items-center mt-4 sm:mt-12 lg:mt-0 px-2 sm:px-0">
                             <!-- Professional Photo Frame -->
-                            <div class="relative z-10 w-full max-w-[260px] sm:max-w-sm xl:max-w-md mx-auto">
+                            <div class="relative z-10 w-full max-w-[155px] sm:max-w-sm xl:max-w-md mx-auto">
                                 <!-- Background decoration -->
-                                <div class="absolute top-3 -right-3 sm:top-4 sm:-right-4 w-full h-full border-2 border-primary rounded-2xl z-0"></div>
+                                <div class="absolute top-2 -right-2 sm:top-4 sm:-right-4 w-full h-full border-2 border-primary rounded-xl sm:rounded-2xl z-0"></div>
                                 
                                 <!-- Main Image -->
-                                <div class="relative z-10 bg-white dark:bg-slate-800 p-1.5 sm:p-2 lg:p-3 rounded-2xl shadow-2xl transition-transform hover:-translate-y-2 duration-300">
-                                    <img src="https://i.ibb.co.com/8nJgDJ5N/foto-biru-supriyadi.png" alt="Supriyadi - Founder ZaznTekno" class="w-full h-auto object-cover rounded-xl" onerror="this.src='https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=800&auto=format&fit=crop'">
+                                <div class="relative z-10 bg-white dark:bg-slate-800 p-1 sm:p-2 lg:p-3 rounded-xl sm:rounded-2xl shadow-xl sm:shadow-2xl transition-transform hover:-translate-y-2 duration-300">
+                                    <img src="https://i.ibb.co.com/8nJgDJ5N/foto-biru-supriyadi.png" alt="Supriyadi - Founder ZaznTekno" class="w-full h-auto object-cover rounded-lg sm:rounded-xl" onerror="this.src='https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=800&auto=format&fit=crop'">
                                 </div>
                                 
                                 <!-- Floating Trust Badge -->
-                                <div class="absolute -bottom-4 -left-2 sm:-bottom-6 sm:-left-4 lg:-left-8 bg-white dark:bg-slate-800 p-2 sm:p-3 lg:p-4 rounded-xl shadow-xl flex items-center gap-2 sm:gap-3 lg:gap-4 border border-gray-100 dark:border-gray-700 z-20">
-                                    <div class="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center shrink-0">
-                                        <i class="fas fa-check-circle text-green-600 dark:text-green-400 text-base sm:text-lg lg:text-xl"></i>
+                                <div class="absolute -bottom-2.5 -left-2 sm:-bottom-6 sm:-left-4 lg:-left-8 bg-white dark:bg-slate-800 p-1.5 sm:p-3 lg:p-4 rounded-lg sm:rounded-xl shadow-lg sm:shadow-xl flex items-center gap-1.5 sm:gap-3 lg:gap-4 border border-gray-100 dark:border-gray-700 z-20">
+                                    <div class="w-6 h-6 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center shrink-0">
+                                        <i class="fas fa-check-circle text-green-600 dark:text-green-400 text-xs sm:text-lg lg:text-xl"></i>
                                     </div>
                                     <div>
-                                        <p class="text-[9px] sm:text-[10px] lg:text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider">Founder / CEO</p>
-                                        <p class="font-bold text-xs sm:text-sm lg:text-base text-gray-900 dark:text-white line-clamp-1">Supriyadi</p>
+                                        <p class="text-[7px] sm:text-[10px] lg:text-xs text-gray-500 dark:text-gray-400 font-medium uppercase tracking-wider leading-none">Founder / CEO</p>
+                                        <p class="font-bold text-[10px] sm:text-sm lg:text-base text-gray-900 dark:text-white line-clamp-1 mt-0.5">Supriyadi</p>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- Decorative elements -->
-                            <div class="absolute -top-6 -right-6 w-24 h-24 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob z-0"></div>
-                            <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000 z-0"></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Featured Products -->
-            <section class="py-20 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex justify-between items-end mb-10">
-                        <div>
-                            <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Produk Unggulan</h2>
-                            <p class="mt-2 text-gray-600 dark:text-gray-400">Aplikasi paling laris bulan ini.</p>
-                        </div>
-                        <button onclick="app.navigate('catalog')" class="hidden sm:block text-primary font-medium hover:underline">Lihat Semua <i class="fas fa-arrow-right text-sm"></i></button>
-                    </div>
-                    
-                    <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        <!-- Featured products injected via JS -->
-                    </div>
-                    
-                    <button onclick="app.navigate('catalog')" class="w-full mt-8 sm:hidden bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white py-3 rounded-lg font-medium shadow-sm">Lihat Semua Produk</button>
-                </div>
-            </section>
-
-            <!-- Features Section -->
-            <section id="features" class="py-20 bg-white dark:bg-dark border-b border-gray-200 dark:border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="text-center mb-16">
-                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Mengapa Memilih Produk Kami?</h2>
-                        <p class="mt-4 text-gray-600 dark:text-gray-400">Layanan profesional dengan standar kualitas tinggi untuk menjamin kelancaran bisnis Anda.</p>
-                    </div>
-                    <div class="grid md:grid-cols-3 gap-8">
-                        <div class="bg-gray-50 dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-xl mb-6">
-                                <i class="fas fa-bolt"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Siap Pakai & Cepat</h3>
-                            <p class="text-gray-600 dark:text-gray-400">Source code langsung dapat digunakan dan di-deploy tanpa perlu konfigurasi rumit.</p>
-                        </div>
-                        <div class="bg-gray-50 dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-xl mb-6">
-                                <i class="fas fa-code"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Clean Code & Modern</h3>
-                            <p class="text-gray-600 dark:text-gray-400">Ditulis menggunakan standar industri terbaru, rapi, dan mudah dikembangkan (scalable).</p>
-                        </div>
-                        <div class="bg-gray-50 dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
-                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-xl mb-6">
-                                <i class="fas fa-headset"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Support Responsif</h3>
-                            <p class="text-gray-600 dark:text-gray-400">Bantuan instalasi dan konsultasi error melalui grup WhatsApp atau private chat.</p>
+                            <div class="hidden sm:block absolute -top-6 -right-6 w-24 h-24 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob z-0"></div>
+                            <div class="hidden sm:block absolute -bottom-8 -left-8 w-32 h-32 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000 z-0"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
             <!-- ================= CAROUSEL SEMUA PRODUK (FADE) ================= -->
-            <section id="carousel-section" class="py-20 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="text-center mb-10">
-                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Koleksi Lengkap Kami</h2>
-                        <p class="mt-2 text-gray-600 dark:text-gray-400">Geser untuk melihat semua produk digital terbaik.</p>
+            <section id="carousel-section" class="py-7 sm:py-16 md:py-20 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                    <div class="text-center mb-4 sm:mb-10">
+                        <h2 class="text-lg sm:text-3xl font-bold text-gray-900 dark:text-white">Koleksi Lengkap Kami</h2>
+                        <p class="mt-0.5 sm:mt-2 text-xs sm:text-base text-gray-600 dark:text-gray-400">Geser untuk melihat semua produk digital terbaik.</p>
                     </div>
                     
-                    <div class="relative w-full max-w-5xl mx-auto h-[400px] md:h-[450px] rounded-2xl overflow-hidden shadow-2xl bg-gray-900 group" id="product-carousel">
+                    <div class="relative w-full max-w-5xl mx-auto h-[210px] sm:h-[340px] md:h-[450px] rounded-xl sm:rounded-2xl overflow-hidden shadow-lg sm:shadow-2xl bg-gray-900 group" id="product-carousel">
                         <!-- Carousel Content -->
                         <div id="carousel-fade-content" class="w-full h-full relative">
                             <!-- Injected by JS -->
                         </div>
 
                         <!-- Controls -->
-                        <button onclick="app.prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 z-30 bg-black/40 hover:bg-black/60 text-white p-3 md:p-4 rounded-full backdrop-blur-md opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
-                            <i class="fas fa-chevron-left text-lg md:text-xl"></i>
+                        <button onclick="app.prevSlide()" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 bg-black/45 hover:bg-black/65 text-white p-2 sm:p-3 md:p-4 rounded-full backdrop-blur-md opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+                            <i class="fas fa-chevron-left text-xs sm:text-lg md:text-xl"></i>
                         </button>
-                        <button onclick="app.nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 z-30 bg-black/40 hover:bg-black/60 text-white p-3 md:p-4 rounded-full backdrop-blur-md opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
-                            <i class="fas fa-chevron-right text-lg md:text-xl"></i>
+                        <button onclick="app.nextSlide()" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 bg-black/45 hover:bg-black/65 text-white p-2 sm:p-3 md:p-4 rounded-full backdrop-blur-md opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300">
+                            <i class="fas fa-chevron-right text-xs sm:text-lg md:text-xl"></i>
                         </button>
 
                         <!-- Indicators -->
-                        <div id="carousel-indicators" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-2">
+                        <div id="carousel-indicators" class="absolute bottom-2.5 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex gap-1.5 sm:gap-2">
                             <!-- Injected by JS -->
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- FAQ Section -->
-            <section id="faq" class="py-20 bg-white dark:bg-dark">
-                <div class="max-w-3xl mx-auto px-4">
-                    <div class="text-center mb-12">
-                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Pertanyaan Umum (FAQ)</h2>
+            <!-- Featured Products -->
+            <section class="py-7 sm:py-16 md:py-20 bg-white dark:bg-dark border-b border-gray-200 dark:border-gray-800">
+                <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-end mb-4 sm:mb-10">
+                        <div>
+                            <h2 class="text-lg sm:text-3xl font-bold text-gray-900 dark:text-white">Produk Unggulan</h2>
+                            <p class="mt-0.5 sm:mt-2 text-xs sm:text-base text-gray-600 dark:text-gray-400">Aplikasi paling laris bulan ini.</p>
+                        </div>
+                        <button onclick="app.navigate('catalog')" class="hidden sm:block text-primary font-medium hover:underline">Lihat Semua <i class="fas fa-arrow-down text-sm ml-1"></i></button>
                     </div>
-                    <div class="space-y-4">
-                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
-                            <button class="w-full text-left px-6 py-4 font-semibold text-gray-900 dark:text-white flex justify-between items-center focus:outline-none" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                    
+                    <div id="featured-products-grid" class="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-6">
+                        <!-- Featured products injected via JS -->
+                    </div>
+                    
+                    <button onclick="app.navigate('catalog')" class="w-full mt-4 sm:hidden bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-white py-2 rounded-lg text-xs font-medium shadow-sm">Lihat Semua Produk</button>
+                </div>
+            </section>
+
+            <!-- Catalog Section (Semua Produk - Langsung di Bawah Produk Unggulan) -->
+            <section id="catalog-section" class="scroll-mt-16 py-7 sm:py-16 md:py-20 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-gray-800">
+                <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+                    <div class="mb-4 sm:mb-8 bg-white dark:bg-slate-800 p-3.5 sm:p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                        <div class="mb-3 sm:mb-6">
+                            <h2 class="text-lg sm:text-3xl font-bold text-gray-900 dark:text-white">Katalog Produk</h2>
+                            <p class="mt-0.5 sm:mt-1 text-xs sm:text-base text-gray-600 dark:text-gray-400">Jelajahi seluruh koleksi produk digital, aplikasi, dan source code siap pakai kami.</p>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row gap-2 sm:gap-4">
+                            <div class="flex-1 relative">
+                                <i class="fas fa-search absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs sm:text-base"></i>
+                                <input type="text" id="search-input" placeholder="Cari aplikasi sekolah, template, kasir..." class="w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-3 text-xs sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 md:flex gap-2 sm:gap-4">
+                                <select id="category-filter" class="w-full md:w-48 py-2 sm:py-3 px-2.5 sm:px-4 text-xs sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white outline-none cursor-pointer">
+                                    <option value="all">Semua Kategori</option>
+                                    <option value="Sistem Sekolah">Sistem Sekolah</option>
+                                    <option value="Sistem Bisnis">Sistem Bisnis</option>
+                                    <option value="Template Website">Template Website</option>
+                                    <option value="Source Code">Source Code</option>
+                                </select>
+                                <select id="sort-filter" class="w-full md:w-48 py-2 sm:py-3 px-2.5 sm:px-4 text-xs sm:text-base border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white outline-none cursor-pointer">
+                                    <option value="newest">Terbaru</option>
+                                    <option value="price-asc">Harga Terendah</option>
+                                    <option value="price-desc">Harga Tertinggi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="catalog-grid" class="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-6">
+                        <!-- Injected via JS -->
+                    </div>
+                    
+                    <div id="empty-state" class="hidden text-center py-12 sm:py-20">
+                        <i class="fas fa-box-open text-4xl sm:text-6xl text-gray-300 dark:text-gray-600 mb-3 sm:mb-4"></i>
+                        <h3 class="text-base sm:text-xl font-bold text-gray-700 dark:text-gray-300">Produk tidak ditemukan</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="py-8 sm:py-16 md:py-20 bg-white dark:bg-dark border-b border-gray-200 dark:border-gray-800">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                    <div class="text-center mb-6 sm:mb-16">
+                        <h2 class="text-lg sm:text-3xl font-bold text-gray-900 dark:text-white">Mengapa Memilih Produk Kami?</h2>
+                        <p class="mt-1.5 sm:mt-4 text-xs sm:text-base text-gray-600 dark:text-gray-400">Layanan profesional dengan standar kualitas tinggi untuk menjamin kelancaran bisnis Anda.</p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-3 sm:gap-8">
+                        <div class="bg-gray-50 dark:bg-slate-800 p-4 sm:p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-base sm:text-xl mb-3 sm:mb-6">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h3 class="text-sm sm:text-xl font-bold text-gray-900 dark:text-white mb-1.5 sm:mb-3">Siap Pakai & Cepat</h3>
+                            <p class="text-xs sm:text-base text-gray-600 dark:text-gray-400">Source code langsung dapat digunakan dan di-deploy tanpa perlu konfigurasi rumit.</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-800 p-4 sm:p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-base sm:text-xl mb-3 sm:mb-6">
+                                <i class="fas fa-code"></i>
+                            </div>
+                            <h3 class="text-sm sm:text-xl font-bold text-gray-900 dark:text-white mb-1.5 sm:mb-3">Clean Code & Modern</h3>
+                            <p class="text-xs sm:text-base text-gray-600 dark:text-gray-400">Ditulis menggunakan standar industri terbaru, rapi, dan mudah dikembangkan (scalable).</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-slate-800 p-4 sm:p-8 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex items-center justify-center text-primary text-base sm:text-xl mb-3 sm:mb-6">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <h3 class="text-sm sm:text-xl font-bold text-gray-900 dark:text-white mb-1.5 sm:mb-3">Support Responsif</h3>
+                            <p class="text-xs sm:text-base text-gray-600 dark:text-gray-400">Bantuan instalasi dan konsultasi error melalui grup WhatsApp atau private chat.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section id="faq" class="py-8 sm:py-16 md:py-20 bg-gray-50 dark:bg-slate-900">
+                <div class="max-w-3xl mx-auto px-3 sm:px-4">
+                    <div class="text-center mb-5 sm:mb-12">
+                        <h2 class="text-lg sm:text-3xl font-bold text-gray-900 dark:text-white">Pertanyaan Umum (FAQ)</h2>
+                    </div>
+                    <div class="space-y-2.5 sm:space-y-4">
+                        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+                            <button class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 text-xs sm:text-base font-semibold text-gray-900 dark:text-white flex justify-between items-center focus:outline-none" onclick="this.nextElementSibling.classList.toggle('hidden')">
                                 Apakah source code bisa dimodifikasi?
-                                <i class="fas fa-chevron-down text-gray-400"></i>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs sm:text-base"></i>
                             </button>
-                            <div class="px-6 pb-4 hidden text-gray-600 dark:text-gray-400">
+                            <div class="px-4 pb-3 sm:px-6 sm:pb-4 hidden text-xs sm:text-base text-gray-600 dark:text-gray-400">
                                 Ya, 100%. Setelah pembelian, Anda mendapatkan full source code yang bisa diedit sesuai kebutuhan project atau instansi Anda.
                             </div>
                         </div>
-                        <div class="bg-gray-50 dark:bg-slate-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
-                            <button class="w-full text-left px-6 py-4 font-semibold text-gray-900 dark:text-white flex justify-between items-center focus:outline-none" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700">
+                            <button class="w-full text-left px-4 py-3 sm:px-6 sm:py-4 text-xs sm:text-base font-semibold text-gray-900 dark:text-white flex justify-between items-center focus:outline-none" onclick="this.nextElementSibling.classList.toggle('hidden')">
                                 Bagaimana cara pembayarannya?
-                                <i class="fas fa-chevron-down text-gray-400"></i>
+                                <i class="fas fa-chevron-down text-gray-400 text-xs sm:text-base"></i>
                             </button>
-                            <div class="px-6 pb-4 hidden text-gray-600 dark:text-gray-400">
+                            <div class="px-4 pb-3 sm:px-6 sm:pb-4 hidden text-xs sm:text-base text-gray-600 dark:text-gray-400">
                                 Pembayaran dilakukan secara otomatis via integrasi WhatsApp. Kami menerima Transfer Bank (BRI, BCA, Mandiri, dll), QRIS, dan E-Wallet.
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
-        </div>
-
-        <!-- ==================== VIEW: CATALOG (ALL PRODUCTS) ==================== -->
-        <div id="view-catalog" class="view-section hidden fade-in py-10 bg-gray-50 dark:bg-dark min-h-screen">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="mb-8 bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Katalog Produk</h2>
-                    
-                    <div class="flex flex-col md:flex-row gap-4">
-                        <div class="flex-1 relative">
-                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                            <input type="text" id="search-input" placeholder="Cari aplikasi sekolah, template, kasir..." class="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
-                        </div>
-                        <select id="category-filter" class="w-full md:w-48 py-3 px-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white outline-none cursor-pointer">
-                            <option value="all">Semua Kategori</option>
-                            <option value="Sistem Sekolah">Sistem Sekolah</option>
-                            <option value="Sistem Bisnis">Sistem Bisnis</option>
-                            <option value="Template Website">Template Website</option>
-                            <option value="Source Code">Source Code</option>
-                        </select>
-                        <select id="sort-filter" class="w-full md:w-48 py-3 px-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-slate-700 text-gray-900 dark:text-white outline-none cursor-pointer">
-                            <option value="newest">Terbaru</option>
-                            <option value="price-asc">Harga Terendah</option>
-                            <option value="price-desc">Harga Tertinggi</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Injected via JS -->
-                </div>
-                
-                <div id="empty-state" class="hidden text-center py-20">
-                    <i class="fas fa-box-open text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
-                    <h3 class="text-xl font-bold text-gray-700 dark:text-gray-300">Produk tidak ditemukan</h3>
-                </div>
-            </div>
         </div>
 
         <!-- ==================== VIEW: PRODUCT DETAIL ==================== -->
@@ -2099,8 +2107,10 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             }
                             
                             this.initCarousel();
-                            if(!document.getElementById('view-home').classList.contains('hidden')) this.renderFeatured();
-                            if(!document.getElementById('view-catalog').classList.contains('hidden')) this.renderCatalog();
+                            if(!document.getElementById('view-home').classList.contains('hidden')) {
+                                this.renderFeatured();
+                                this.renderCatalog();
+                            }
                             if(!document.getElementById('view-admin-dashboard').classList.contains('hidden')) this.renderAdminTable();
                             this.docGen.populateProductImport();
                         }
@@ -2112,7 +2122,28 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             initCarousel: function() {
                 this.currentSlide = 0;
                 this.renderCarousel();
+                this.bindCarouselTouch();
                 this.startCarouselAutoPlay();
+            },
+
+            bindCarouselTouch: function() {
+                const carousel = document.getElementById('product-carousel');
+                if (!carousel || carousel.dataset.touchBound === 'true') return;
+                carousel.dataset.touchBound = 'true';
+
+                let startX = 0;
+                carousel.addEventListener('touchstart', (e) => {
+                    if (e.touches && e.touches.length > 0) startX = e.touches[0].clientX;
+                }, { passive: true });
+
+                carousel.addEventListener('touchend', (e) => {
+                    if (!e.changedTouches || e.changedTouches.length === 0) return;
+                    const diffX = e.changedTouches[0].clientX - startX;
+                    if (Math.abs(diffX) > 40) {
+                        if (diffX < 0) this.nextSlide();
+                        else this.prevSlide();
+                    }
+                }, { passive: true });
             },
 
             renderCarousel: function() {
@@ -2121,26 +2152,26 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 if(!container || !indicators) return;
 
                 if (this.products.length === 0) {
-                    container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center text-white">Tidak ada produk</div>`;
+                    container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center text-white text-xs sm:text-base">Tidak ada produk</div>`;
                     indicators.innerHTML = ''; return;
                 }
 
                 container.innerHTML = this.products.map((p, i) => {
-                    const isActive = i === this.currentSlide ? 'opacity-100 z-10 scale-100' : 'opacity-0 z-0 scale-105';
+                    const isActive = i === this.currentSlide ? 'opacity-100 z-10 scale-100' : 'opacity-0 z-0 scale-105 pointer-events-none';
                     return `
                         <div class="absolute inset-0 transition-all duration-700 ease-in-out slide-item ${isActive}" id="slide-${i}">
-                            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/60 to-transparent z-10"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/65 to-transparent z-10"></div>
                             <img src="${p.image}" class="absolute inset-0 w-full h-full object-cover z-0" onerror="this.src='https://via.placeholder.com/1000x500?text=No+Image'">
-                            <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-6 pb-14 md:pb-20">
-                                <span class="bg-primary text-white px-3 py-1 rounded-full text-[10px] md:text-xs font-bold uppercase mb-3 shadow-lg">${p.category}</span>
-                                <h3 class="text-xl md:text-4xl font-bold text-white mb-2 drop-shadow-lg px-4 line-clamp-2">${p.title}</h3>
-                                <p class="text-gray-300 text-xs md:text-base mb-6 max-w-3xl line-clamp-2 px-4">${p.desc}</p>
-                                <div class="flex gap-3">
-                                    <button onclick="app.showDetail('${p.id}')" class="bg-white text-gray-900 hover:bg-gray-100 font-bold py-2 px-6 md:py-2.5 md:px-8 rounded-lg shadow-xl transition transform hover:-translate-y-1 text-sm md:text-base">
-                                        <i class="fas fa-eye mr-2"></i> Lihat Detail
+                            <div class="absolute inset-0 z-20 flex flex-col items-center justify-end text-center p-3 pb-7 sm:p-6 sm:pb-14 md:pb-20">
+                                <span class="bg-primary text-white px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-xs font-bold uppercase mb-1.5 sm:mb-3 shadow-lg">${p.category}</span>
+                                <h3 class="text-sm sm:text-2xl md:text-4xl font-bold text-white mb-1 sm:mb-2 drop-shadow-lg px-6 sm:px-4 line-clamp-1 sm:line-clamp-2">${p.title}</h3>
+                                <p class="text-gray-300 text-[10px] sm:text-sm md:text-base mb-2.5 sm:mb-6 max-w-3xl line-clamp-1 sm:line-clamp-2 px-6 sm:px-4">${p.desc}</p>
+                                <div class="flex gap-2 sm:gap-3">
+                                    <button onclick="app.showDetail('${p.id}')" class="bg-white text-gray-900 hover:bg-gray-100 font-bold py-1.5 px-3.5 sm:py-2.5 sm:px-8 rounded-lg shadow-xl transition transform hover:-translate-y-1 text-[11px] sm:text-base">
+                                        <i class="fas fa-eye mr-1 sm:mr-2"></i> Lihat Detail
                                     </button>
-                                    <button onclick="app.shareProduct('${p.id}', event)" class="bg-[#25D366] text-white hover:bg-[#128C7E] font-bold py-2 px-4 md:py-2.5 md:px-5 rounded-lg shadow-xl transition transform hover:-translate-y-1 text-sm md:text-base" title="Bagikan via WhatsApp">
-                                        <i class="fab fa-whatsapp text-lg"></i>
+                                    <button onclick="app.shareProduct('${p.id}', event)" class="bg-[#25D366] text-white hover:bg-[#128C7E] font-bold py-1.5 px-3 sm:py-2.5 sm:px-5 rounded-lg shadow-xl transition transform hover:-translate-y-1 text-[11px] sm:text-base" title="Bagikan via WhatsApp">
+                                        <i class="fab fa-whatsapp text-sm sm:text-lg"></i>
                                     </button>
                                 </div>
                             </div>
@@ -2148,7 +2179,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                 }).join('');
 
                 indicators.innerHTML = this.products.map((p, i) => `
-                    <button onclick="app.goToSlide(${i})" class="transition-all duration-300 rounded-full ${i === this.currentSlide ? 'bg-primary w-6 md:w-8 h-2 md:h-2.5' : 'bg-white/50 hover:bg-white w-2 md:w-2.5 h-2 md:h-2.5'}"></button>
+                    <button onclick="app.goToSlide(${i})" class="transition-all duration-300 rounded-full ${i === this.currentSlide ? 'bg-primary w-4 sm:w-6 md:w-8 h-1.5 sm:h-2 md:h-2.5' : 'bg-white/50 hover:bg-white w-1.5 sm:w-2 md:w-2.5 h-1.5 sm:h-2 md:h-2.5'}"></button>
                 `).join('');
             },
 
@@ -2160,14 +2191,16 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                         el.classList.replace('opacity-0', 'opacity-100');
                         el.classList.replace('z-0', 'z-10');
                         el.classList.replace('scale-105', 'scale-100');
+                        el.classList.remove('pointer-events-none');
                     } else {
                         el.classList.replace('opacity-100', 'opacity-0');
                         el.classList.replace('z-10', 'z-0');
                         el.classList.replace('scale-100', 'scale-105');
+                        el.classList.add('pointer-events-none');
                     }
                 });
                 Array.from(dots).forEach((dot, index) => {
-                    dot.className = index === this.currentSlide ? 'transition-all duration-300 rounded-full bg-primary w-6 md:w-8 h-2 md:h-2.5' : 'transition-all duration-300 rounded-full bg-white/50 hover:bg-white w-2 md:w-2.5 h-2 md:h-2.5';
+                    dot.className = index === this.currentSlide ? 'transition-all duration-300 rounded-full bg-primary w-4 sm:w-6 md:w-8 h-1.5 sm:h-2 md:h-2.5' : 'transition-all duration-300 rounded-full bg-white/50 hover:bg-white w-1.5 sm:w-2 md:w-2.5 h-1.5 sm:h-2 md:h-2.5';
                 });
             },
 
@@ -2197,26 +2230,25 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
             // ================= RENDER PRODUK ================= //
             createProductCard: function(product) {
                 const isPromo = product.promoPrice && product.promoPrice < product.price;
-                const activePrice = isPromo ? product.promoPrice : product.price;
                 const isAvailable = product.status === 'Tersedia';
-                let badgeHtml = product.badge ? `<div class="absolute top-2 left-2 md:top-3 md:left-3 ${product.badge.toLowerCase().includes('promo') ? 'bg-red-500' : 'bg-primary'} text-white text-[10px] md:text-xs font-bold px-2 py-1 rounded shadow">${product.badge}</div>` : '';
+                let badgeHtml = product.badge ? `<div class="absolute top-1 left-1 sm:top-2 sm:left-2 md:top-3 md:left-3 ${product.badge.toLowerCase().includes('promo') ? 'bg-red-500' : 'bg-primary'} text-white text-[7px] sm:text-[10px] md:text-xs font-bold px-1 py-0.5 sm:px-2 sm:py-1 rounded shadow leading-none">${product.badge}</div>` : '';
 
                 return `
-                <div class="bg-white dark:bg-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 flex flex-col h-full group cursor-pointer" onclick="app.showDetail('${product.id}')">
+                <div class="bg-white dark:bg-slate-800 rounded-lg sm:rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-700 flex flex-col h-full min-w-0 group cursor-pointer" onclick="app.showDetail('${product.id}')">
                     <div class="relative overflow-hidden aspect-[4/3]">
                         <img src="${product.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         ${badgeHtml}
-                        ${!isAvailable ? `<div class="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm"><span class="bg-red-500 text-white font-bold px-3 py-1 rounded">HABIS</span></div>` : ''}
+                        ${!isAvailable ? `<div class="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm"><span class="bg-red-500 text-white font-bold text-[8px] sm:text-xs px-1.5 py-0.5 sm:px-3 sm:py-1 rounded">HABIS</span></div>` : ''}
                     </div>
-                    <div class="p-4 md:p-5 flex flex-col flex-grow">
-                        <span class="text-[10px] md:text-xs text-primary font-semibold mb-1 md:mb-2 uppercase tracking-wider">${product.category}</span>
-                        <h3 class="font-bold text-sm md:text-base text-gray-900 dark:text-white mb-2 line-clamp-2 leading-snug">${product.title}</h3>
-                        <div class="mt-auto pt-3 md:pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-                            <div>
-                                ${isPromo ? `<span class="text-[10px] md:text-xs text-gray-400 line-through block">${this.formatRupiah(product.price)}</span><span class="font-bold text-base md:text-lg text-red-500">${this.formatRupiah(product.promoPrice)}</span>` : `<span class="font-bold text-base md:text-lg text-gray-900 dark:text-white">${this.formatRupiah(product.price)}</span>`}
+                    <div class="p-1.5 sm:p-4 md:p-5 flex flex-col flex-grow min-w-0">
+                        <span class="text-[7px] sm:text-[10px] md:text-xs text-primary font-semibold mb-0.5 sm:mb-1 md:mb-2 uppercase tracking-tight sm:tracking-wider truncate">${product.category}</span>
+                        <h3 class="font-bold text-[9px] sm:text-sm md:text-base text-gray-900 dark:text-white mb-1 sm:mb-2 line-clamp-2 leading-tight sm:leading-snug">${product.title}</h3>
+                        <div class="mt-auto pt-1.5 sm:pt-3 md:pt-4 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center gap-0.5">
+                            <div class="min-w-0 flex-1">
+                                ${isPromo ? `<span class="text-[7px] sm:text-[10px] md:text-xs text-gray-400 line-through block leading-none truncate">${this.formatRupiah(product.price)}</span><span class="font-bold text-[8.5px] sm:text-base md:text-lg text-red-500 leading-tight block truncate tracking-tighter sm:tracking-normal">${this.formatRupiah(product.promoPrice)}</span>` : `<span class="font-bold text-[8.5px] sm:text-base md:text-lg text-gray-900 dark:text-white leading-tight block truncate tracking-tighter sm:tracking-normal">${this.formatRupiah(product.price)}</span>`}
                             </div>
-                            <button onclick="app.shareProduct('${product.id}', event)" class="w-8 h-8 md:w-10 md:h-10 rounded-full bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50 flex items-center justify-center transition" title="Bagikan penawaran via WhatsApp">
-                                <i class="fab fa-whatsapp text-lg md:text-xl"></i>
+                            <button onclick="app.shareProduct('${product.id}', event)" class="w-4 h-4 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/50 flex items-center justify-center shrink-0 transition" title="Bagikan penawaran via WhatsApp">
+                                <i class="fab fa-whatsapp text-[9px] sm:text-lg md:text-xl"></i>
                             </button>
                         </div>
                     </div>
@@ -3202,12 +3234,24 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
 
             navigate: function(viewId) {
                 document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
-                window.scrollTo(0, 0);
-                if (viewId === 'home') { document.getElementById('view-home').classList.remove('hidden'); this.renderFeatured(); }
-                else if (viewId === 'catalog') { document.getElementById('view-catalog').classList.remove('hidden'); this.renderCatalog(); }
-                else if (viewId === 'admin-login') { this.isAdminAuthenticated() ? this.navigate('admin-dashboard') : document.getElementById('view-admin-login').classList.remove('hidden'); }
-                else if (viewId === 'admin-dashboard') { if (!this.isAdminAuthenticated()) return this.navigate('admin-login'); document.getElementById('view-admin-dashboard').classList.remove('hidden'); this.switchAdminTab('products'); this.renderAdminTable(); this.loadActivityLogs(true); }
-                else { document.getElementById('view-' + viewId).classList.remove('hidden'); }
+                if (viewId === 'home') {
+                    window.scrollTo(0, 0);
+                    document.getElementById('view-home').classList.remove('hidden');
+                    this.renderFeatured();
+                    this.renderCatalog();
+                }
+                else if (viewId === 'catalog') {
+                    document.getElementById('view-home').classList.remove('hidden');
+                    this.renderFeatured();
+                    this.renderCatalog();
+                    setTimeout(() => {
+                        const catalogSec = document.getElementById('catalog-section');
+                        if (catalogSec) catalogSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 60);
+                }
+                else if (viewId === 'admin-login') { window.scrollTo(0, 0); this.isAdminAuthenticated() ? this.navigate('admin-dashboard') : document.getElementById('view-admin-login').classList.remove('hidden'); }
+                else if (viewId === 'admin-dashboard') { window.scrollTo(0, 0); if (!this.isAdminAuthenticated()) return this.navigate('admin-login'); document.getElementById('view-admin-dashboard').classList.remove('hidden'); this.switchAdminTab('products'); this.renderAdminTable(); this.loadActivityLogs(true); }
+                else { window.scrollTo(0, 0); document.getElementById('view-' + viewId).classList.remove('hidden'); }
             },
 
             verifyLoginOnUrl_: async function(url, username, password) {
