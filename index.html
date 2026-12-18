@@ -5626,10 +5626,11 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                     const clientCompany = document.getElementById('doc-client-company')?.value || '';
                     const clientRole = document.getElementById('doc-client-role')?.value || 'Pihak Kedua';
                     const customStampSrc = (app.settings.stamp || '').trim();
+                    // Gunakan posisi left positif agar stempel tidak keluar dari batas kiri kertas pada mode 2 kolom (SPK & BAST)
                     const stampHtml = showStamp
                         ? (customStampSrc
-                            ? `<div class="absolute -left-3 -top-3 z-0 pointer-events-none select-none"><img src="${this.escapeAttr(customStampSrc)}" alt="Stempel Digital" class="w-24 h-24 object-contain opacity-90" onerror="this.style.display='none'"></div>`
-                            : `<div class="absolute -left-2 -top-3 z-0 scale-90">${this.getStampSVG(bizName, stampLabel)}</div>`)
+                            ? `<div class="absolute left-2 -top-2 z-0 pointer-events-none select-none"><img src="${this.escapeAttr(customStampSrc)}" alt="Stempel Digital" class="w-[88px] h-[88px] object-contain opacity-90" onerror="this.style.display='none'"></div>`
+                            : `<div class="absolute left-2 -top-2 z-0 scale-90 origin-top-left">${this.getStampSVG(bizName, stampLabel)}</div>`)
                         : '';
 
                     const partyOne = `
@@ -5659,7 +5660,7 @@ Dokumentasi Singkat / Panduan Penggunaan Administrator</textarea>
                             <p class="text-[10px] text-slate-500 mt-0.5">${this.escapeHtml(clientRole)}${clientCompany ? ' - ' + this.escapeHtml(clientCompany) : ''}</p>
                         </div>`;
 
-                    return `<div class="doc-sig-box mt-4 flex justify-between items-end gap-6 avoid-break">${partyOne}${partyTwo}</div>`;
+                    return `<div class="doc-sig-box mt-4 px-4 flex justify-between items-end gap-6 avoid-break">${partyOne}${partyTwo}</div>`;
                 },
 
                 // ---------- Render Live Preview A4 ---------- //
